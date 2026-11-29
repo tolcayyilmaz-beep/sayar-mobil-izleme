@@ -809,14 +809,12 @@ def render_siparisler_page(user):
                 arac_talep_txt = f"{s.get('firma') or '-'} | {s.get('fabrika') or '-'} | {s.get('musteri') or '-'} | {s.get('santiye') or '-'} | {s.get('nakliye') or '-'}"
                 stok_sorgu_txt = f"SİPARİŞ NO: {s.get('ted_sip_no') or '-'} | MÜŞTERİ: {s.get('musteri') or '-'}\nYUKARIDA BELİRTİLEN SİPARİŞLERİN ARAÇ YÖNLENDİRMESİ İÇİN STOK UYGUNLUĞU VAR MIDIR?"
                 plaka_ilet_txt = f"SİPARİŞ NO: {s.get('ted_sip_no') or '-'} | PLAKA: {s.get('plaka') or '-'}\nYUKARIDA BELİRTİLEN SİPARİŞLER İÇİN PLAKA TANIMLANMASINI RİCA EDERİZ"
-                st.code(f"ARAÇ TALEP:
-{arac_talep_txt}
-
-STOK SORGU:
-{stok_sorgu_txt}
-
-PLAKA İLET:
-{plaka_ilet_txt}", language=None)
+                lojistik_metin = (
+                    f"ARAÇ TALEP:\n{arac_talep_txt}\n\n"
+                    f"STOK SORGU:\n{stok_sorgu_txt}\n\n"
+                    f"PLAKA İLET:\n{plaka_ilet_txt}"
+                )
+                st.code(lojistik_metin, language=None)
 
             if user.get("role") != "OKUMA":
                 b_copy, b_done = st.columns(2)
@@ -1229,7 +1227,7 @@ def render_raporlar_page(user):
                 SELECT COALESCE(k.birim, 'BELİRSİZ') AS birim,
                        SUM(
                            CASE
-                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\.[0-9]+)?$'
+                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\\.[0-9]+)?$'
                                THEN CAST(REPLACE(TRIM(k.miktar), ',', '.') AS NUMERIC)
                                ELSE 0
                            END
@@ -1250,7 +1248,7 @@ def render_raporlar_page(user):
                        COUNT(DISTINCT s.siparis_no) AS sip_sayisi,
                        SUM(
                            CASE
-                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\.[0-9]+)?$'
+                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\\.[0-9]+)?$'
                                THEN CAST(REPLACE(TRIM(k.miktar), ',', '.') AS NUMERIC)
                                ELSE 0
                            END
