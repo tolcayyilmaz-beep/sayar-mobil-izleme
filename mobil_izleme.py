@@ -23,21 +23,6 @@ if os.environ.get("STREAMLIT_SECRETS") and not os.path.exists(".streamlit/secret
 NTFY_TOPIC = "sayar_yapi_kamyon_2026x"
 RAILWAY_DEFAULT_DB_URL = "postgresql://postgres:vRnqPZifPAhgHJkVconMThDtIillFNFN@trolley.proxy.rlwy.net:41607/railway"
 
-AY_ISIMLERI_TR = {
-    1: "OCAK",
-    2: "ŞUBAT",
-    3: "MART",
-    4: "NİSAN",
-    5: "MAYIS",
-    6: "HAZİRAN",
-    7: "TEMMUZ",
-    8: "AĞUSTOS",
-    9: "EYLÜL",
-    10: "EKİM",
-    11: "KASIM",
-    12: "ARALIK"
-}
-
 
 @st.cache_data(show_spinner=False)
 def logo_base64_getir(dosya_yolu="logo.png"):
@@ -54,9 +39,9 @@ def logo_base64_getir(dosya_yolu="logo.png"):
 
 LOGO_DATA_URI = logo_base64_getir("logo.png")
 LOGO_HTML = (
-    f'<img src="{LOGO_DATA_URI}" class="brand-logo" alt="Sayar Yapı" title="Menüyü Aç">'
+    f'<img src="{LOGO_DATA_URI}" class="brand-logo" alt="Sayar Yapı">'
     if LOGO_DATA_URI
-    else '<div class="brand-monogram" title="Menüyü Aç">SY</div>'
+    else '<div class="brand-monogram">SY</div>'
 )
 
 # Sayfa ve Mobil Görünüm Ayarları
@@ -67,7 +52,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Logo Hamburger Menü + Canlı Saat + Akış Yüksekliği + Accordion
+# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Canlı Saat + Akış Yüksekliği + Tek Kart Açık (Accordion)
 logo_hedef_url = ""
 try:
     if "LOGO_URL" in st.secrets:
@@ -93,46 +78,6 @@ components.html(
             l1.sizes = '180x180';
             l1.href = logoUrl;
             head.appendChild(l1);
-        }}
-
-        function closeHamburgerDrawer() {{
-            const drawer = doc.getElementById('sy-hamburger-drawer');
-            const backdrop = doc.getElementById('sy-drawer-backdrop');
-            if (drawer) drawer.classList.remove('is-open');
-            if (backdrop) backdrop.classList.remove('is-open');
-        }}
-
-        if (!win.__logoMenuHooked) {{
-            win.__logoMenuHooked = true;
-            doc.addEventListener('click', function(e) {{
-                const logoEl = e.target.closest('.brand-logo, .brand-monogram');
-                const backdrop = doc.getElementById('sy-drawer-backdrop');
-                const drawer = doc.getElementById('sy-hamburger-drawer');
-
-                if (logoEl && drawer && backdrop) {{
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const isOpen = drawer.classList.contains('is-open');
-                    drawer.classList.toggle('is-open', !isOpen);
-                    backdrop.classList.toggle('is-open', !isOpen);
-                    return;
-                }}
-
-                if (e.target.closest('#sy-drawer-close') || e.target.id === 'sy-drawer-backdrop') {{
-                    closeHamburgerDrawer();
-                    return;
-                }}
-
-                if (e.target.closest('#sy-hamburger-drawer a[data-spa="1"]')) {{
-                    closeHamburgerDrawer();
-                }}
-            }}, true);
-
-            doc.addEventListener('keydown', function(e) {{
-                if (e.key === 'Escape') {{
-                    closeHamburgerDrawer();
-                }}
-            }}, true);
         }}
 
         if (!win.__spaLinkHooked) {{
@@ -286,7 +231,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 .block-container {
     max-width: 720px !important;
     margin: 0 auto !important;
-    padding: 8px 0.55rem 0.75rem 0.55rem !important;
+    padding: 8px 0.55rem 0.5rem 0.55rem !important;
 }
 
 [data-testid="stVerticalBlock"] {
@@ -315,178 +260,6 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
     height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-}
-
-/* ==========================================================================
-   HAMBURGER ÇEKMECE MENÜSÜ (LOGOYA TIKLAYINCA AÇILIR)
-   ========================================================================== */
-.brand-logo, .brand-monogram {
-    cursor: pointer !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.brand-logo:hover, .brand-monogram:hover {
-    transform: scale(1.04);
-    box-shadow: 0 3px 10px rgba(0, 82, 255, 0.22);
-}
-
-.brand-logo:active, .brand-monogram:active {
-    transform: scale(0.95);
-}
-
-.sy-drawer-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(11, 21, 40, 0.48);
-    backdrop-filter: blur(2.5px);
-    -webkit-backdrop-filter: blur(2.5px);
-    z-index: 9998;
-}
-
-.sy-drawer-backdrop.is-open {
-    display: block;
-}
-
-.sy-hamburger-drawer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 280px;
-    max-width: 84vw;
-    background: linear-gradient(180deg, #ffffff 0%, #f5f8fd 100%);
-    border-right: 1px solid rgba(15, 23, 42, 0.12);
-    box-shadow: 10px 0 32px rgba(15, 23, 42, 0.22);
-    z-index: 9999;
-    transform: translateX(-104%);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    flex-direction: column;
-    padding: 14px 12px;
-    gap: 7px;
-    overflow-y: auto;
-}
-
-.sy-hamburger-drawer.is-open {
-    transform: translateX(0);
-}
-
-.sy-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 10px;
-    margin-bottom: 2px;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.09);
-}
-
-.sy-drawer-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--ink-primary);
-}
-
-.sy-drawer-close-btn {
-    border: 1px solid rgba(15, 23, 42, 0.10);
-    background: #f1f5f9;
-    color: var(--ink-secondary);
-    border-radius: 8px;
-    width: 28px;
-    height: 28px;
-    font-weight: 800;
-    font-size: 12px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.sy-drawer-role-card {
-    background: linear-gradient(135deg, rgba(0, 82, 255, 0.07) 0%, rgba(14, 165, 233, 0.09) 100%);
-    border: 1px solid rgba(0, 82, 255, 0.18);
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin-bottom: 2px;
-}
-
-.sy-drawer-role-lbl {
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    color: var(--brand-cobalt);
-}
-
-.sy-drawer-role-val {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--ink-primary);
-    margin-top: 1px;
-}
-
-.sy-drawer-sec-lbl {
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.35px;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    padding: 4px 4px 1px 4px;
-}
-
-a.sy-drawer-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 10px;
-    border-radius: 10px;
-    color: var(--ink-primary) !important;
-    text-decoration: none !important;
-    font-size: 12.2px;
-    font-weight: 700;
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-}
-
-a.sy-drawer-item:hover,
-a.sy-drawer-item.is-active {
-    background: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%);
-    border-color: rgba(0, 82, 255, 0.32);
-    color: #0052ff !important;
-}
-
-a.sy-drawer-item.is-report {
-    background: linear-gradient(135deg, #0052ff 0%, #0284c7 100%);
-    color: #ffffff !important;
-    border-color: #0043d1;
-    box-shadow: 0 4px 12px rgba(0, 82, 255, 0.24);
-}
-
-a.sy-drawer-item.is-danger {
-    color: #dc2626 !important;
-    border-color: rgba(220, 38, 38, 0.18);
-    background: #fff8f8;
-}
-
-.sy-drawer-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 1.5px 6px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.07);
-    color: var(--ink-secondary);
-}
-
-a.sy-drawer-item.is-report .sy-drawer-badge {
-    background: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
 }
 
 /* ==========================================================================
@@ -536,33 +309,6 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     gap: 9px;
     min-width: 0;
     flex: 1 1 auto;
-}
-
-.logo-menu-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.logo-menu-badge {
-    position: absolute;
-    bottom: -2px;
-    right: -2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    background: #0052ff;
-    color: #ffffff;
-    font-size: 8.5px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1.5px solid #ffffff;
-    pointer-events: none;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
 }
 
 .brand-logo {
@@ -975,6 +721,7 @@ div[data-testid="stPopover"] > button {
 
 /* ==========================================================================
    KAYDIRILABİLİR SİPARİŞ LİSTESİ KONTEYNERİ
+   (ÜST BÖLGE SABİT KALIR, YALNIZCA BU ALAN KAYAR)
    ========================================================================== */
 .sy-scroll-stream {
     overflow-y: auto !important;
@@ -1039,6 +786,7 @@ details.neo-card[open] {
     box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
 }
 
+/* Daraltılmış Kart Başlığı (40px kompakt yükseklik) */
 details.neo-card > summary {
     list-style: none;
     display: flex;
@@ -1193,6 +941,7 @@ details.neo-card[open] .neo-chevron {
     background: #ffffff;
 }
 
+/* Yönetici Hızlı Onay İnceleme Butonu (Kart yüksekliği ile uyumlu 40px) */
 a.quick-inspect-btn {
     flex: 0 0 40px;
     width: 40px;
@@ -1227,6 +976,7 @@ a.quick-inspect-btn:active {
     text-transform: uppercase;
 }
 
+/* Kaydırma Alanı İçi Sayfalama ve Daha Fazla Yükle Bağlantısı */
 .pagination-box {
     background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
     border: 1px solid rgba(15, 23, 42, 0.09);
@@ -1277,6 +1027,7 @@ a.load-more-link {
     box-shadow: var(--emboss-card);
 }
 
+/* Toast Bildirim Bandı */
 .auto-toast-banner {
     display: flex;
     align-items: center;
@@ -1539,189 +1290,6 @@ a.aksiyon-reddet {
 }
 
 /* ==========================================================================
-   ÖZET VERİ RAPORU PENCERESİ STİLLERİ
-   ========================================================================== */
-.report-console {
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
-    border: 1px solid rgba(0, 82, 255, 0.22);
-    border-top: 4px solid #0052ff;
-    border-radius: 14px;
-    padding: 11px;
-    margin-top: 2px;
-    box-shadow: var(--emboss-tile);
-}
-
-.report-console-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-}
-
-.report-console-title {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--ink-primary);
-}
-
-.report-period-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    font-weight: 800;
-    color: #0052ff;
-    background: rgba(0, 82, 255, 0.09);
-    border: 1px solid rgba(0, 82, 255, 0.22);
-    padding: 2px 7px;
-    border-radius: 6px;
-}
-
-.report-summary-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin: 6px 0 10px 0;
-}
-
-.report-mini-kpi {
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 9px;
-    padding: 6px 8px;
-    text-align: center;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-}
-
-.report-mini-lbl {
-    font-size: 9px;
-    font-weight: 700;
-    color: var(--ink-muted);
-    text-transform: uppercase;
-}
-
-.report-mini-val {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--ink-primary);
-    margin-top: 1px;
-}
-
-.report-section-card {
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.09);
-    border-radius: 11px;
-    padding: 9px 10px;
-    margin-bottom: 8px;
-    box-shadow: var(--emboss-card);
-}
-
-.report-section-card:last-child {
-    margin-bottom: 0;
-}
-
-.report-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding-bottom: 6px;
-    margin-bottom: 7px;
-    border-bottom: 1px dashed rgba(15, 23, 42, 0.10);
-}
-
-.report-section-title {
-    font-size: 11.8px;
-    font-weight: 800;
-    color: var(--ink-primary);
-    letter-spacing: -0.1px;
-}
-
-.report-section-sub {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    color: var(--ink-muted);
-}
-
-.report-dist-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.report-dist-row {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5px;
-}
-
-.report-dist-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 11px;
-}
-
-.report-dist-name {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 700;
-    color: var(--ink-primary);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.report-rank-chip {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    font-weight: 800;
-    color: var(--ink-secondary);
-    background: #f1f5f9;
-    border-radius: 4px;
-    padding: 0.5px 4.5px;
-    flex-shrink: 0;
-}
-
-.report-dist-metrics {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    font-weight: 800;
-    color: var(--ink-secondary);
-    flex-shrink: 0;
-}
-
-.report-bar-track {
-    width: 100%;
-    height: 6px;
-    background: #edf2f7;
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.report-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-}
-
-div[data-testid="stSelectbox"] > div > div {
-    background: #ffffff !important;
-    border: 1px solid rgba(0, 82, 255, 0.25) !important;
-    border-radius: 9px !important;
-    font-weight: 700 !important;
-    font-size: 12.5px !important;
-}
-
-/* ==========================================================================
    GİRİŞ FORMU & BOŞ DURUM
    ========================================================================== */
 div[data-testid="stForm"] {
@@ -1787,29 +1355,6 @@ def durum_metni_formatla(durum_val):
     if tr_upper in ("SEVK EDİLDİ", "İPTAL", "İPTAL EDİLDİ"):
         return tr_upper
     return metin
-
-
-def donem_etiketi_cikar(tarih_val):
-    """Sipariş tarihinden (YYYY-MM-DD, DD.MM.YYYY vb.) (yil, ay, 'KASIM-2026') üretir."""
-    if pd.isna(tarih_val):
-        return None
-    s = str(tarih_val).strip()
-    if not s or s.lower() in ("none", "nan", "nat", "-"):
-        return None
-
-    dt = None
-    # ISO format: YYYY-MM-DD veya YYYY/MM/DD
-    if len(s) >= 10 and s[4] in ("-", "/") and s[7] in ("-", "/"):
-        dt = pd.to_datetime(s[:10], format="%Y-%m-%d" if s[4] == "-" else "%Y/%m/%d", errors="coerce")
-    if dt is None or pd.isna(dt):
-        dt = pd.to_datetime(s, dayfirst=True, errors="coerce")
-    if pd.isna(dt):
-        return None
-
-    yil = int(dt.year)
-    ay = int(dt.month)
-    etiket = f"{AY_ISIMLERI_TR.get(ay, str(ay))}-{yil}"
-    return (yil, ay, etiket)
 
 
 def get_postgres_url() -> str:
@@ -1938,7 +1483,6 @@ def check_password():
         st.session_state.yetki_deger = None
         st.session_state.active_token = ""
         st.session_state.onay_inceleme_sip_no = None
-        st.session_state.rapor_acik = False
         st.query_params.clear()
         st.rerun()
 
@@ -1961,7 +1505,7 @@ def check_password():
         st.markdown(
             f'<div class="command-header">'
             f'<div class="brand-cluster">'
-            f'<div class="logo-menu-wrap">{LOGO_HTML}</div>'
+            f'{LOGO_HTML}'
             f'<div class="brand-text-wrap">'
             f'<div class="brand-title-row"><span class="brand-name">SAYAR YAPI</span><span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>GÜVENLİ</span></div>'
             f'<div class="brand-sub-row">Canlı Sipariş & Sevkiyat Telemetri Sistemi</div>'
@@ -2038,8 +1582,6 @@ if "yerel_kararlar" not in st.session_state:
     st.session_state.yerel_kararlar = {}
 if "flash_mesaj" not in st.session_state:
     st.session_state.flash_mesaj = None
-if "rapor_acik" not in st.session_state:
-    st.session_state.rapor_acik = False
 
 
 def filtreleri_sifirla():
@@ -2064,26 +1606,10 @@ if st.query_params.get("action") == "more":
     st.query_params.pop("action", None)
     st.rerun()
 
-if st.query_params.get("action") == "reset":
-    filtreleri_sifirla()
-    st.session_state.onay_inceleme_sip_no = None
-    st.session_state.rapor_acik = False
-    st.query_params.pop("action", None)
-    st.rerun()
-
-if "rapor" in st.query_params:
-    rapor_val = st.query_params.get("rapor", "").strip()
-    st.session_state.rapor_acik = (rapor_val == "1")
-    if st.session_state.rapor_acik:
-        st.session_state.onay_inceleme_sip_no = None
-    st.query_params.pop("rapor", None)
-    st.rerun()
-
 if "incele" in st.query_params:
     incele_val = st.query_params.get("incele", "").strip()
     if incele_val.isdigit():
         st.session_state.onay_inceleme_sip_no = int(incele_val)
-        st.session_state.rapor_acik = False
     st.query_params.pop("incele", None)
 
 if "incele_kapat" in st.query_params:
@@ -2100,7 +1626,7 @@ if bekleyen_karar_param:
 if "kpi" in st.query_params:
     secilen_kpi = st.query_params.get("kpi", "").upper()
     if secilen_kpi in ("TAMAMLANDI", "ONAY", "SEVK"):
-        if st.session_state.kpi_mod == secilen_kpi and secilen_kpi != "SEVK" and not st.session_state.rapor_acik:
+        if st.session_state.kpi_mod == secilen_kpi and secilen_kpi != "SEVK":
             st.session_state.kpi_mod = "SEVK"
         else:
             st.session_state.kpi_mod = secilen_kpi
@@ -2116,7 +1642,6 @@ if "kpi" in st.query_params:
         st.session_state.f_gizle_ipt = (st.session_state.kpi_mod == "SEVK")
         st.session_state.sayfa_limiti = 50
         st.session_state.onay_inceleme_sip_no = None
-        st.session_state.rapor_acik = False
     st.query_params.pop("kpi", None)
     st.rerun()
 
@@ -2229,107 +1754,6 @@ oncelik = [
 ]
 
 kalem_gruplari = dict(tuple(df_kalem.groupby("siparis_no"))) if not df_kalem.empty else {}
-
-
-def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
-    """En üstteki logoya tıklandığında açılan sol çekmece menüsünün HTML'ini üretir."""
-    if yetki_tipi == "MUSTERI":
-        rol_baslik = "Müşteri Hesabı"
-        rol_deger = html.escape(str(yetki_deger or "-"))
-    elif yetki_tipi == "SIPARIS_VEREN":
-        rol_baslik = "Sipariş Veren Personel"
-        rol_deger = html.escape(str(yetki_deger or "-"))
-    else:
-        rol_baslik = "Yetki Seviyesi"
-        rol_deger = "Yönetici (Tam Erişim)"
-
-    rapor_aktif = bool(st.session_state.get("rapor_acik"))
-    kpi_mod = st.session_state.get("kpi_mod", "SEVK")
-
-    cls_sevk = " is-active" if (not rapor_aktif and kpi_mod == "SEVK") else ""
-    cls_onay = " is-active" if (not rapor_aktif and kpi_mod == "ONAY") else ""
-    cls_tamam = " is-active" if (not rapor_aktif and kpi_mod == "TAMAMLANDI") else ""
-
-    return (
-        f'<div id="sy-drawer-backdrop" class="sy-drawer-backdrop"></div>'
-        f'<nav id="sy-hamburger-drawer" class="sy-hamburger-drawer" aria-label="Sayar Yapı Menü">'
-        f'<div class="sy-drawer-head">'
-        f'<div class="sy-drawer-brand"><span>☰</span><span>SAYAR YAPI MENÜ</span></div>'
-        f'<button id="sy-drawer-close" type="button" class="sy-drawer-close-btn" title="Menüyü Kapat">✕</button>'
-        f'</div>'
-        f'<div class="sy-drawer-role-card">'
-        f'<div class="sy-drawer-role-lbl">{rol_baslik}</div>'
-        f'<div class="sy-drawer-role-val">{rol_deger}</div>'
-        f'</div>'
-        f'<div class="sy-drawer-sec-lbl">Rapor & Analiz</div>'
-        f'<a data-spa="1" href="?rapor=1{token_param}" target="_self" class="sy-drawer-item is-report">'
-        f'<span>📊 Özet Veri Raporu</span><span class="sy-drawer-badge">YENİ</span>'
-        f'</a>'
-        f'<div class="sy-drawer-sec-lbl">Hızlı Görünümler</div>'
-        f'<a data-spa="1" href="?kpi=SEVK{token_param}" target="_self" class="sy-drawer-item{cls_sevk}">'
-        f'<span>🚛 Aktif Sevkiyat Akışı</span><span class="sy-drawer-badge">{sevk_say}</span>'
-        f'</a>'
-        f'<a data-spa="1" href="?kpi=ONAY{token_param}" target="_self" class="sy-drawer-item{cls_onay}">'
-        f'<span>⏳ Onay Bekleyenler</span><span class="sy-drawer-badge">{onay_say}</span>'
-        f'</a>'
-        f'<a data-spa="1" href="?kpi=TAMAMLANDI{token_param}" target="_self" class="sy-drawer-item{cls_tamam}">'
-        f'<span>✅ Tamamlanan Arşiv</span><span class="sy-drawer-badge">{tamamlandi_say}</span>'
-        f'</a>'
-        f'<div class="sy-drawer-sec-lbl">Sistem & Oturum</div>'
-        f'<a data-spa="1" href="?action=reset{token_param}" target="_self" class="sy-drawer-item">'
-        f'<span>🧹 Filtreleri Sıfırla</span>'
-        f'</a>'
-        f'<a data-spa="1" href="{refresh_href}" target="_self" class="sy-drawer-item">'
-        f'<span>↻ Canlı Veriyi Yenile</span>'
-        f'</a>'
-        f'<a data-spa="1" href="?action=logout" target="_self" class="sy-drawer-item is-danger">'
-        f'<span>⏻ Güvenli Çıkış</span>'
-        f'</a>'
-        f'</nav>'
-    )
-
-
-def rapor_dagilim_karti_html(baslik: str, seri: pd.Series, toplam_adet: int, renk_paleti: list):
-    """Tek bir kırılım (Operasyon / Firma / Sipariş Veren / Müşteri) için yoğunluk kartı HTML'i üretir."""
-    if seri is None or seri.empty or toplam_adet <= 0:
-        return (
-            f'<div class="report-section-card">'
-            f'<div class="report-section-head">'
-            f'<span class="report-section-title">{html.escape(baslik)}</span>'
-            f'<span class="report-section-sub">0 Kayıt</span>'
-            f'</div>'
-            f'<div style="font-size:11px; color:#64748b; padding:4px 0;">Seçili dönemde veri bulunamadı.</div>'
-            f'</div>'
-        )
-
-    satirlar_html = []
-    for idx, (etiket, adet) in enumerate(seri.items(), start=1):
-        adet_int = int(adet)
-        yuzde = (adet_int / toplam_adet) * 100.0
-        yuzde_str = f"%{yuzde:.1f}".replace(".0%", "%")
-        bar_renk = renk_paleti[(idx - 1) % len(renk_paleti)]
-        etiket_esc = html.escape(str(etiket))
-        satirlar_html.append(
-            f'<div class="report-dist-row">'
-            f'<div class="report-dist-top">'
-            f'<span class="report-dist-name"><span class="report-rank-chip">{idx}</span><span>{etiket_esc}</span></span>'
-            f'<span class="report-dist-metrics">{adet_int} ({yuzde_str})</span>'
-            f'</div>'
-            f'<div class="report-bar-track">'
-            f'<div class="report-bar-fill" style="width:{max(yuzde, 3):.1f}%; background:{bar_renk};"></div>'
-            f'</div>'
-            f'</div>'
-        )
-
-    return (
-        f'<div class="report-section-card">'
-        f'<div class="report-section-head">'
-        f'<span class="report-section-title">{html.escape(baslik)}</span>'
-        f'<span class="report-section-sub">{len(seri)} Kalem · {toplam_adet} Sipariş</span>'
-        f'</div>'
-        f'<div class="report-dist-list">{"".join(satirlar_html)}</div>'
-        f'</div>'
-    )
 
 
 def siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False):
@@ -2484,144 +1908,6 @@ def revize_not_penceresi(sip_no: int, row_data):
             st.rerun()
 
 
-# Ortak KPI Sayaçları (Hem üst kartlarda hem hamburger menüde kullanılır)
-tamamlandi_siparis = len(df_sip[df_sip["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])])
-onay_bekleyen = len(df_sip[df_sip["operasyon"] == "ONAY BEKLİYOR"])
-sevk_bekleyen = len(
-    df_sip[
-        (~df_sip["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ", "İPTAL EDİLDİ"])) &
-        (df_sip["durum"].fillna("").str.replace("i", "İ").str.upper() != "İPTAL")
-    ]
-)
-
-if yetki_tipi == "MUSTERI":
-    baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
-    alt_metin = "Müşteri İzleme"
-elif yetki_tipi == "SIPARIS_VEREN":
-    baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
-    alt_metin = "Personel Takip"
-else:
-    baslik_metni = "SAYAR YAPI"
-    alt_metin = "Canlı Lojistik Radarı"
-
-# Üst Bar + Hamburger Çekmece Menüsü (Tüm ekranlarda logoya tıklanarak açılır)
-st.markdown(
-    hamburger_menu_html_olustur(tamamlandi_siparis, onay_bekleyen, sevk_bekleyen) +
-    f'<div class="command-header">'
-    f'<div class="brand-cluster">'
-    f'<div class="logo-menu-wrap">{LOGO_HTML}<span class="logo-menu-badge">☰</span></div>'
-    f'<div class="brand-text-wrap">'
-    f'<div class="brand-title-row">'
-    f'<span class="brand-name">{baslik_metni}</span>'
-    f'<span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>CANLI</span>'
-    f'</div>'
-    f'<div class="brand-sub-row"><span>{alt_metin}</span><span>•</span><span id="sy-live-clock" class="telemetry-clock">{anlik_saat}</span></div>'
-    f'</div>'
-    f'</div>'
-    f'<div class="header-actions">'
-    f'<a data-spa="1" href="{refresh_href}" target="_self" class="cmd-icon-btn cmd-refresh-btn" title="Verileri Yenile">↻</a>'
-    f'<a data-spa="1" href="?action=logout" target="_self" class="cmd-icon-btn" title="Güvenli Çıkış">⏻</a>'
-    f'</div>'
-    f'</div>',
-    unsafe_allow_html=True
-)
-
-# ==============================================================================
-# ÖZET VERİ RAPORU PENCERESİ (HAMBURGER MENÜDEN AÇILIR)
-# ==============================================================================
-if st.session_state.get("rapor_acik"):
-    df_rapor_kaynak = df_sip.copy()
-    if not df_rapor_kaynak.empty and "tarih" in df_rapor_kaynak.columns:
-        df_rapor_kaynak["_donem_tuple"] = df_rapor_kaynak["tarih"].apply(donem_etiketi_cikar)
-    else:
-        df_rapor_kaynak["_donem_tuple"] = None
-
-    mevcut_donem_tuplelar = sorted(
-        {t for t in df_rapor_kaynak["_donem_tuple"].dropna().tolist()},
-        key=lambda x: (x[0], x[1]),
-        reverse=True
-    )
-
-    now_ist = datetime.now(ZoneInfo("Europe/Istanbul"))
-    guncel_ay_etiket = f"{AY_ISIMLERI_TR[now_ist.month]}-{now_ist.year}"
-    sonraki_ay = 1 if now_ist.month == 12 else now_ist.month + 1
-    sonraki_yil = now_ist.year + 1 if now_ist.month == 12 else now_ist.year
-    sonraki_ay_etiket = f"{AY_ISIMLERI_TR[sonraki_ay]}-{sonraki_yil}"
-
-    donem_secenekleri = [t[2] for t in mevcut_donem_tuplelar]
-    for zorunlu_donem in (guncel_ay_etiket, sonraki_ay_etiket):
-        if zorunlu_donem not in donem_secenekleri:
-            donem_secenekleri.insert(0, zorunlu_donem)
-    donem_secenekleri.append("TÜM DÖNEMLER")
-
-    varsayilan_donem = guncel_ay_etiket if guncel_ay_etiket in donem_secenekleri else donem_secenekleri[0]
-    if "rapor_secili_donem" not in st.session_state or st.session_state.rapor_secili_donem not in donem_secenekleri:
-        st.session_state.rapor_secili_donem = varsayilan_donem
-
-    st.markdown(
-        f'<div class="report-console">'
-        f'<div class="report-console-head">'
-        f'<div class="report-console-title"><span>📊 ÖZET VERİ RAPORU</span><span class="report-period-badge">{html.escape(st.session_state.rapor_secili_donem)}</span></div>'
-        f'<a data-spa="1" href="?rapor=0{token_param}" target="_self" class="close-review-link" title="Akışa Dön">✕</a>'
-        f'</div>',
-        unsafe_allow_html=True
-    )
-
-    secili_donem = st.selectbox(
-        "Dönem Seçimi",
-        donem_secenekleri,
-        key="rapor_secili_donem",
-        label_visibility="collapsed"
-    )
-
-    if secili_donem == "TÜM DÖNEMLER":
-        df_donem = df_rapor_kaynak
-    else:
-        df_donem = df_rapor_kaynak[
-            df_rapor_kaynak["_donem_tuple"].apply(lambda x: x[2] if isinstance(x, tuple) else None) == secili_donem
-        ]
-
-    toplam_donem_sip = len(df_donem)
-    donem_tamam = len(df_donem[df_donem["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])]) if toplam_donem_sip else 0
-    donem_aktif = len(
-        df_donem[
-            (~df_donem["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ", "İPTAL EDİLDİ", "REDDEDİLDİ"])) &
-            (df_donem["durum"].fillna("").str.replace("i", "İ").str.upper() != "İPTAL")
-        ]
-    ) if toplam_donem_sip else 0
-
-    def seri_hazirla(col_name: str, bos_etiket: str = "Belirtilmemiş"):
-        if df_donem.empty or col_name not in df_donem.columns:
-            return pd.Series(dtype="int64")
-        temiz = df_donem[col_name].fillna("").astype(str).str.strip()
-        temiz = temiz.replace({"": bos_etiket, "None": bos_etiket, "nan": bos_etiket, "-": bos_etiket})
-        return temiz.value_counts()
-
-    op_dagilim = seri_hazirla("operasyon", "BELİRSİZ")
-    firma_dagilim = seri_hazirla("firma", "Belirtilmemiş")
-    veren_dagilim = seri_hazirla("siparis_veren", "Belirtilmemiş")
-    musteri_dagilim = seri_hazirla("musteri", "Belirtilmemiş")
-
-    palet_op = ["#0052ff", "#10b981", "#f97316", "#0284c7", "#7c3aed", "#ef4444", "#475569"]
-    palet_firma = ["#0052ff", "#0ea5e9", "#2563eb", "#0284c7", "#3b82f6", "#6366f1"]
-    palet_personel = ["#10b981", "#059669", "#0d9488", "#14b8a6", "#0284c7", "#0052ff"]
-    palet_musteri = ["#f97316", "#ea580c", "#d97706", "#0052ff", "#7c3aed", "#059669"]
-
-    rapor_govde_html = (
-        f'<div class="report-summary-strip">'
-        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Dönem Toplamı</div><div class="report-mini-val">{toplam_donem_sip}</div></div>'
-        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Tamamlanan</div><div class="report-mini-val" style="color:#059669;">{donem_tamam}</div></div>'
-        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Devam Eden</div><div class="report-mini-val" style="color:#0052ff;">{donem_aktif}</div></div>'
-        f'</div>'
-        + rapor_dagilim_karti_html("1. Operasyon Aşama Dağılımı", op_dagilim, toplam_donem_sip, palet_op)
-        + rapor_dagilim_karti_html("2. Firma Bazlı Sipariş Yoğunluğu", firma_dagilim, toplam_donem_sip, palet_firma)
-        + rapor_dagilim_karti_html("3. Sipariş Veren Personel Yoğunluğu", veren_dagilim, toplam_donem_sip, palet_personel)
-        + rapor_dagilim_karti_html("4. Müşteri Bazlı Sipariş Yoğunluğu", musteri_dagilim, toplam_donem_sip, palet_musteri)
-        + '</div>'
-    )
-    st.markdown(rapor_govde_html, unsafe_allow_html=True)
-    st.stop()
-
 # ==============================================================================
 # YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU
 # ==============================================================================
@@ -2672,8 +1958,17 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
     st.stop()
 
 # ==============================================================================
-# ÜST BÖLGE: 3'LÜ KPI KARTLARI
+# ÜST BÖLGE: 1) ÜST BAR + 3'LÜ KPI KARTLARI
 # ==============================================================================
+tamamlandi_siparis = len(df_sip[df_sip["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])])
+onay_bekleyen = len(df_sip[df_sip["operasyon"] == "ONAY BEKLİYOR"])
+sevk_bekleyen = len(
+    df_sip[
+        (~df_sip["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ", "İPTAL EDİLDİ"])) &
+        (df_sip["durum"].fillna("").str.replace("i", "İ").str.upper() != "İPTAL")
+    ]
+)
+
 kpi_toplam = max(tamamlandi_siparis + onay_bekleyen + sevk_bekleyen, 1)
 pct_tamam = int(round((tamamlandi_siparis / kpi_toplam) * 100))
 pct_onay = int(round((onay_bekleyen / kpi_toplam) * 100))
@@ -2683,6 +1978,36 @@ kpi_mod = st.session_state.kpi_mod
 cls_tamamlandi = "kpi-selected" if kpi_mod == "TAMAMLANDI" else ""
 cls_onay = "kpi-selected" if kpi_mod == "ONAY" else ""
 cls_sevk = "kpi-selected" if kpi_mod == "SEVK" else ""
+
+if yetki_tipi == "MUSTERI":
+    baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
+    alt_metin = "Müşteri İzleme"
+elif yetki_tipi == "SIPARIS_VEREN":
+    baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
+    alt_metin = "Personel Takip"
+else:
+    baslik_metni = "SAYAR YAPI"
+    alt_metin = "Canlı Lojistik Radarı"
+
+st.markdown(
+    f'<div class="command-header">'
+    f'<div class="brand-cluster">'
+    f'{LOGO_HTML}'
+    f'<div class="brand-text-wrap">'
+    f'<div class="brand-title-row">'
+    f'<span class="brand-name">{baslik_metni}</span>'
+    f'<span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>CANLI</span>'
+    f'</div>'
+    f'<div class="brand-sub-row"><span>{alt_metin}</span><span>•</span><span id="sy-live-clock" class="telemetry-clock">{anlik_saat}</span></div>'
+    f'</div>'
+    f'</div>'
+    f'<div class="header-actions">'
+    f'<a data-spa="1" href="{refresh_href}" target="_self" class="cmd-icon-btn cmd-refresh-btn" title="Verileri Yenile">↻</a>'
+    f'<a data-spa="1" href="?action=logout" target="_self" class="cmd-icon-btn" title="Güvenli Çıkış">⏻</a>'
+    f'</div>'
+    f'</div>',
+    unsafe_allow_html=True
+)
 
 st.markdown(
     f'<div class="kpi-deck">'
