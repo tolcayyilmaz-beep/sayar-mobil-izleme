@@ -212,20 +212,22 @@ components.html(
             }}
 
             container.appendChild(overlay);
+            void overlay.offsetHeight;
+            void stamp.offsetHeight;
+
             container.classList.remove('sy-card-impact');
             void container.offsetWidth;
             container.classList.add('sy-card-impact');
 
             playStampThudSound();
 
-            // Sadece onay anında görünsün, ardından ekranda kalmadan silinsin
             setTimeout(() => {{
                 overlay.style.transition = 'opacity 0.22s ease';
                 overlay.style.opacity = '0';
                 setTimeout(() => {{
                     if (overlay && overlay.parentNode) overlay.remove();
                 }}, 230);
-            }}, 520);
+            }}, 540);
             return true;
         }}
 
@@ -272,8 +274,12 @@ components.html(
                 if (!href) return;
 
                 const navigateSpa = function() {{
-                    win.history.pushState({{}}, '', href);
-                    win.dispatchEvent(new PopStateEvent('popstate'));
+                    try {{
+                        const targetUrl = new URL(href, win.location.href);
+                        win.location.assign(targetUrl.toString());
+                    }} catch (_) {{
+                        win.location.href = href;
+                    }}
                 }};
 
                 // Onay Konsolunda ONAYLA / REVİZE / REDDET kaşe damgası animasyonu (yalnızca onay anında)
@@ -282,7 +288,7 @@ components.html(
                     if (a.dataset.stamping === '1') return;
                     a.dataset.stamping = '1';
 
-                    const consoleBox = doc.getElementById('sy-review-console') || a.closest('.review-console');
+                    const consoleBox = doc.getElementById('sy-review-console') || a.closest('.review-console') || doc.body;
                     const labels = {{
                         approve: 'ONAYLANDI',
                         revise: 'REVİZE',
@@ -293,16 +299,14 @@ components.html(
                         minute: '2-digit',
                         second: '2-digit'
                     }});
-                    const ok = triggerPhysicalStampOnElement(
+                    triggerPhysicalStampOnElement(
                         consoleBox,
                         labels[stampKind] || 'ONAYLANDI',
                         'SAYAR YAPI • ' + nowStr,
                         stampKind
                     );
-                    if (ok) {{
-                        setTimeout(navigateSpa, 760);
-                        return;
-                    }}
+                    setTimeout(navigateSpa, 680);
+                    return;
                 }}
 
                 navigateSpa();
