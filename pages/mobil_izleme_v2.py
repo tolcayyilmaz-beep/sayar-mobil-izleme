@@ -86,13 +86,47 @@ components.html(
         const win = window.parent;
         const head = doc.head || doc.getElementsByTagName('head')[0];
         const logoUrl = {json.dumps(logo_hedef_url)};
-        if (head && logoUrl) {{
-            doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
-            const l1 = doc.createElement('link');
-            l1.rel = 'apple-touch-icon';
-            l1.sizes = '180x180';
-            l1.href = logoUrl;
-            head.appendChild(l1);
+        if (head) {{
+            if (!doc.getElementById('sy-fonts-preload')) {{
+                const fontLink = doc.createElement('link');
+                fontLink.id = 'sy-fonts-preload';
+                fontLink.rel = 'stylesheet';
+                fontLink.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Black+Ops+One&display=swap';
+                head.appendChild(fontLink);
+            }}
+            if (logoUrl) {{
+                doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
+                const l1 = doc.createElement('link');
+                l1.rel = 'apple-touch-icon';
+                l1.sizes = '180x180';
+                l1.href = logoUrl;
+                head.appendChild(l1);
+            }}
+        }}
+
+        function getUnlockedAudioCtx() {{
+            const AudioCtx = win.AudioContext || win.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!win.__syAudioCtx || win.__syAudioCtx.state === 'closed') {{
+                win.__syAudioCtx = new AudioCtx();
+            }}
+            if (win.__syAudioCtx.state === 'suspended') {{
+                win.__syAudioCtx.resume().catch(() => {{}});
+            }}
+            return win.__syAudioCtx;
+        }}
+
+        if (!win.__syAudioUnlockHooked) {{
+            win.__syAudioUnlockHooked = true;
+            const unlockOnce = function() {{
+                const ctx = getUnlockedAudioCtx();
+                if (ctx && ctx.state === 'running') {{
+                    doc.removeEventListener('touchstart', unlockOnce, true);
+                    doc.removeEventListener('pointerdown', unlockOnce, true);
+                }}
+            }};
+            doc.addEventListener('touchstart', unlockOnce, {{ capture: true, passive: true }});
+            doc.addEventListener('pointerdown', unlockOnce, {{ capture: true, passive: true }});
         }}
 
         function closeHamburgerDrawer() {{
@@ -104,9 +138,11 @@ components.html(
 
         function playStampThudSound() {{
             try {{
-                const AudioCtx = win.AudioContext || win.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
+                const ctx = getUnlockedAudioCtx();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') {{
+                    ctx.resume().catch(() => {{}});
+                }}
                 const now = ctx.currentTime;
 
                 const osc = ctx.createOscillator();
@@ -1712,9 +1748,8 @@ a.load-more-link:active {
 .review-console {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 255, 0.90) 100%);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    isolation: isolate;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 252, 255, 0.95) 100%);
     border: 1px solid rgba(255, 255, 255, 0.95);
     outline: 1px solid rgba(249, 115, 22, 0.34);
     border-top: 4px solid #f97316;
@@ -1725,25 +1760,31 @@ a.load-more-link:active {
 }
 
 @keyframes syCardImpact {
-    0%   { transform: scale(1) translateY(0); }
-    20%  { transform: scale(0.982) translateY(5px); }
-    52%  { transform: scale(1.007) translateY(-2px); }
-    80%  { transform: scale(0.998) translateY(1px); }
-    100% { transform: scale(1) translateY(0); }
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    20%  { transform: translate3d(0, 5px, 0) scale(0.982); }
+    52%  { transform: translate3d(0, -2px, 0) scale(1.007); }
+    80%  { transform: translate3d(0, 1px, 0) scale(0.998); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .sy-card-impact {
+    -webkit-animation: syCardImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     animation: syCardImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sy-stamp-overlay {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     pointer-events: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 40;
+    z-index: 99;
+    -webkit-transform: translate3d(0, 0, 10px);
+    transform: translate3d(0, 0, 10px);
 }
 
 .sy-physical-stamp {
@@ -1751,30 +1792,41 @@ a.load-more-link:active {
     padding: 12px 24px 10px;
     border: 4.5px solid currentColor;
     border-radius: 12px;
-    font-family: 'Black Ops One', Impact, sans-serif;
+    font-family: 'Black Ops One', Impact, 'Arial Black', sans-serif;
     font-size: clamp(28px, 7vw, 42px);
+    font-weight: 900;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     line-height: 1;
     text-align: center;
+    -webkit-user-select: none;
     user-select: none;
     opacity: 0;
-    transform: scale(3.5) rotate(-25deg);
+    -webkit-transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
+    transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
+    will-change: transform, opacity;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
     box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.25),
-        0 10px 26px rgba(15, 23, 42, 0.22);
-    /* Mürekkep / Istampa Aşınma Dokusu */
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4.6 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='white'/%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4.6 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='white'/%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E");
+        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+        0 10px 26px rgba(15, 23, 42, 0.24);
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+        radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 7px 7px, 11px 11px;
+    background-position: 0 0, 3px 4px;
 }
 
 .sy-physical-stamp::before {
     content: "";
     position: absolute;
-    inset: 3.5px;
+    top: 3.5px;
+    right: 3.5px;
+    bottom: 3.5px;
+    left: 3.5px;
     border: 2px dashed currentColor;
     border-radius: 6px;
-    opacity: 0.78;
+    opacity: 0.82;
 }
 
 .sy-stamp-sub {
@@ -1784,49 +1836,75 @@ a.load-more-link:active {
     font-weight: 800;
     letter-spacing: 0.14em;
     margin-top: 5px;
-    opacity: 0.92;
+    opacity: 0.94;
 }
 
 .sy-stamp-approve {
     color: #059669;
-    background: rgba(16, 185, 129, 0.14);
+    background-color: rgba(236, 253, 245, 0.92);
     text-shadow: 0 1px 10px rgba(16, 185, 129, 0.28);
 }
 
 .sy-stamp-revise {
     color: #d97706;
-    background: rgba(245, 158, 11, 0.15);
+    background-color: rgba(255, 251, 235, 0.92);
     text-shadow: 0 1px 10px rgba(245, 158, 11, 0.28);
 }
 
 .sy-stamp-reject {
     color: #dc2626;
-    background: rgba(239, 68, 68, 0.14);
+    background-color: rgba(254, 242, 242, 0.92);
     text-shadow: 0 1px 10px rgba(239, 68, 68, 0.30);
+}
+
+@-webkit-keyframes syStampSlam {
+    0% {
+        opacity: 0;
+        -webkit-transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
+        transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
+    }
+    52% {
+        opacity: 0.98;
+        -webkit-transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
+        transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
+    }
+    74% {
+        opacity: 0.97;
+        -webkit-transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
+        transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
+    }
+    100% {
+        opacity: 0.96;
+        -webkit-transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
+        transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
+    }
 }
 
 @keyframes syStampSlam {
     0% {
         opacity: 0;
-        transform: scale(3.5) rotate(-26deg);
-        filter: blur(4px);
+        -webkit-transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
+        transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
     }
     52% {
         opacity: 0.98;
-        transform: scale(0.91) rotate(var(--final-rot, -11deg));
-        filter: blur(0px);
+        -webkit-transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
+        transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
     }
     74% {
-        opacity: 0.96;
-        transform: scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
+        opacity: 0.97;
+        -webkit-transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
+        transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
     }
     100% {
-        opacity: 0.94;
-        transform: scale(1) rotate(var(--final-rot, -11deg));
+        opacity: 0.96;
+        -webkit-transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
+        transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
     }
 }
 
 .sy-physical-stamp.is-slammed {
+    -webkit-animation: syStampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
     animation: syStampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
 }
 
@@ -1834,6 +1912,8 @@ a.load-more-link:active {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
+    will-change: transform, opacity;
+    -webkit-animation: syInkSplash 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation: syInkSplash 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -1913,6 +1993,9 @@ a.close-review-link:active {
 }
 
 a.aksiyon-btn {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     display: flex;
     align-items: center;
     justify-content: center;
