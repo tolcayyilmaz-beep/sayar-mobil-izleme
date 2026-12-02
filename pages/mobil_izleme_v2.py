@@ -67,7 +67,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Logo Hamburger Menü + Canlı Saat + Akış Yüksekliği + Accordion
+# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Fiziksel Kaşe Animasyonu + Logo Hamburger Menü + Canlı Saat + Akış Yüksekliği + Accordion
 logo_hedef_url = ""
 try:
     if "LOGO_URL" in st.secrets:
@@ -100,6 +100,88 @@ components.html(
             const backdrop = doc.getElementById('sy-drawer-backdrop');
             if (drawer) drawer.classList.remove('is-open');
             if (backdrop) backdrop.classList.remove('is-open');
+        }}
+
+        function playStampThudSound() {{
+            try {{
+                const AudioCtx = win.AudioContext || win.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+
+                gain.gain.setValueAtTime(0.45, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+
+                const bufferSize = Math.floor(ctx.sampleRate * 0.055);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {{
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+                }}
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+                const noiseGain = ctx.createGain();
+                noiseGain.gain.setValueAtTime(0.22, now);
+                noise.connect(noiseGain);
+                noiseGain.connect(ctx.destination);
+                noise.start(now);
+            }} catch (_) {{}}
+        }}
+
+        function triggerPhysicalStampOnElement(container, labelText, subText, stampType) {{
+            if (!container) return false;
+            const prev = container.querySelector('.sy-stamp-overlay');
+            if (prev) prev.remove();
+
+            const colorMap = {{
+                approve: '#10b981',
+                revise: '#f59e0b',
+                reject: '#ef4444'
+            }};
+            const accent = colorMap[stampType] || '#10b981';
+            const rot = -(7 + Math.floor(Math.random() * 8));
+
+            const overlay = doc.createElement('div');
+            overlay.className = 'sy-stamp-overlay';
+
+            const stamp = doc.createElement('div');
+            stamp.className = 'sy-physical-stamp sy-stamp-' + stampType + ' is-slammed';
+            stamp.style.setProperty('--final-rot', rot + 'deg');
+            stamp.innerHTML = labelText + '<span class="sy-stamp-sub">' + subText + '</span>';
+            overlay.appendChild(stamp);
+
+            for (let i = 0; i < 16; i++) {{
+                const dot = doc.createElement('div');
+                dot.className = 'sy-ink-dot';
+                const size = (Math.random() * 5 + 2.2).toFixed(1);
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 55 + Math.random() * 105;
+                dot.style.width = size + 'px';
+                dot.style.height = size + 'px';
+                dot.style.background = accent;
+                dot.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+                dot.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(1) + 'px');
+                overlay.appendChild(dot);
+            }}
+
+            container.appendChild(overlay);
+            container.classList.remove('sy-card-impact');
+            void container.offsetWidth;
+            container.classList.add('sy-card-impact');
+
+            playStampThudSound();
+            return true;
         }}
 
         if (!win.__logoMenuHooked) {{
@@ -143,8 +225,42 @@ components.html(
                 e.preventDefault();
                 const href = a.getAttribute('href');
                 if (!href) return;
-                win.history.pushState({{}}, '', href);
-                win.dispatchEvent(new PopStateEvent('popstate'));
+
+                const navigateSpa = function() {{
+                    win.history.pushState({{}}, '', href);
+                    win.dispatchEvent(new PopStateEvent('popstate'));
+                }};
+
+                // Onay Konsolunda ONAYLA / REVİZE / REDDET kaşe damgası animasyonu
+                const stampKind = a.getAttribute('data-stamp');
+                if (stampKind) {{
+                    if (a.dataset.stamping === '1') return;
+                    a.dataset.stamping = '1';
+
+                    const consoleBox = doc.getElementById('sy-review-console') || a.closest('.review-console');
+                    const labels = {{
+                        approve: 'ONAYLANDI',
+                        revise: 'REVİZE',
+                        reject: 'REDDEDİLDİ'
+                    }};
+                    const nowStr = new Date().toLocaleTimeString('tr-TR', {{
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }});
+                    const ok = triggerPhysicalStampOnElement(
+                        consoleBox,
+                        labels[stampKind] || 'ONAYLANDI',
+                        'SAYAR YAPI • ' + nowStr,
+                        stampKind
+                    );
+                    if (ok) {{
+                        setTimeout(navigateSpa, 760);
+                        return;
+                    }}
+                }}
+
+                navigateSpa();
             }}, true);
         }}
 
@@ -217,11 +333,11 @@ components.html(
 )
 
 # ==============================================================================
-# DERİNLİKLİ KATMANLAŞMA + GLASSMORPHISM + PARLAK KENARLIK + DOKUNSAL TEPKİ CSS
+# DERİNLİKLİ KATMANLAŞMA + GLASSMORPHISM + PARLAK KENARLIK + FİZİKSEL KAŞE CSS
 # ==============================================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Black+Ops+One&display=swap');
 
 :root {
     --bg-canvas: #e4ecf7;
@@ -1254,6 +1370,21 @@ details.neo-card > summary:hover {
     text-overflow: ellipsis;
 }
 
+/* Liste Satırlarında Karar Verilmiş Kartlar İçin Mini Kaşe Damgası */
+.mini-stamped-pill {
+    font-family: 'Black Ops One', Impact, sans-serif;
+    font-size: 9.2px;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1.5px solid var(--accent-color, #10b981);
+    color: var(--accent-color, #10b981);
+    background: var(--accent-bg, #ecfdf5);
+    transform: rotate(-4deg);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
 .neo-chevron {
     width: 18px;
     height: 18px;
@@ -1277,10 +1408,30 @@ details.neo-card[open] .neo-chevron {
 }
 
 .neo-card-body {
+    position: relative;
     padding: 8px 9px 9px 9px;
     border-top: 1px dashed rgba(15, 23, 42, 0.10);
     background: rgba(255, 255, 255, 0.96);
     animation: cardReveal 0.18s ease-out;
+}
+
+/* Açılan Kart İçindeki Sabit Mühür İzi (Daha Önce Onaylanmış/Revize/Reddedilmişse) */
+.card-body-watermark-stamp {
+    position: absolute;
+    right: 12px;
+    bottom: 44px;
+    padding: 4px 10px 3px;
+    border: 3px solid currentColor;
+    border-radius: 8px;
+    font-family: 'Black Ops One', Impact, sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-11deg);
+    opacity: 0.24;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
 }
 
 /* Kart Altı Eylem & Telemetri Alt Bilgi Şeridi */
@@ -1581,9 +1732,11 @@ a.load-more-link:active {
 }
 
 /* ==========================================================================
-   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (GLASS + PARLAK KENARLIK)
+   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU + FİZİKSEL KAŞE/MÜHÜR ANİMASYONU
    ========================================================================== */
 .review-console {
+    position: relative;
+    overflow: hidden;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 255, 0.90) 100%);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -1594,6 +1747,135 @@ a.load-more-link:active {
     padding: 11px;
     margin-top: 4px;
     box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+}
+
+@keyframes syCardImpact {
+    0%   { transform: scale(1) translateY(0); }
+    20%  { transform: scale(0.982) translateY(5px); }
+    52%  { transform: scale(1.007) translateY(-2px); }
+    80%  { transform: scale(0.998) translateY(1px); }
+    100% { transform: scale(1) translateY(0); }
+}
+
+.sy-card-impact {
+    animation: syCardImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sy-stamp-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+}
+
+.sy-physical-stamp {
+    position: relative;
+    padding: 12px 24px 10px;
+    border: 4.5px solid currentColor;
+    border-radius: 12px;
+    font-family: 'Black Ops One', Impact, sans-serif;
+    font-size: clamp(28px, 7vw, 42px);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1;
+    text-align: center;
+    user-select: none;
+    opacity: 0;
+    transform: scale(3.5) rotate(-25deg);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.25),
+        0 10px 26px rgba(15, 23, 42, 0.22);
+    /* Mürekkep / Istampa Aşınma Dokusu */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4.6 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='white'/%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 4.6 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='white'/%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E");
+}
+
+.sy-physical-stamp::before {
+    content: "";
+    position: absolute;
+    inset: 3.5px;
+    border: 2px dashed currentColor;
+    border-radius: 6px;
+    opacity: 0.78;
+}
+
+.sy-stamp-sub {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-top: 5px;
+    opacity: 0.92;
+}
+
+.sy-stamp-approve {
+    color: #059669;
+    background: rgba(16, 185, 129, 0.14);
+    text-shadow: 0 1px 10px rgba(16, 185, 129, 0.28);
+}
+
+.sy-stamp-revise {
+    color: #d97706;
+    background: rgba(245, 158, 11, 0.15);
+    text-shadow: 0 1px 10px rgba(245, 158, 11, 0.28);
+}
+
+.sy-stamp-reject {
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.14);
+    text-shadow: 0 1px 10px rgba(239, 68, 68, 0.30);
+}
+
+@keyframes syStampSlam {
+    0% {
+        opacity: 0;
+        transform: scale(3.5) rotate(-26deg);
+        filter: blur(4px);
+    }
+    52% {
+        opacity: 0.98;
+        transform: scale(0.91) rotate(var(--final-rot, -11deg));
+        filter: blur(0px);
+    }
+    74% {
+        opacity: 0.96;
+        transform: scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
+    }
+    100% {
+        opacity: 0.94;
+        transform: scale(1) rotate(var(--final-rot, -11deg));
+    }
+}
+
+.sy-physical-stamp.is-slammed {
+    animation: syStampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
+}
+
+.sy-physical-stamp.is-static {
+    opacity: 0.86;
+    transform: scale(0.95) rotate(var(--final-rot, -10deg));
+}
+
+.sy-ink-dot {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: syInkSplash 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes syInkSplash {
+    0% {
+        opacity: 0.95;
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.2);
+    }
 }
 
 .review-console-head {
@@ -2765,7 +3047,7 @@ def karari_uygula(sip_no: int, row_data, karar: str, aciklama: str = ""):
         st.cache_data.clear()
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.bekleyen_revize_sip_no = None
-        st.session_state.flash_mesaj = f"Sipariş #{sip_no} için {karar} kararı işlendi."
+        st.session_state.flash_mesaj = f"Sipariş #{sip_no} için {karar} kararı mühürlendi."
         st.rerun()
     except Exception as err:
         st.error(f"Karar PostgreSQL'e yazılamadı: {err}")
@@ -2978,7 +3260,7 @@ if st.session_state.get("rapor_acik"):
     st.stop()
 
 # ==============================================================================
-# YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU
+# YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (FİZİKSEL KAŞE/MÜHÜR ANİMASYONLU)
 # ==============================================================================
 aktif_inceleme_no = st.session_state.get("onay_inceleme_sip_no")
 if inceleme_aktif_mi and aktif_inceleme_no is not None:
@@ -2998,13 +3280,31 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
 
     rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(inceleme_row, aktif_inceleme_no, vurgulu_onay=True)
 
+    # Sipariş zaten ONAYLANDI / REVİZE İSTENDİ / REDDEDİLDİ ise konsol üstünde mühür izini göster
+    mevcut_op_upper = str(inceleme_row.get("operasyon") or "").upper()
+    static_stamp_map = {
+        "ONAYLANDI": ("ONAYLANDI", "sy-stamp-approve"),
+        "REVİZE İSTENDİ": ("REVİZE", "sy-stamp-revise"),
+        "REDDEDİLDİ": ("REDDEDİLDİ", "sy-stamp-reject")
+    }
+    mevcut_muhur_html = ""
+    if mevcut_op_upper in static_stamp_map:
+        s_lbl, s_cls = static_stamp_map[mevcut_op_upper]
+        mevcut_muhur_html = (
+            f'<div class="sy-stamp-overlay">'
+            f'<div class="sy-physical-stamp {s_cls} is-static" style="--final-rot:-10deg;">'
+            f'{s_lbl}<span class="sy-stamp-sub">SAYAR YAPI • MÜHÜRLÜ</span>'
+            f'</div></div>'
+        )
+
     base_incele_href = f"?incele={aktif_inceleme_no}{token_param}"
     onayla_href = f"{base_incele_href}&karar=ONAYLA"
     revize_href = f"{base_incele_href}&karar=REVIZE"
     reddet_href = f"{base_incele_href}&karar=REDDET"
 
     st.markdown(
-        f'<div class="review-console">'
+        f'<div id="sy-review-console" class="review-console">'
+        f'{mevcut_muhur_html}'
         f'<div class="review-console-head">'
         f'<div class="review-console-title"><span class="review-id-pill">#{html.escape(str(aktif_inceleme_no))}</span><span>Yönetici Onay İnceleme</span></div>'
         f'<a data-spa="1" href="?incele_kapat=1{token_param}" target="_self" class="close-review-link" title="Listeye Dön">✕</a>'
@@ -3013,9 +3313,9 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
         f'{grid_html}'
         f'{tablo_html}'
         f'<div class="onay-aksiyon-bar">'
-        f'<a data-spa="1" href="{onayla_href}" target="_self" class="aksiyon-btn aksiyon-onayla">✓ ONAYLA</a>'
-        f'<a data-spa="1" href="{revize_href}" target="_self" class="aksiyon-btn aksiyon-revize">↻ REVİZE</a>'
-        f'<a data-spa="1" href="{reddet_href}" target="_self" class="aksiyon-btn aksiyon-reddet">✕ REDDET</a>'
+        f'<a data-spa="1" data-stamp="approve" href="{onayla_href}" target="_self" class="aksiyon-btn aksiyon-onayla">✓ ONAYLA</a>'
+        f'<a data-spa="1" data-stamp="revise" href="{revize_href}" target="_self" class="aksiyon-btn aksiyon-revize">↻ REVİZE</a>'
+        f'<a data-spa="1" data-stamp="reject" href="{reddet_href}" target="_self" class="aksiyon-btn aksiyon-reddet">✕ REDDET</a>'
         f'</div>'
         f'</div>',
         unsafe_allow_html=True
@@ -3243,6 +3543,16 @@ else:
             f'</div>'
         )
 
+        # Karar mühürlenmiş kartların iç gövdesinde hafif filigran kaşe izi
+        body_watermark_html = ""
+        if op_upper in ("ONAYLANDI", "REVİZE İSTENDİ", "REDDEDİLDİ"):
+            wm_lbl = "REVİZE" if op_upper == "REVİZE İSTENDİ" else op_upper
+            body_watermark_html = (
+                f'<div class="card-body-watermark-stamp" style="color:{st_info["color"]};">'
+                f'{html.escape(wm_lbl)}'
+                f'</div>'
+            )
+
         rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(row, sip_no, footer_html=card_footer_html)
 
         if yetki_tipi == "MUSTERI":
@@ -3257,6 +3567,12 @@ else:
             f'--accent-bg:{st_info["bg"]};'
             f'--accent-border:{st_info["border"]};'
         )
+
+        # Mühürlenmiş kararlar için liste sağında eğimli kaşe rozeti
+        if op_upper in ("ONAYLANDI", "REVİZE İSTENDİ", "REDDEDİLDİ"):
+            op_pill_html = f'<span class="mini-stamped-pill">{html.escape(st_info["short"])}</span>'
+        else:
+            op_pill_html = f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
 
         onay_buton_html = ""
         if yetki_tipi == "YONETICI" and op_upper == "ONAY BEKLİYOR":
@@ -3279,11 +3595,11 @@ else:
             f'</div>'
             f'</div>'
             f'<div class="card-right-rail">'
-            f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
+            f'{op_pill_html}'
             f'<span class="neo-chevron">❯</span>'
             f'</div>'
             f'</summary>'
-            f'<div class="neo-card-body">{rozet_html}{grid_html}{tablo_html}</div>'
+            f'<div class="neo-card-body">{body_watermark_html}{rozet_html}{grid_html}{tablo_html}</div>'
             f'</details>'
             f'{onay_buton_html}'
             f'</div>'
