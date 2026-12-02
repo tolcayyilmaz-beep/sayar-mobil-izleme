@@ -181,6 +181,15 @@ components.html(
             container.classList.add('sy-card-impact');
 
             playStampThudSound();
+
+            // Sadece onay anında görünsün, ardından ekranda kalmadan silinsin
+            setTimeout(() => {{
+                overlay.style.transition = 'opacity 0.22s ease';
+                overlay.style.opacity = '0';
+                setTimeout(() => {{
+                    if (overlay && overlay.parentNode) overlay.remove();
+                }}, 230);
+            }}, 520);
             return true;
         }}
 
@@ -231,7 +240,7 @@ components.html(
                     win.dispatchEvent(new PopStateEvent('popstate'));
                 }};
 
-                // Onay Konsolunda ONAYLA / REVİZE / REDDET kaşe damgası animasyonu
+                // Onay Konsolunda ONAYLA / REVİZE / REDDET kaşe damgası animasyonu (yalnızca onay anında)
                 const stampKind = a.getAttribute('data-stamp');
                 if (stampKind) {{
                     if (a.dataset.stamping === '1') return;
@@ -1370,21 +1379,6 @@ details.neo-card > summary:hover {
     text-overflow: ellipsis;
 }
 
-/* Liste Satırlarında Karar Verilmiş Kartlar İçin Mini Kaşe Damgası */
-.mini-stamped-pill {
-    font-family: 'Black Ops One', Impact, sans-serif;
-    font-size: 9.2px;
-    letter-spacing: 0.06em;
-    padding: 2px 6px;
-    border-radius: 5px;
-    border: 1.5px solid var(--accent-color, #10b981);
-    color: var(--accent-color, #10b981);
-    background: var(--accent-bg, #ecfdf5);
-    transform: rotate(-4deg);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
 .neo-chevron {
     width: 18px;
     height: 18px;
@@ -1413,25 +1407,6 @@ details.neo-card[open] .neo-chevron {
     border-top: 1px dashed rgba(15, 23, 42, 0.10);
     background: rgba(255, 255, 255, 0.96);
     animation: cardReveal 0.18s ease-out;
-}
-
-/* Açılan Kart İçindeki Sabit Mühür İzi (Daha Önce Onaylanmış/Revize/Reddedilmişse) */
-.card-body-watermark-stamp {
-    position: absolute;
-    right: 12px;
-    bottom: 44px;
-    padding: 4px 10px 3px;
-    border: 3px solid currentColor;
-    border-radius: 8px;
-    font-family: 'Black Ops One', Impact, sans-serif;
-    font-size: 16px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transform: rotate(-11deg);
-    opacity: 0.24;
-    pointer-events: none;
-    user-select: none;
-    z-index: 2;
 }
 
 /* Kart Altı Eylem & Telemetri Alt Bilgi Şeridi */
@@ -1732,7 +1707,7 @@ a.load-more-link:active {
 }
 
 /* ==========================================================================
-   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU + FİZİKSEL KAŞE/MÜHÜR ANİMASYONU
+   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU + ANLIK KAŞE ANİMASYONU
    ========================================================================== */
 .review-console {
     position: relative;
@@ -1853,11 +1828,6 @@ a.load-more-link:active {
 
 .sy-physical-stamp.is-slammed {
     animation: syStampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
-}
-
-.sy-physical-stamp.is-static {
-    opacity: 0.86;
-    transform: scale(0.95) rotate(var(--final-rot, -10deg));
 }
 
 .sy-ink-dot {
@@ -3047,7 +3017,7 @@ def karari_uygula(sip_no: int, row_data, karar: str, aciklama: str = ""):
         st.cache_data.clear()
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.bekleyen_revize_sip_no = None
-        st.session_state.flash_mesaj = f"Sipariş #{sip_no} için {karar} kararı mühürlendi."
+        st.session_state.flash_mesaj = f"Sipariş #{sip_no} için {karar} kararı kaydedildi."
         st.rerun()
     except Exception as err:
         st.error(f"Karar PostgreSQL'e yazılamadı: {err}")
@@ -3260,7 +3230,7 @@ if st.session_state.get("rapor_acik"):
     st.stop()
 
 # ==============================================================================
-# YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (FİZİKSEL KAŞE/MÜHÜR ANİMASYONLU)
+# YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (YALNIZCA ONAY ANINDA KAŞE EFEKTİ)
 # ==============================================================================
 aktif_inceleme_no = st.session_state.get("onay_inceleme_sip_no")
 if inceleme_aktif_mi and aktif_inceleme_no is not None:
@@ -3280,23 +3250,6 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
 
     rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(inceleme_row, aktif_inceleme_no, vurgulu_onay=True)
 
-    # Sipariş zaten ONAYLANDI / REVİZE İSTENDİ / REDDEDİLDİ ise konsol üstünde mühür izini göster
-    mevcut_op_upper = str(inceleme_row.get("operasyon") or "").upper()
-    static_stamp_map = {
-        "ONAYLANDI": ("ONAYLANDI", "sy-stamp-approve"),
-        "REVİZE İSTENDİ": ("REVİZE", "sy-stamp-revise"),
-        "REDDEDİLDİ": ("REDDEDİLDİ", "sy-stamp-reject")
-    }
-    mevcut_muhur_html = ""
-    if mevcut_op_upper in static_stamp_map:
-        s_lbl, s_cls = static_stamp_map[mevcut_op_upper]
-        mevcut_muhur_html = (
-            f'<div class="sy-stamp-overlay">'
-            f'<div class="sy-physical-stamp {s_cls} is-static" style="--final-rot:-10deg;">'
-            f'{s_lbl}<span class="sy-stamp-sub">SAYAR YAPI • MÜHÜRLÜ</span>'
-            f'</div></div>'
-        )
-
     base_incele_href = f"?incele={aktif_inceleme_no}{token_param}"
     onayla_href = f"{base_incele_href}&karar=ONAYLA"
     revize_href = f"{base_incele_href}&karar=REVIZE"
@@ -3304,7 +3257,6 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
 
     st.markdown(
         f'<div id="sy-review-console" class="review-console">'
-        f'{mevcut_muhur_html}'
         f'<div class="review-console-head">'
         f'<div class="review-console-title"><span class="review-id-pill">#{html.escape(str(aktif_inceleme_no))}</span><span>Yönetici Onay İnceleme</span></div>'
         f'<a data-spa="1" href="?incele_kapat=1{token_param}" target="_self" class="close-review-link" title="Listeye Dön">✕</a>'
@@ -3543,16 +3495,6 @@ else:
             f'</div>'
         )
 
-        # Karar mühürlenmiş kartların iç gövdesinde hafif filigran kaşe izi
-        body_watermark_html = ""
-        if op_upper in ("ONAYLANDI", "REVİZE İSTENDİ", "REDDEDİLDİ"):
-            wm_lbl = "REVİZE" if op_upper == "REVİZE İSTENDİ" else op_upper
-            body_watermark_html = (
-                f'<div class="card-body-watermark-stamp" style="color:{st_info["color"]};">'
-                f'{html.escape(wm_lbl)}'
-                f'</div>'
-            )
-
         rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(row, sip_no, footer_html=card_footer_html)
 
         if yetki_tipi == "MUSTERI":
@@ -3568,11 +3510,7 @@ else:
             f'--accent-border:{st_info["border"]};'
         )
 
-        # Mühürlenmiş kararlar için liste sağında eğimli kaşe rozeti
-        if op_upper in ("ONAYLANDI", "REVİZE İSTENDİ", "REDDEDİLDİ"):
-            op_pill_html = f'<span class="mini-stamped-pill">{html.escape(st_info["short"])}</span>'
-        else:
-            op_pill_html = f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
+        op_pill_html = f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
 
         onay_buton_html = ""
         if yetki_tipi == "YONETICI" and op_upper == "ONAY BEKLİYOR":
@@ -3599,7 +3537,7 @@ else:
             f'<span class="neo-chevron">❯</span>'
             f'</div>'
             f'</summary>'
-            f'<div class="neo-card-body">{body_watermark_html}{rozet_html}{grid_html}{tablo_html}</div>'
+            f'<div class="neo-card-body">{rozet_html}{grid_html}{tablo_html}</div>'
             f'</details>'
             f'{onay_buton_html}'
             f'</div>'
