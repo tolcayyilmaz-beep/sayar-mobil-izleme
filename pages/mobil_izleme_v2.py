@@ -277,9 +277,11 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
     font-variant-numeric: tabular-nums;
     background-color: var(--bg-canvas) !important;
     background-image:
-        radial-gradient(circle at 12% 0%, rgba(0, 82, 255, 0.13) 0%, transparent 42%),
-        radial-gradient(circle at 90% 4%, rgba(14, 165, 233, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
+        radial-gradient(circle at 12% 0%, rgba(0, 82, 255, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 90% 6%, rgba(14, 165, 233, 0.18) 0%, transparent 38%),
+        radial-gradient(circle at 82% 44%, rgba(249, 115, 22, 0.13) 0%, transparent 36%),
+        radial-gradient(circle at 16% 68%, rgba(16, 185, 129, 0.13) 0%, transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(0, 82, 255, 0.10) 0%, transparent 48%),
         radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
     background-size: 100% 100%, 100% 100%, 100% 100%, 16px 16px !important;
     background-position: 0 0, 0 0, 0 0, 0 0 !important;
@@ -776,15 +778,18 @@ a.kpi-tile {
     flex-direction: column;
     justify-content: space-between;
     min-width: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(245, 249, 255, 0.78) 100%);
-    backdrop-filter: blur(12px) saturate(145%);
-    -webkit-backdrop-filter: blur(12px) saturate(145%);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.40) 55%, rgba(242, 248, 255, 0.60) 100%);
+    backdrop-filter: blur(16px) saturate(170%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
     outline: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 11px;
+    border-radius: 12px;
     padding: 5.5px 7.5px 5px 7.5px;
     text-decoration: none !important;
-    box-shadow: var(--emboss-tile);
+    box-shadow:
+        0 8px 20px -8px rgba(15, 23, 42, 0.14),
+        inset 0 1.2px 0 rgba(255, 255, 255, 0.94),
+        inset 1px 0 0 rgba(255, 255, 255, 0.55);
     overflow: hidden;
     transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, outline-color 0.15s ease;
 }
@@ -1096,37 +1101,79 @@ details.neo-card {
     position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 253, 0.82) 100%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.74) 0%,
+        rgba(255, 255, 255, 0.38) 52%,
+        rgba(241, 247, 255, 0.58) 100%
+    );
+    backdrop-filter: blur(18px) saturate(175%) contrast(1.03);
+    -webkit-backdrop-filter: blur(18px) saturate(175%) contrast(1.03);
+    border: 1px solid rgba(255, 255, 255, 0.80);
     outline: 1px solid rgba(15, 23, 42, 0.08);
     border-left: 3.5px solid var(--accent-color, #0052ff);
-    border-radius: 11px;
-    box-shadow: var(--emboss-card);
+    border-radius: 13px;
+    box-shadow:
+        0 10px 24px -10px rgba(15, 23, 42, 0.18),
+        0 2px 6px -1px rgba(15, 23, 42, 0.06),
+        inset 0 1.2px 0 rgba(255, 255, 255, 0.94),
+        inset 1px 0 0 rgba(255, 255, 255, 0.58),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.36);
     overflow: hidden;
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, outline-color 0.16s ease;
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease,
+                background 0.18s ease;
+}
+
+details.neo-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.06) 42%, transparent 64%),
+        radial-gradient(circle at 14% 0%, var(--accent-bg, rgba(255, 255, 255, 0.45)) 0%, transparent 65%);
+    opacity: 0.82;
+    pointer-events: none;
 }
 
 details.neo-card:active {
-    transform: scale(0.988);
+    transform: scale(0.986);
 }
 
 details.neo-card.is-pending-approval {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 247, 237, 0.88) 100%);
-    outline: 1px solid rgba(249, 115, 22, 0.36);
+    background: linear-gradient(
+        135deg,
+        rgba(255, 251, 245, 0.80) 0%,
+        rgba(255, 237, 213, 0.44) 55%,
+        rgba(255, 247, 237, 0.64) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.88);
+    outline: 1px solid rgba(249, 115, 22, 0.35);
     box-shadow:
-        0 5px 14px -3px rgba(249, 115, 22, 0.18),
-        0 1px 2px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 #ffffff;
+        0 10px 24px -8px rgba(249, 115, 22, 0.22),
+        0 2px 6px -1px rgba(15, 23, 42, 0.06),
+        inset 0 1.2px 0 rgba(255, 255, 255, 0.96),
+        inset 1px 0 0 rgba(255, 255, 255, 0.62),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.38);
 }
 
 details.neo-card[open] {
-    outline: 1.5px solid rgba(0, 82, 255, 0.36);
-    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(248, 251, 255, 0.76) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.95);
+    outline: 1.5px solid rgba(0, 82, 255, 0.34);
+    box-shadow:
+        0 14px 30px -10px rgba(15, 23, 42, 0.20),
+        inset 0 1.2px 0 #ffffff;
 }
 
 details.neo-card > summary {
+    position: relative;
+    z-index: 1;
     list-style: none;
     display: flex;
     align-items: center;
@@ -1145,7 +1192,7 @@ details.neo-card > summary::-webkit-details-marker {
 }
 
 details.neo-card > summary:hover {
-    background-color: rgba(241, 245, 251, 0.72);
+    background-color: rgba(255, 255, 255, 0.32);
 }
 
 .card-left-rail {
@@ -1277,9 +1324,14 @@ details.neo-card[open] .neo-chevron {
 }
 
 .neo-card-body {
+    position: relative;
+    z-index: 1;
     padding: 8px 9px 9px 9px;
-    border-top: 1px dashed rgba(15, 23, 42, 0.10);
-    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.68);
+    box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.05);
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     animation: cardReveal 0.18s ease-out;
 }
 
