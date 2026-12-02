@@ -67,7 +67,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Fiziksel Kaşe Animasyonu + Logo Hamburger Menü + Canlı Saat + Akış Yüksekliği + Accordion
+# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Logo Hamburger Menü + Canlı Saat + Akış Yüksekliği + Accordion
 logo_hedef_url = ""
 try:
     if "LOGO_URL" in st.secrets:
@@ -86,47 +86,13 @@ components.html(
         const win = window.parent;
         const head = doc.head || doc.getElementsByTagName('head')[0];
         const logoUrl = {json.dumps(logo_hedef_url)};
-        if (head) {{
-            if (!doc.getElementById('sy-fonts-preload')) {{
-                const fontLink = doc.createElement('link');
-                fontLink.id = 'sy-fonts-preload';
-                fontLink.rel = 'stylesheet';
-                fontLink.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Black+Ops+One&display=swap';
-                head.appendChild(fontLink);
-            }}
-            if (logoUrl) {{
-                doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
-                const l1 = doc.createElement('link');
-                l1.rel = 'apple-touch-icon';
-                l1.sizes = '180x180';
-                l1.href = logoUrl;
-                head.appendChild(l1);
-            }}
-        }}
-
-        function getUnlockedAudioCtx() {{
-            const AudioCtx = win.AudioContext || win.webkitAudioContext;
-            if (!AudioCtx) return null;
-            if (!win.__syAudioCtx || win.__syAudioCtx.state === 'closed') {{
-                win.__syAudioCtx = new AudioCtx();
-            }}
-            if (win.__syAudioCtx.state === 'suspended') {{
-                win.__syAudioCtx.resume().catch(() => {{}});
-            }}
-            return win.__syAudioCtx;
-        }}
-
-        if (!win.__syAudioUnlockHooked) {{
-            win.__syAudioUnlockHooked = true;
-            const unlockOnce = function() {{
-                const ctx = getUnlockedAudioCtx();
-                if (ctx && ctx.state === 'running') {{
-                    doc.removeEventListener('touchstart', unlockOnce, true);
-                    doc.removeEventListener('pointerdown', unlockOnce, true);
-                }}
-            }};
-            doc.addEventListener('touchstart', unlockOnce, {{ capture: true, passive: true }});
-            doc.addEventListener('pointerdown', unlockOnce, {{ capture: true, passive: true }});
+        if (head && logoUrl) {{
+            doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
+            const l1 = doc.createElement('link');
+            l1.rel = 'apple-touch-icon';
+            l1.sizes = '180x180';
+            l1.href = logoUrl;
+            head.appendChild(l1);
         }}
 
         function closeHamburgerDrawer() {{
@@ -134,101 +100,6 @@ components.html(
             const backdrop = doc.getElementById('sy-drawer-backdrop');
             if (drawer) drawer.classList.remove('is-open');
             if (backdrop) backdrop.classList.remove('is-open');
-        }}
-
-        function playStampThudSound() {{
-            try {{
-                const ctx = getUnlockedAudioCtx();
-                if (!ctx) return;
-                if (ctx.state === 'suspended') {{
-                    ctx.resume().catch(() => {{}});
-                }}
-                const now = ctx.currentTime;
-
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(145, now);
-                osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-
-                gain.gain.setValueAtTime(0.45, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.17);
-
-                const bufferSize = Math.floor(ctx.sampleRate * 0.055);
-                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {{
-                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
-                }}
-                const noise = ctx.createBufferSource();
-                noise.buffer = buffer;
-                const noiseGain = ctx.createGain();
-                noiseGain.gain.setValueAtTime(0.22, now);
-                noise.connect(noiseGain);
-                noiseGain.connect(ctx.destination);
-                noise.start(now);
-            }} catch (_) {{}}
-        }}
-
-        function triggerPhysicalStampOnElement(container, labelText, subText, stampType) {{
-            if (!container) return false;
-            const prev = container.querySelector('.sy-stamp-overlay');
-            if (prev) prev.remove();
-
-            const colorMap = {{
-                approve: '#10b981',
-                revise: '#f59e0b',
-                reject: '#ef4444'
-            }};
-            const accent = colorMap[stampType] || '#10b981';
-            const rot = -(7 + Math.floor(Math.random() * 8));
-
-            const overlay = doc.createElement('div');
-            overlay.className = 'sy-stamp-overlay';
-
-            const stamp = doc.createElement('div');
-            stamp.className = 'sy-physical-stamp sy-stamp-' + stampType + ' is-slammed';
-            stamp.style.setProperty('--final-rot', rot + 'deg');
-            stamp.innerHTML = labelText + '<span class="sy-stamp-sub">' + subText + '</span>';
-            overlay.appendChild(stamp);
-
-            for (let i = 0; i < 16; i++) {{
-                const dot = doc.createElement('div');
-                dot.className = 'sy-ink-dot';
-                const size = (Math.random() * 5 + 2.2).toFixed(1);
-                const angle = Math.random() * Math.PI * 2;
-                const dist = 55 + Math.random() * 105;
-                dot.style.width = size + 'px';
-                dot.style.height = size + 'px';
-                dot.style.background = accent;
-                dot.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-                dot.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(1) + 'px');
-                overlay.appendChild(dot);
-            }}
-
-            container.appendChild(overlay);
-            void overlay.offsetHeight;
-            void stamp.offsetHeight;
-
-            container.classList.remove('sy-card-impact');
-            void container.offsetWidth;
-            container.classList.add('sy-card-impact');
-
-            playStampThudSound();
-
-            setTimeout(() => {{
-                overlay.style.transition = 'opacity 0.22s ease';
-                overlay.style.opacity = '0';
-                setTimeout(() => {{
-                    if (overlay && overlay.parentNode) overlay.remove();
-                }}, 230);
-            }}, 540);
-            return true;
         }}
 
         if (!win.__logoMenuHooked) {{
@@ -272,44 +143,8 @@ components.html(
                 e.preventDefault();
                 const href = a.getAttribute('href');
                 if (!href) return;
-
-                const navigateSpa = function() {{
-                    try {{
-                        const targetUrl = new URL(href, win.location.href);
-                        win.location.assign(targetUrl.toString());
-                    }} catch (_) {{
-                        win.location.href = href;
-                    }}
-                }};
-
-                // Onay Konsolunda ONAYLA / REVİZE / REDDET kaşe damgası animasyonu (yalnızca onay anında)
-                const stampKind = a.getAttribute('data-stamp');
-                if (stampKind) {{
-                    if (a.dataset.stamping === '1') return;
-                    a.dataset.stamping = '1';
-
-                    const consoleBox = doc.getElementById('sy-review-console') || a.closest('.review-console') || doc.body;
-                    const labels = {{
-                        approve: 'ONAYLANDI',
-                        revise: 'REVİZE',
-                        reject: 'REDDEDİLDİ'
-                    }};
-                    const nowStr = new Date().toLocaleTimeString('tr-TR', {{
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit'
-                    }});
-                    triggerPhysicalStampOnElement(
-                        consoleBox,
-                        labels[stampKind] || 'ONAYLANDI',
-                        'SAYAR YAPI • ' + nowStr,
-                        stampKind
-                    );
-                    setTimeout(navigateSpa, 680);
-                    return;
-                }}
-
-                navigateSpa();
+                win.history.pushState({{}}, '', href);
+                win.dispatchEvent(new PopStateEvent('popstate'));
             }}, true);
         }}
 
@@ -382,11 +217,11 @@ components.html(
 )
 
 # ==============================================================================
-# DERİNLİKLİ KATMANLAŞMA + GLASSMORPHISM + PARLAK KENARLIK + FİZİKSEL KAŞE CSS
+# DERİNLİKLİ KATMANLAŞMA + GLASSMORPHISM + PARLAK KENARLIK + DOKUNSAL TEPKİ CSS
 # ==============================================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Black+Ops+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap');
 
 :root {
     --bg-canvas: #e4ecf7;
@@ -1442,7 +1277,6 @@ details.neo-card[open] .neo-chevron {
 }
 
 .neo-card-body {
-    position: relative;
     padding: 8px 9px 9px 9px;
     border-top: 1px dashed rgba(15, 23, 42, 0.10);
     background: rgba(255, 255, 255, 0.96);
@@ -1747,13 +1581,12 @@ a.load-more-link:active {
 }
 
 /* ==========================================================================
-   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU + ANLIK KAŞE ANİMASYONU
+   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (GLASS + PARLAK KENARLIK)
    ========================================================================== */
 .review-console {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 252, 255, 0.95) 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 255, 0.90) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.95);
     outline: 1px solid rgba(249, 115, 22, 0.34);
     border-top: 4px solid #f97316;
@@ -1761,175 +1594,6 @@ a.load-more-link:active {
     padding: 11px;
     margin-top: 4px;
     box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
-}
-
-@keyframes syCardImpact {
-    0%   { transform: translate3d(0, 0, 0) scale(1); }
-    20%  { transform: translate3d(0, 5px, 0) scale(0.982); }
-    52%  { transform: translate3d(0, -2px, 0) scale(1.007); }
-    80%  { transform: translate3d(0, 1px, 0) scale(0.998); }
-    100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-
-.sy-card-impact {
-    -webkit-animation: syCardImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: syCardImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sy-stamp-overlay {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 99;
-    -webkit-transform: translate3d(0, 0, 10px);
-    transform: translate3d(0, 0, 10px);
-}
-
-.sy-physical-stamp {
-    position: relative;
-    padding: 12px 24px 10px;
-    border: 4.5px solid currentColor;
-    border-radius: 12px;
-    font-family: 'Black Ops One', Impact, 'Arial Black', sans-serif;
-    font-size: clamp(28px, 7vw, 42px);
-    font-weight: 900;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    line-height: 1;
-    text-align: center;
-    -webkit-user-select: none;
-    user-select: none;
-    opacity: 0;
-    -webkit-transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
-    transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
-    will-change: transform, opacity;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
-        0 10px 26px rgba(15, 23, 42, 0.24);
-    background-image:
-        radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
-        radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
-    background-size: 7px 7px, 11px 11px;
-    background-position: 0 0, 3px 4px;
-}
-
-.sy-physical-stamp::before {
-    content: "";
-    position: absolute;
-    top: 3.5px;
-    right: 3.5px;
-    bottom: 3.5px;
-    left: 3.5px;
-    border: 2px dashed currentColor;
-    border-radius: 6px;
-    opacity: 0.82;
-}
-
-.sy-stamp-sub {
-    display: block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    margin-top: 5px;
-    opacity: 0.94;
-}
-
-.sy-stamp-approve {
-    color: #059669;
-    background-color: rgba(236, 253, 245, 0.92);
-    text-shadow: 0 1px 10px rgba(16, 185, 129, 0.28);
-}
-
-.sy-stamp-revise {
-    color: #d97706;
-    background-color: rgba(255, 251, 235, 0.92);
-    text-shadow: 0 1px 10px rgba(245, 158, 11, 0.28);
-}
-
-.sy-stamp-reject {
-    color: #dc2626;
-    background-color: rgba(254, 242, 242, 0.92);
-    text-shadow: 0 1px 10px rgba(239, 68, 68, 0.30);
-}
-
-@-webkit-keyframes syStampSlam {
-    0% {
-        opacity: 0;
-        -webkit-transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
-        transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
-    }
-    52% {
-        opacity: 0.98;
-        -webkit-transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
-        transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
-    }
-    74% {
-        opacity: 0.97;
-        -webkit-transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
-        transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
-    }
-    100% {
-        opacity: 0.96;
-        -webkit-transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
-        transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
-    }
-}
-
-@keyframes syStampSlam {
-    0% {
-        opacity: 0;
-        -webkit-transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
-        transform: translate3d(0, 0, 0) scale(2.8) rotate(-24deg);
-    }
-    52% {
-        opacity: 0.98;
-        -webkit-transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
-        transform: translate3d(0, 0, 0) scale(0.91) rotate(var(--final-rot, -11deg));
-    }
-    74% {
-        opacity: 0.97;
-        -webkit-transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
-        transform: translate3d(0, 0, 0) scale(1.04) rotate(calc(var(--final-rot, -11deg) + 1.5deg));
-    }
-    100% {
-        opacity: 0.96;
-        -webkit-transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
-        transform: translate3d(0, 0, 0) scale(1) rotate(var(--final-rot, -11deg));
-    }
-}
-
-.sy-physical-stamp.is-slammed {
-    -webkit-animation: syStampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
-    animation: syStampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
-}
-
-.sy-ink-dot {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    will-change: transform, opacity;
-    -webkit-animation: syInkSplash 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation: syInkSplash 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes syInkSplash {
-    0% {
-        opacity: 0.95;
-        transform: translate(0, 0) scale(1);
-    }
-    100% {
-        opacity: 0;
-        transform: translate(var(--dx), var(--dy)) scale(0.2);
-    }
 }
 
 .review-console-head {
@@ -1997,9 +1661,6 @@ a.close-review-link:active {
 }
 
 a.aksiyon-btn {
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3104,7 +2765,7 @@ def karari_uygula(sip_no: int, row_data, karar: str, aciklama: str = ""):
         st.cache_data.clear()
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.bekleyen_revize_sip_no = None
-        st.session_state.flash_mesaj = f"Sipariş #{sip_no} için {karar} kararı kaydedildi."
+        st.session_state.flash_mesaj = f"Sipariş #{sip_no} için {karar} kararı işlendi."
         st.rerun()
     except Exception as err:
         st.error(f"Karar PostgreSQL'e yazılamadı: {err}")
@@ -3317,7 +2978,7 @@ if st.session_state.get("rapor_acik"):
     st.stop()
 
 # ==============================================================================
-# YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (YALNIZCA ONAY ANINDA KAŞE EFEKTİ)
+# YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU
 # ==============================================================================
 aktif_inceleme_no = st.session_state.get("onay_inceleme_sip_no")
 if inceleme_aktif_mi and aktif_inceleme_no is not None:
@@ -3343,7 +3004,7 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
     reddet_href = f"{base_incele_href}&karar=REDDET"
 
     st.markdown(
-        f'<div id="sy-review-console" class="review-console">'
+        f'<div class="review-console">'
         f'<div class="review-console-head">'
         f'<div class="review-console-title"><span class="review-id-pill">#{html.escape(str(aktif_inceleme_no))}</span><span>Yönetici Onay İnceleme</span></div>'
         f'<a data-spa="1" href="?incele_kapat=1{token_param}" target="_self" class="close-review-link" title="Listeye Dön">✕</a>'
@@ -3352,9 +3013,9 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
         f'{grid_html}'
         f'{tablo_html}'
         f'<div class="onay-aksiyon-bar">'
-        f'<a data-spa="1" data-stamp="approve" href="{onayla_href}" target="_self" class="aksiyon-btn aksiyon-onayla">✓ ONAYLA</a>'
-        f'<a data-spa="1" data-stamp="revise" href="{revize_href}" target="_self" class="aksiyon-btn aksiyon-revize">↻ REVİZE</a>'
-        f'<a data-spa="1" data-stamp="reject" href="{reddet_href}" target="_self" class="aksiyon-btn aksiyon-reddet">✕ REDDET</a>'
+        f'<a data-spa="1" href="{onayla_href}" target="_self" class="aksiyon-btn aksiyon-onayla">✓ ONAYLA</a>'
+        f'<a data-spa="1" href="{revize_href}" target="_self" class="aksiyon-btn aksiyon-revize">↻ REVİZE</a>'
+        f'<a data-spa="1" href="{reddet_href}" target="_self" class="aksiyon-btn aksiyon-reddet">✕ REDDET</a>'
         f'</div>'
         f'</div>',
         unsafe_allow_html=True
@@ -3597,8 +3258,6 @@ else:
             f'--accent-border:{st_info["border"]};'
         )
 
-        op_pill_html = f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
-
         onay_buton_html = ""
         if yetki_tipi == "YONETICI" and op_upper == "ONAY BEKLİYOR":
             onay_buton_html = (
@@ -3620,7 +3279,7 @@ else:
             f'</div>'
             f'</div>'
             f'<div class="card-right-rail">'
-            f'{op_pill_html}'
+            f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
             f'<span class="neo-chevron">❯</span>'
             f'</div>'
             f'</summary>'
