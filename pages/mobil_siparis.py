@@ -8,12 +8,14 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 import streamlit as st
 
+
 st.set_page_config(
     page_title="SAYAR YAPI • Mobil Komuta Merkezi",
     page_icon="📦",
     layout="centered",
     initial_sidebar_state="collapsed"
 )
+
 
 RAILWAY_DEFAULT_DB_URL = "postgresql://postgres:vRnqPZifPAhgHJkVconMThDtIillFNFN@trolley.proxy.rlwy.net:41607/railway"
 NTFY_TOPIC_URL = "https://ntfy.sh/sayar_yapi_siparis_2026"
@@ -198,153 +200,161 @@ def _select_index(options, target):
 
 
 # ==========================================
-# 2. MOBİL ÖZEL CSS & HAMBURGER MENÜ TASARIMI
+# 2. ULTRA-KOMPAKT MOBİL CSS & HIZLI NAVİGASYON
 # ==========================================
 def inject_mobile_css():
     st.markdown(
         """
         <style>
         html, body, [data-testid="stAppViewContainer"], .main {
-            background-color: #f1f5f9 !important;
+            background-color: #f8fafc !important;
             color: #0f172a !important;
             overflow-x: hidden !important;
             max-width: 100vw !important;
+            -webkit-tap-highlight-color: transparent;
         }
         [data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, footer {
             display: none !important;
         }
         .block-container {
-            padding: 0.45rem 0.6rem 2.2rem 0.6rem !important;
-            max-width: 560px !important;
+            padding: 0.35rem 0.45rem 1.8rem 0.45rem !important;
+            max-width: 500px !important;
             margin: 0 auto !important;
         }
-        /* Üst Sabit Komuta Çubuğu */
+        /* Üst Minimal Komuta Barı */
         .sy-topbar {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            border-radius: 12px;
-            padding: 9px 12px;
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 7px 11px;
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+            min-height: 40px;
         }
         .sy-brand {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             font-weight: 900;
-            font-size: 14px;
-            letter-spacing: 0.5px;
+            font-size: 13px;
+            letter-spacing: 0.4px;
             color: #ffffff;
         }
         .sy-page-sub {
-            font-size: 10.5px;
+            font-size: 10px;
             color: #38bdf8;
             font-weight: 700;
-            display: block;
-            margin-top: 1px;
+            margin-left: 6px;
         }
         .sy-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             background: #10b981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-            animation: syPulse 1.8s infinite;
-        }
-        @keyframes syPulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.35; }
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
         }
         .sy-user-pill {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 700;
-            color: #e2e8f0;
+            color: #cbd5e1;
             background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 3px 9px;
+            padding: 2px 7px;
             border-radius: 99px;
         }
-        /* Hamburger Menü Popover Butonu */
+        /* Hamburger Popover & Hızlı Eylem Butonları */
         [data-testid="stPopover"] > button {
             background: #0f172a !important;
             color: #ffffff !important;
             border: 1px solid #334155 !important;
-            border-radius: 11px !important;
-            min-height: 44px !important;
-            font-size: 19px !important;
+            border-radius: 10px !important;
+            min-height: 40px !important;
+            height: 40px !important;
+            font-size: 18px !important;
             font-weight: 900 !important;
             padding: 0 !important;
-            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12) !important;
-        }
-        [data-testid="stPopover"] > button:hover {
-            background: #1e293b !important;
-            border-color: #38bdf8 !important;
         }
         [data-testid="stPopoverBody"] {
             background-color: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
-            border-radius: 14px !important;
-            padding: 10px !important;
-            min-width: 265px !important;
-            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2) !important;
+            border-radius: 12px !important;
+            padding: 8px !important;
+            min-width: 245px !important;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18) !important;
         }
         .sy-drawer-head {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 8px 10px;
-            margin-bottom: 6px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 6px 9px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         .sy-drawer-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             color: #0f172a;
         }
         .sy-drawer-role {
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 9.5px;
+            font-weight: 800;
             color: #0284c7;
+            background: #e0f2fe;
+            padding: 2px 6px;
+            border-radius: 6px;
         }
-        /* 4'lü KPI Şeridi */
+        /* Kompakt 4'lü KPI Şeridi */
         .sy-kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
-            margin: 4px 0 6px 0;
+            gap: 4px;
+            margin: 2px 0 4px 0;
         }
         .sy-kpi {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 9px;
-            padding: 7px 4px;
+            border-radius: 8px;
+            padding: 5px 2px;
             text-align: center;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
         .sy-kpi-val {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 900;
-            line-height: 1.15;
+            line-height: 1.1;
             display: block;
         }
         .sy-kpi-lbl {
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 700;
             color: #64748b;
             text-transform: uppercase;
         }
-        /* Kart & Tablo Bileşenleri */
+        /* Minimal Kart & Bölüm Başlıkları */
+        .sy-sec-hdr {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            background: #e2e8f0;
+            padding: 4px 9px;
+            border-radius: 7px;
+            margin: 3px 0 2px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
         .sy-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 11px;
-            padding: 10px 11px;
-            margin-bottom: 7px;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+            border-radius: 9px;
+            padding: 8px 10px;
+            margin-bottom: 5px;
         }
         .sy-card-title {
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             color: #0f172a;
             margin-bottom: 4px;
@@ -352,17 +362,17 @@ def inject_mobile_css():
         .sy-meta-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 5px 8px;
+            gap: 4px 6px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 7px 9px;
-            margin-bottom: 6px;
-            font-size: 11.5px;
+            border-radius: 7px;
+            padding: 6px 8px;
+            margin-bottom: 5px;
+            font-size: 11px;
         }
         .sy-meta-grid span {
             color: #64748b;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 700;
             display: block;
             text-transform: uppercase;
@@ -372,40 +382,51 @@ def inject_mobile_css():
             font-weight: 700;
             word-break: break-word;
         }
+        .sy-item-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 9px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 7px;
+            font-size: 11.5px;
+            color: #0c4a6e;
+        }
         .sy-item-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 6px;
-            padding: 5px 9px;
+            padding: 4px 8px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 7px;
-            font-size: 11.5px;
-            margin-bottom: 4px;
+            font-size: 11px;
+            margin-bottom: 3px;
         }
         .sy-badge {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 99px;
             color: #ffffff;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
         }
         .sy-bar-wrap {
-            margin-bottom: 7px;
+            margin-bottom: 6px;
         }
         .sy-bar-head {
             display: flex;
             justify-content: space-between;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #1e293b;
             margin-bottom: 2px;
         }
         .sy-bar-bg {
             width: 100%;
-            height: 7px;
+            height: 6px;
             background: #e2e8f0;
             border-radius: 99px;
             overflow: hidden;
@@ -414,7 +435,7 @@ def inject_mobile_css():
             height: 100%;
             border-radius: 99px;
         }
-        /* Girdiler & Butonlar */
+        /* Mobil Klavye Zoom Önleyen (16px) & Sıkıştırılmış Form Elemanları */
         div[data-testid="stTextInput"] input,
         div[data-testid="stDateInput"] input,
         div[data-testid="stNumberInput"] input,
@@ -423,9 +444,9 @@ def inject_mobile_css():
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
             border-radius: 8px !important;
-            font-size: 13px !important;
+            font-size: 15px !important;
             min-height: 36px !important;
-            padding: 4px 10px !important;
+            padding: 4px 9px !important;
         }
         div[data-baseweb="select"] > div {
             background-color: #ffffff !important;
@@ -433,43 +454,63 @@ def inject_mobile_css():
             border: 1px solid #cbd5e1 !important;
             border-radius: 8px !important;
             min-height: 36px !important;
-            font-size: 13px !important;
+            font-size: 14px !important;
         }
         label[data-testid="stWidgetLabel"] p {
-            font-size: 11px !important;
+            font-size: 10.5px !important;
             font-weight: 700 !important;
             color: #475569 !important;
-            margin-bottom: 1px !important;
+            margin-bottom: 0px !important;
+            line-height: 1.2 !important;
         }
         div[data-testid="stVerticalBlock"] {
-            gap: 0.42rem !important;
+            gap: 0.3rem !important;
+        }
+        div[data-testid="stHorizontalBlock"] {
+            gap: 0.35rem !important;
+        }
+        /* Mobilde yan yana kolonların alt alta düşmesini engelle */
+        @media (max-width: 640px) {
+            div[data-testid="stHorizontalBlock"] {
+                flex-wrap: nowrap !important;
+            }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+                min-width: 0 !important;
+                flex: 1 1 0% !important;
+            }
         }
         .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
             width: 100% !important;
             border-radius: 8px !important;
             font-weight: 700 !important;
             font-size: 12.5px !important;
-            min-height: 37px !important;
-            padding: 4px 10px !important;
+            min-height: 38px !important;
+            padding: 4px 8px !important;
         }
         div[data-testid="stExpander"] {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            border-radius: 10px !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-            margin-bottom: 3px !important;
+            border-radius: 9px !important;
+            margin-bottom: 2px !important;
+        }
+        div[data-testid="stExpander"] details summary {
+            padding: 7px 10px !important;
         }
         div[data-testid="stExpander"] details summary p {
-            font-size: 12px !important;
+            font-size: 11.5px !important;
             font-weight: 700 !important;
             color: #0f172a !important;
-            word-break: break-word !important;
+            line-height: 1.25 !important;
         }
         button[data-baseweb="tab"] {
             flex: 1 !important;
             font-weight: 700 !important;
-            font-size: 12px !important;
-            padding: 6px 4px !important;
+            font-size: 11.5px !important;
+            padding: 5px 4px !important;
+        }
+        div[data-testid="stForm"] {
+            border: none !important;
+            padding: 0 !important;
         }
         </style>
         """,
@@ -483,12 +524,12 @@ def inject_mobile_css():
 def render_login():
     st.markdown(
         """
-        <div style="background:linear-gradient(135deg,#0f172a,#1e293b); border-radius:14px;
-                    padding:20px 16px; margin-top:20px; text-align:center; color:#ffffff;
-                    box-shadow:0 8px 20px rgba(15,23,42,0.16);">
-            <div style="font-size:10px; font-weight:800; color:#38bdf8; letter-spacing:1.2px;">ENTERPRISE LOGISTICS OS</div>
-            <div style="font-size:21px; font-weight:900; margin-top:3px;">SAYAR YAPI</div>
-            <div style="font-size:11.5px; color:#94a3b8; font-weight:600; margin-top:2px;">Mobil Sipariş, Sevkiyat & Analiz Portalı</div>
+        <div style="background:linear-gradient(135deg,#0f172a,#1e293b); border-radius:12px;
+                    padding:18px 14px; margin-top:16px; text-align:center; color:#ffffff;
+                    box-shadow:0 6px 16px rgba(15,23,42,0.14);">
+            <div style="font-size:9.5px; font-weight:800; color:#38bdf8; letter-spacing:1.1px;">ENTERPRISE LOGISTICS OS</div>
+            <div style="font-size:20px; font-weight:900; margin-top:2px;">SAYAR YAPI</div>
+            <div style="font-size:11px; color:#94a3b8; font-weight:600; margin-top:2px;">Mobil Sipariş, Sevkiyat & Analiz Portalı</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -496,7 +537,7 @@ def render_login():
     with st.form("login_form"):
         username = st.text_input("Kullanıcı Adı", placeholder="Kullanıcı adınız")
         password = st.text_input("Şifre", type="password", placeholder="••••••")
-        submitted = st.form_submit_button("Sisteme Giriş Yap →", type="primary")
+        submitted = st.form_submit_button("Giriş Yap →", type="primary")
         if submitted:
             conn = get_conn()
             try:
@@ -525,34 +566,38 @@ def render_login():
 
 
 # ==========================================
-# 4. ÜST BAR + HAMBURGER MENÜ NAVİGASYONU
+# 4. ÜST KOMPAKT BAR + TEK TIK HIZLI EYLEM
 # ==========================================
 MENU_SAYFALARI = [
-    ("siparisler", "📦 Sipariş Yönetimi & Takip", False),
-    ("yeni_siparis", "➕ Yeni Sipariş Girişi", False),
-    ("dashboard", "📊 Canlı Dashboard & Özet", False),
-    ("raporlar", "📈 Detaylı Raporlar & Analiz", False),
-    ("nakliye", "🚛 Nakliye Fiyat Tarifeleri", False),
-    ("urunler", "🧱 Ürünler & Palet Kataloğu", False),
-    ("tanimlar", "🗂 Tanımlamalar Yönetimi", True),
-    ("profil", "🔐 Şifre & Hesap Ayarları", False),
+    ("siparisler", "📦 Siparişler", False),
+    ("yeni_siparis", "➕ Yeni Sipariş", False),
+    ("dashboard", "📊 Dashboard", False),
+    ("raporlar", "📈 Raporlar", False),
+    ("nakliye", "🚛 Nakliye Tarifeleri", False),
+    ("urunler", "🧱 Ürün Kataloğu", False),
+    ("tanimlar", "🗂 Tanımlamalar", True),
+    ("profil", "🔐 Hesap & Şifre", False),
 ]
 
 
 def render_top_hamburger_bar(user):
     active_page = st.session_state.get("active_page", "siparisler")
-    aktif_etiket = next((lbl for key, lbl, _ in MENU_SAYFALARI if key == active_page), "📦 Sipariş Yönetimi")
+    aktif_etiket = next((lbl for key, lbl, _ in MENU_SAYFALARI if key == active_page), "📦 Siparişler")
     is_admin = (user.get("role") == "YÖNETİCİ")
     is_ro = (user.get("role") == "OKUMA")
 
-    col_menu, col_bar = st.columns([1, 5.2])
+    if is_ro:
+        col_menu, col_bar = st.columns([1, 5.5])
+    else:
+        col_menu, col_bar, col_act = st.columns([1, 4.4, 1.4])
+
     with col_menu:
         with st.popover("☰", use_container_width=True):
             st.markdown(
                 f"""
                 <div class="sy-drawer-head">
-                    <div class="sy-drawer-title">👤 {user['username']}</div>
-                    <div class="sy-drawer-role">YETKİ ROLÜ: {user['role']}</div>
+                    <span class="sy-drawer-title">👤 {user['username']}</span>
+                    <span class="sy-drawer-role">{user['role']}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -568,7 +613,7 @@ def render_top_hamburger_bar(user):
                     st.rerun()
 
             st.divider()
-            if st.button("⏻ Güvenli Çıkış Yap", key="nav_logout"):
+            if st.button("⏻ Çıkış Yap", key="nav_logout"):
                 st.session_state.pop("mobil_user", None)
                 st.session_state.pop("active_page", None)
                 st.rerun()
@@ -577,9 +622,9 @@ def render_top_hamburger_bar(user):
         st.markdown(
             f"""
             <div class="sy-topbar">
-                <div>
-                    <div class="sy-brand"><span class="sy-dot"></span> SAYAR YAPI</div>
-                    <span class="sy-page-sub">{aktif_etiket}</span>
+                <div class="sy-brand">
+                    <span class="sy-dot"></span> SAYAR YAPI
+                    <span class="sy-page-sub">• {aktif_etiket}</span>
                 </div>
                 <div class="sy-user-pill">{user['username']}</div>
             </div>
@@ -587,9 +632,21 @@ def render_top_hamburger_bar(user):
             unsafe_allow_html=True,
         )
 
+    if not is_ro:
+        with col_act:
+            if active_page == "yeni_siparis":
+                if st.button("← Liste", key="quick_back_list", help="Sipariş listesine dön"):
+                    st.session_state["active_page"] = "siparisler"
+                    st.rerun()
+            else:
+                if st.button("＋ Ekle", key="quick_new_order", type="primary", help="Hızlı yeni sipariş gir"):
+                    st.session_state.pop("copy_source_siparis", None)
+                    st.session_state["active_page"] = "yeni_siparis"
+                    st.rerun()
+
 
 # ==========================================
-# 5. SAYFA 1 & 2: SİPARİŞ YÖNETİMİ VE YENİ SİPARİŞ
+# 5. SAYFA 1 & 2: SİPARİŞ YÖNETİMİ VE HIZLI YENİ SİPARİŞ
 # ==========================================
 def load_siparis_page_data(user, q_text, op_filter, firma_filter, fabrika_filter, tarih_mod):
     conn = get_conn()
@@ -731,18 +788,18 @@ def render_siparisler_page(user):
     st.text_input(
         "Ara",
         key="f_q",
-        placeholder="🔍 Sipariş no, firma, müşteri, şantiye, plaka ara...",
+        placeholder="🔍 No, müşteri, şantiye, firma, plaka...",
         label_visibility="collapsed",
     )
 
-    with st.expander("🎛 Gelişmiş Filtreler (Operasyon / Firma / Fabrika / Tarih)", expanded=False):
+    with st.expander("🎛 Filtreler (Durum / Firma / Fabrika / Tarih)", expanded=False):
         c1, c2 = st.columns(2)
         with c1:
             st.selectbox("Operasyon", ["Aktifler", "Tümü"] + tanimlar["OPERASYON"], key="f_op")
             st.selectbox("Fabrika", ["Tümü"] + tanimlar["FABRIKA"], key="f_fab")
         with c2:
             st.selectbox("Firma", ["Tümü"] + tanimlar["FIRMA"], key="f_firma")
-            st.selectbox("Tarih Aralığı", ["Tüm Zamanlar", "Bugün", "Son 7 Gün", "Bu Ay"], key="f_tarih")
+            st.selectbox("Tarih", ["Tüm Zamanlar", "Bugün", "Son 7 Gün", "Bu Ay"], key="f_tarih")
 
     op_colors = {
         "İŞLENDİ": "#0284c7",
@@ -755,7 +812,7 @@ def render_siparisler_page(user):
         "KISMİ EVRAK": "#7c3aed",
     }
 
-    st.caption(f"Listelenen sipariş sayısı: {len(siparisler)}")
+    st.caption(f"Gösterilen: {len(siparisler)} sipariş")
 
     if not siparisler:
         st.info("Seçili kriterlere uygun sipariş kaydı bulunamadı.")
@@ -765,23 +822,28 @@ def render_siparisler_page(user):
         sip_no = s["siparis_no"]
         op_txt = str(s.get("operasyon") or "İŞLENDİ").upper()
         badge_col = op_colors.get(op_txt, "#475569")
-        baslik = f"#{sip_no} • {s.get('musteri') or '-'} ({s.get('santiye') or '-'}) — [{op_txt}]"
+        kalem_ozet = ""
+        if s.get("kalemler"):
+            ilk = s["kalemler"][0]
+            ek_sayi = f" +{len(s['kalemler']) - 1}" if len(s["kalemler"]) > 1 else ""
+            kalem_ozet = f" • {format_miktar_text(ilk.get('miktar'))} {ilk.get('birim') or ''}{ek_sayi}"
+        baslik = f"#{sip_no} • {s.get('musteri') or '-'} ({s.get('santiye') or '-'}){kalem_ozet} [{op_txt}]"
 
         with st.expander(baslik, expanded=False):
             st.markdown(
                 f"""
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
                     <span class="sy-badge" style="background:{badge_col};">{op_txt}</span>
-                    <span style="font-size:11px; font-weight:700; color:#475569;">📅 {s.get('tarih') or '-'} | Sevk: {s.get('sevk_tarihi') or '-'}</span>
+                    <span style="font-size:10.5px; font-weight:700; color:#475569;">📅 {s.get('tarih') or '-'} → Sevk: {s.get('sevk_tarihi') or '-'}</span>
                 </div>
                 <div class="sy-meta-grid">
                     <div><span>Firma</span><strong>{s.get('firma') or '-'}</strong></div>
-                    <div><span>Sipariş Durumu</span><strong>{format_durum_text(s.get('durum')) or '-'}</strong></div>
+                    <div><span>Durum</span><strong>{format_durum_text(s.get('durum')) or '-'}</strong></div>
                     <div><span>Fabrika</span><strong>{s.get('fabrika') or '-'}</strong></div>
                     <div><span>Şehir</span><strong>{s.get('sehir') or '-'}</strong></div>
                     <div><span>Nakliye / Araç</span><strong>{s.get('nakliye') or '-'} / {s.get('arac') or '-'}</strong></div>
                     <div><span>Plaka / Ted. No</span><strong>{s.get('plaka') or '-'} / {s.get('ted_sip_no') or '-'}</strong></div>
-                    <div><span>Şantiye Yetkili</span><strong>{s.get('yetkili') or '-'} ({s.get('telefon') or '-'})</strong></div>
+                    <div><span>Yetkili / Tel</span><strong>{s.get('yetkili') or '-'} ({s.get('telefon') or '-'})</strong></div>
                     <div><span>Sipariş Veren</span><strong>{s.get('siparis_veren') or '-'}</strong></div>
                 </div>
                 """,
@@ -791,7 +853,7 @@ def render_siparisler_page(user):
             if s.get("notlar"):
                 st.markdown(
                     f"<div style='background:#fffbeb; border:1px solid #fde68a; border-radius:7px; "
-                    f"padding:6px 9px; font-size:11px; color:#92400e; margin-bottom:6px;'>"
+                    f"padding:5px 8px; font-size:10.5px; color:#92400e; margin-bottom:5px;'>"
                     f"<b>Not:</b> {s['notlar']}</div>",
                     unsafe_allow_html=True,
                 )
@@ -804,7 +866,6 @@ def render_siparisler_page(user):
                         unsafe_allow_html=True,
                     )
 
-            # Lojistik Metin Paylaşım Kısayolları (PYTSAYAR.PY ile uyumlu)
             with st.expander("📋 WhatsApp / Lojistik Metinleri", expanded=False):
                 arac_talep_txt = f"{s.get('firma') or '-'} | {s.get('fabrika') or '-'} | {s.get('musteri') or '-'} | {s.get('santiye') or '-'} | {s.get('nakliye') or '-'}"
                 stok_sorgu_txt = f"SİPARİŞ NO: {s.get('ted_sip_no') or '-'} | MÜŞTERİ: {s.get('musteri') or '-'}\nYUKARIDA BELİRTİLEN SİPARİŞLERİN ARAÇ YÖNLENDİRMESİ İÇİN STOK UYGUNLUĞU VAR MIDIR?"
@@ -819,7 +880,7 @@ def render_siparisler_page(user):
             if user.get("role") != "OKUMA":
                 b_copy, b_done = st.columns(2)
                 with b_copy:
-                    if st.button("⧉ Siparişi Kopyala", key=f"copy_{sip_no}"):
+                    if st.button("⧉ Kopyala", key=f"copy_{sip_no}"):
                         st.session_state["copy_source_siparis"] = s
                         st.session_state["mobil_kalemler"] = [
                             {"urun": k["urun"], "birim": k["birim"], "miktar": format_miktar_text(k["miktar"])}
@@ -828,7 +889,7 @@ def render_siparisler_page(user):
                         st.session_state["active_page"] = "yeni_siparis"
                         st.rerun()
                 with b_done:
-                    if st.button("✓ Tamamlandı Yap", key=f"done_{sip_no}"):
+                    if st.button("✓ Tamamla", key=f"done_{sip_no}"):
                         conn = get_conn()
                         try:
                             with conn.cursor() as cur:
@@ -856,7 +917,7 @@ def render_siparisler_page(user):
                         )
                     with c_dr:
                         new_dr = st.selectbox(
-                            "Sipariş Durumu",
+                            "Durum",
                             dr_opts,
                             index=_select_index(dr_opts, s.get("durum")),
                             key=f"dr_{sip_no}",
@@ -869,7 +930,7 @@ def render_siparisler_page(user):
 
                     new_fat = st.text_input("Nakliye Fatura", value=s.get("nakliye_fatura") or "", key=f"fat_{sip_no}")
 
-                    if st.form_submit_button("💾 Değişiklikleri Kaydet", type="primary"):
+                    if st.form_submit_button("💾 Kaydet", type="primary"):
                         fin_op = new_op.strip()
                         fin_dr = format_durum_text(new_dr)
                         if fin_op.upper() == "TAMAMLANDI":
@@ -902,11 +963,19 @@ def render_yeni_siparis_page(user):
 
     copy_src = st.session_state.get("copy_source_siparis")
     if copy_src:
-        st.info(f"⧉ #{copy_src['siparis_no']} numaralı siparişten kopyalanıyor.")
-        if st.button("Kopyalama Modunu Temizle"):
-            st.session_state.pop("copy_source_siparis", None)
-            st.session_state["mobil_kalemler"] = []
-            st.rerun()
+        c_inf, c_clr = st.columns([3.5, 1.5])
+        with c_inf:
+            st.markdown(
+                f"<div style='background:#e0f2fe; border:1px solid #7dd3fc; border-radius:8px; "
+                f"padding:6px 9px; font-size:11px; font-weight:700; color:#0369a1;'>"
+                f"⧉ #{copy_src['siparis_no']} kopyalanıyor</div>",
+                unsafe_allow_html=True,
+            )
+        with c_clr:
+            if st.button("Temizle", key="clr_copy"):
+                st.session_state.pop("copy_source_siparis", None)
+                st.session_state["mobil_kalemler"] = []
+                st.rerun()
 
     conn = get_conn()
     try:
@@ -942,96 +1011,157 @@ def render_yeni_siparis_page(user):
     finally:
         conn.close()
 
-    st.markdown("<div class='sy-card'><div class='sy-card-title'>1. Sipariş Ürün Kalemleri</div></div>", unsafe_allow_html=True)
+    # ------------------------------------------
+    # BÖLÜM 1: ÜRÜN KALEMİ (TEK SATIRDA HIZLI GİRİŞ)
+    # ------------------------------------------
+    st.markdown(
+        f"<div class='sy-sec-hdr'><span>1. Ürün & Miktar</span>"
+        f"<span>{len(st.session_state['mobil_kalemler'])} kalem eklendi</span></div>",
+        unsafe_allow_html=True,
+    )
     urun_opts = [""] + tanimlar["URUN"]
     birim_opts = tanimlar["BIRIM"] or ["TON", "ADET", "PALET", "DÖKME"]
 
-    sel_urun = st.selectbox("Ürün Seçin", urun_opts, index=_select_index(urun_opts, defaults["URUN"]), key="new_inp_urun")
-    c_b, c_m = st.columns(2)
-    with c_b:
-        sel_birim = st.selectbox("Birim", birim_opts, index=_select_index(birim_opts, defaults["BIRIM"]), key="new_inp_birim")
+    sel_urun = st.selectbox(
+        "Ürün Seçin",
+        urun_opts,
+        index=_select_index(urun_opts, defaults["URUN"]),
+        key="new_inp_urun",
+        label_visibility="collapsed",
+    )
+    c_m, c_b, c_add = st.columns([1.4, 1.3, 1.1])
     with c_m:
-        inp_miktar = st.text_input("Miktar / Tonaj", placeholder="Örn: 25", key="new_inp_miktar")
-
-    if st.button("＋ Ürün Kalemi Ekle", key="btn_add_kalem"):
-        if sel_urun.strip() and inp_miktar.strip():
-            st.session_state["mobil_kalemler"].append({
-                "urun": sel_urun.strip(),
-                "birim": sel_birim.strip(),
-                "miktar": format_miktar_text(inp_miktar.strip()),
-            })
-            st.rerun()
-        else:
-            st.warning("Lütfen ürün seçin ve geçerli bir miktar girin.")
+        inp_miktar = st.text_input("Miktar", placeholder="Miktar (25)", key="new_inp_miktar", label_visibility="collapsed")
+    with c_b:
+        sel_birim = st.selectbox("Birim", birim_opts, index=_select_index(birim_opts, defaults["BIRIM"]), key="new_inp_birim", label_visibility="collapsed")
+    with c_add:
+        if st.button("＋ Ekle", key="btn_add_kalem", help="Çoklu ürün için listeye ekle"):
+            if sel_urun.strip() and inp_miktar.strip():
+                st.session_state["mobil_kalemler"].append({
+                    "urun": sel_urun.strip(),
+                    "birim": sel_birim.strip(),
+                    "miktar": format_miktar_text(inp_miktar.strip()),
+                })
+                st.rerun()
+            else:
+                st.warning("Ürün ve miktar girin.")
 
     if st.session_state["mobil_kalemler"]:
         for idx, k in enumerate(st.session_state["mobil_kalemler"]):
-            c1, c2 = st.columns([4, 1])
+            c1, c2 = st.columns([5, 1])
             with c1:
                 st.markdown(
-                    f"<div class='sy-item-row'><span>🧱 {k['urun']}</span>"
+                    f"<div class='sy-item-chip'><span>🧱 {k['urun']}</span>"
                     f"<strong>{k['miktar']} {k['birim']}</strong></div>",
                     unsafe_allow_html=True,
                 )
             with c2:
-                if st.button("Sil", key=f"del_k_{idx}"):
+                if st.button("✕", key=f"del_k_{idx}", help="Kalemi kaldır"):
                     st.session_state["mobil_kalemler"].pop(idx)
                     st.rerun()
 
-    st.markdown("<div class='sy-card'><div class='sy-card-title'>2. Sipariş & Sevkiyat Detayları</div></div>", unsafe_allow_html=True)
+    # ------------------------------------------
+    # BÖLÜM 2: TEMEL TESLİMAT BİLGİLERİ (2'Lİ KOMPAKT GRID)
+    # ------------------------------------------
+    st.markdown("<div class='sy-sec-hdr'><span>2. Müşteri & Sevkiyat</span><span>* Zorunlu</span></div>", unsafe_allow_html=True)
+
+    c_m_mod, c_s_mod = st.columns(2)
+    with c_m_mod:
+        yeni_musteri_mod = st.toggle("Yeni Müşteri Yaz", value=bool(copy_src and copy_src.get("musteri") not in tanimlar["MUSTERI"]), key="tog_yeni_m")
+    with c_s_mod:
+        yeni_santiye_mod = st.toggle("Yeni Şantiye Yaz", value=bool(copy_src and copy_src.get("santiye") not in tanimlar["SANTIYE"]), key="tog_yeni_s")
+
     with st.form("yeni_siparis_form", clear_on_submit=False):
-        d1, d2 = st.columns(2)
-        with d1:
-            tarih_val = st.date_input("Tarih", value=date.today())
-        with d2:
+        r1a, r1b = st.columns(2)
+        with r1a:
+            firma_opts = [""] + tanimlar["FIRMA"]
+            firma_val = st.selectbox("Firma *", firma_opts, index=_select_index(firma_opts, defaults["FIRMA"]))
+        with r1b:
+            fabrika_opts = [""] + tanimlar["FABRIKA"]
+            fabrika_val = st.selectbox("Fabrika *", fabrika_opts, index=_select_index(fabrika_opts, defaults["FABRIKA"]))
+
+        r2a, r2b = st.columns(2)
+        with r2a:
+            if yeni_musteri_mod:
+                musteri_sec = "[Yeni Yaz]"
+                musteri_yaz = st.text_input(
+                    "Müşteri Adı *",
+                    value=(copy_src.get("musteri") or "") if copy_src else "",
+                    placeholder="Müşteri ünvanı yazın",
+                )
+            else:
+                musteri_opts = [""] + tanimlar["MUSTERI"]
+                musteri_sec = st.selectbox(
+                    "Müşteri *",
+                    musteri_opts,
+                    index=_select_index(musteri_opts, copy_src.get("musteri") if copy_src else ""),
+                )
+                musteri_yaz = ""
+        with r2b:
+            if yeni_santiye_mod:
+                santiye_sec = "[Yeni Yaz]"
+                santiye_yaz = st.text_input(
+                    "Şantiye Adı *",
+                    value=(copy_src.get("santiye") or "") if copy_src else "",
+                    placeholder="Şantiye adı yazın",
+                )
+            else:
+                santiye_opts = [""] + tanimlar["SANTIYE"]
+                santiye_sec = st.selectbox(
+                    "Şantiye *",
+                    santiye_opts,
+                    index=_select_index(santiye_opts, copy_src.get("santiye") if copy_src else ""),
+                )
+                santiye_yaz = ""
+
+        r3a, r3b = st.columns(2)
+        with r3a:
+            nakliye_opts = [""] + tanimlar["NAKLIYE"]
+            nakliye_val = st.selectbox("Nakliye *", nakliye_opts, index=_select_index(nakliye_opts, defaults["NAKLIYE"]))
+        with r3b:
+            arac_opts = [""] + tanimlar["ARAC"]
+            arac_val = st.selectbox("Araç *", arac_opts, index=_select_index(arac_opts, defaults["ARAC"]))
+
+        r4a, r4b = st.columns(2)
+        with r4a:
+            veren_opts = [""] + tanimlar["SIPARIS_VEREN"]
+            veren_val = st.selectbox("Sipariş Veren *", veren_opts, index=_select_index(veren_opts, defaults["SIPARIS_VEREN"]))
+        with r4b:
             sevk_val = st.date_input("Sevk Tarihi", value=date.today())
 
-        firma_opts = [""] + tanimlar["FIRMA"]
-        firma_val = st.selectbox("Firma *", firma_opts, index=_select_index(firma_opts, defaults["FIRMA"]))
+        not_val = st.text_input(
+            "Teslimat Notu",
+            value=copy_src.get("notlar") or "" if copy_src else "",
+            placeholder="Varsa kısa teslimat / şantiye notu...",
+        )
 
-        musteri_list = ["[Yeni Yaz]"] + tanimlar["MUSTERI"]
-        m_idx = _select_index(musteri_list, copy_src.get("musteri")) if copy_src and copy_src.get("musteri") in tanimlar["MUSTERI"] else 0
-        musteri_sec = st.selectbox("Müşteri (Listeden) *", musteri_list, index=m_idx)
-        musteri_yaz = st.text_input("Müşteri Adı (Listede yoksa yazın)", value=(copy_src.get("musteri") or "") if (copy_src and m_idx == 0) else "", placeholder="Müşteri ünvanı")
+        # ------------------------------------------
+        # BÖLÜM 3: İSTEĞE BAĞLI EK DETAYLAR (KATLANABİLİR)
+        # ------------------------------------------
+        with st.expander("⚙️ Ek Detaylar (Şehir / Yetkili / Tel / Durum)", expanded=False):
+            e1a, e1b = st.columns(2)
+            with e1a:
+                sehir_opts = [""] + tanimlar["SEHIR"]
+                sehir_val = st.selectbox("Şehir", sehir_opts, index=_select_index(sehir_opts, copy_src.get("sehir") if copy_src else ""))
+            with e1b:
+                tarih_val = st.date_input("Sipariş Tarihi", value=date.today())
 
-        santiye_list = ["[Yeni Yaz]"] + tanimlar["SANTIYE"]
-        s_idx = _select_index(santiye_list, copy_src.get("santiye")) if copy_src and copy_src.get("santiye") in tanimlar["SANTIYE"] else 0
-        santiye_sec = st.selectbox("Şantiye (Listeden) *", santiye_list, index=s_idx)
-        santiye_yaz = st.text_input("Şantiye Adı (Listede yoksa yazın)", value=(copy_src.get("santiye") or "") if (copy_src and s_idx == 0) else "", placeholder="Şantiye adı")
+            e2a, e2b = st.columns(2)
+            with e2a:
+                yetkili_val = st.text_input("Şantiye Yetkili", value=copy_src.get("yetkili") or "" if copy_src else "", placeholder="Ad Soyad")
+            with e2b:
+                telefon_val = st.text_input("Telefon", value=copy_src.get("telefon") or "" if copy_src else "", placeholder="05XX...")
 
-        sehir_opts = [""] + tanimlar["SEHIR"]
-        sehir_val = st.selectbox("Şehir", sehir_opts, index=_select_index(sehir_opts, copy_src.get("sehir") if copy_src else ""))
+            e3a, e3b = st.columns(2)
+            with e3a:
+                fy_opts = [""] + tanimlar["FIRMA_YETKILI"]
+                fy_val = st.selectbox("Firma Yetkili", fy_opts, index=_select_index(fy_opts, defaults["FIRMA_YETKILI"]))
+            with e3b:
+                dr_opts = tanimlar["DURUM"] or ["Beklemede"]
+                dr_val = st.selectbox("Sipariş Durumu", dr_opts, index=_select_index(dr_opts, defaults["DURUM"] or "Beklemede"))
 
-        t1, t2 = st.columns(2)
-        with t1:
-            telefon_val = st.text_input("Telefon", value=copy_src.get("telefon") or "" if copy_src else "", placeholder="05XX XXX XX XX")
-        with t2:
-            yetkili_val = st.text_input("Şantiye Yetkili", value=copy_src.get("yetkili") or "" if copy_src else "", placeholder="Yetkili kişi")
-
-        arac_opts = [""] + tanimlar["ARAC"]
-        arac_val = st.selectbox("Araç *", arac_opts, index=_select_index(arac_opts, defaults["ARAC"]))
-
-        fabrika_opts = [""] + tanimlar["FABRIKA"]
-        fabrika_val = st.selectbox("Fabrika *", fabrika_opts, index=_select_index(fabrika_opts, defaults["FABRIKA"]))
-
-        nakliye_opts = [""] + tanimlar["NAKLIYE"]
-        nakliye_val = st.selectbox("Nakliye *", nakliye_opts, index=_select_index(nakliye_opts, defaults["NAKLIYE"]))
-
-        veren_opts = [""] + tanimlar["SIPARIS_VEREN"]
-        veren_val = st.selectbox("Sipariş Veren *", veren_opts, index=_select_index(veren_opts, defaults["SIPARIS_VEREN"]))
-
-        fy_opts = [""] + tanimlar["FIRMA_YETKILI"]
-        fy_val = st.selectbox("Firma Yetkili", fy_opts, index=_select_index(fy_opts, defaults["FIRMA_YETKILI"]))
-
-        c_d, c_o = st.columns(2)
-        with c_d:
-            dr_opts = tanimlar["DURUM"] or ["Beklemede"]
-            dr_val = st.selectbox("Sipariş Durumu", dr_opts, index=_select_index(dr_opts, defaults["DURUM"] or "Beklemede"))
-        with c_o:
             op_opts = tanimlar["OPERASYON"] or ["İŞLENDİ"]
             op_val = st.selectbox("Operasyon", op_opts, index=_select_index(op_opts, defaults["OPERASYON"] or "İŞLENDİ"))
-
-        not_val = st.text_area("Notlar", value=copy_src.get("notlar") or "" if copy_src else "", placeholder="Teslimat notu...", height=65)
 
         kaydet_btn = st.form_submit_button("✓ Siparişi Kaydet", type="primary")
         if kaydet_btn:
@@ -1052,7 +1182,7 @@ def render_yeni_siparis_page(user):
                     })
 
             if not (firma_val and musteri_final and santiye_final and arac_val and fabrika_val and nakliye_val and veren_val):
-                st.error("Lütfen zorunlu (*) alanların tamamını doldurun.")
+                st.error("Lütfen (*) ile işaretli zorunlu alanları doldurun.")
             else:
                 fin_op = op_val.strip() or "İŞLENDİ"
                 fin_dr = format_durum_text(dr_val) or "Beklemede"
@@ -1113,7 +1243,7 @@ def render_yeni_siparis_page(user):
                 st.session_state["mobil_kalemler"] = []
                 st.session_state.pop("copy_source_siparis", None)
                 send_ntfy_notification(sip_no, firma_val.strip(), musteri_final, fin_op)
-                st.success(f"Sipariş #{sip_no} başarıyla kaydedildi!")
+                st.success(f"Sipariş #{sip_no} kaydedildi!")
                 st.session_state["active_page"] = "siparisler"
                 st.rerun()
 
@@ -1189,9 +1319,9 @@ def render_raporlar_page(user):
     bugun = date.today()
     c1, c2 = st.columns(2)
     with c1:
-        dt_bas = st.date_input("Başlangıç Tarihi", value=bugun.replace(day=1), key="rap_bas")
+        dt_bas = st.date_input("Başlangıç", value=bugun.replace(day=1), key="rap_bas")
     with c2:
-        dt_bit = st.date_input("Bitiş Tarihi", value=bugun, key="rap_bit")
+        dt_bit = st.date_input("Bitiş", value=bugun, key="rap_bit")
 
     conn = get_conn()
     try:
@@ -1227,7 +1357,7 @@ def render_raporlar_page(user):
                 SELECT COALESCE(k.birim, 'BELİRSİZ') AS birim,
                        SUM(
                            CASE
-                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\\.[0-9]+)?$'
+                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\.[0-9]+)?$'
                                THEN CAST(REPLACE(TRIM(k.miktar), ',', '.') AS NUMERIC)
                                ELSE 0
                            END
@@ -1248,7 +1378,7 @@ def render_raporlar_page(user):
                        COUNT(DISTINCT s.siparis_no) AS sip_sayisi,
                        SUM(
                            CASE
-                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\\.[0-9]+)?$'
+                               WHEN REPLACE(TRIM(COALESCE(k.miktar, '')), ',', '.') ~ '^-?[0-9]+(\.[0-9]+)?$'
                                THEN CAST(REPLACE(TRIM(k.miktar), ',', '.') AS NUMERIC)
                                ELSE 0
                            END
@@ -1295,7 +1425,7 @@ def render_raporlar_page(user):
     )
 
     if birim_ozet:
-        html_b = "<div class='sy-card'><div class='sy-card-title'>⚖️ Birim Bazlı Sevkiyat Hacmi</div>"
+        html_b = "<div class='sy-card'><div class='sy-card-title'>⚖️ Birim Bazlı Hacim</div>"
         for b in birim_ozet:
             html_b += (
                 f"<div class='sy-item-row'><span>{b['birim']}</span>"
@@ -1304,14 +1434,14 @@ def render_raporlar_page(user):
         html_b += "</div>"
         st.markdown(html_b, unsafe_allow_html=True)
 
-    tab_u, tab_m = st.tabs(["🧱 Ürün Bazlı Analiz", "🏗 Müşteri Bazlı Analiz"])
+    tab_u, tab_m = st.tabs(["🧱 Ürün Analizi", "🏗 Müşteri Analizi"])
     with tab_u:
         if not urun_rapor:
             st.info("Bu tarih aralığında ürün hareketi bulunamadı.")
         else:
             for u in urun_rapor:
                 st.markdown(
-                    f"<div class='sy-item-row'><span>{u['urun']}<br><small style='color:#64748b;'>{u['sip_sayisi']} sipariş</small></span>"
+                    f"<div class='sy-item-row'><span>{u['urun']} <small style='color:#64748b;'>({u['sip_sayisi']} sip.)</small></span>"
                     f"<strong>{format_miktar_text(u['miktar_top'])} {u['birim']}</strong></div>",
                     unsafe_allow_html=True,
                 )
@@ -1330,7 +1460,7 @@ def render_raporlar_page(user):
         df_exp = pd.DataFrame(export_rows)
         csv_data = df_exp.to_csv(index=False).encode("utf-8-sig")
         st.download_button(
-            "📥 Dönem Raporunu İndir (CSV)",
+            "📥 Raporu İndir (CSV)",
             data=csv_data,
             file_name=f"SayarYapi_Rapor_{dt_bas}_{dt_bit}.csv",
             mime="text/csv",
@@ -1348,8 +1478,11 @@ def render_nakliye_page(user):
             fabrikalar = get_tanimlar(cur, "FABRİKA")
             santiyeler = get_tanimlar(cur, "ŞANTİYE")
 
-            q_nak = st.text_input("Ara", placeholder="🔍 Fabrika veya teslimat (şantiye) ara...", key="nak_ara", label_visibility="collapsed")
-            fab_filtre = st.selectbox("Fabrika Filtresi", ["Tümü"] + fabrikalar, key="nak_fab_f")
+            c_q, c_f = st.columns([1.4, 1])
+            with c_q:
+                q_nak = st.text_input("Ara", placeholder="🔍 Fabrika / şantiye...", key="nak_ara", label_visibility="collapsed")
+            with c_f:
+                fab_filtre = st.selectbox("Fabrika", ["Tümü"] + fabrikalar, key="nak_fab_f", label_visibility="collapsed")
 
             sql = "SELECT id, fabrika, teslimat, ton, tir, kirkayak, on_teker FROM nakliye_fiyat WHERE 1=1"
             params = []
@@ -1411,7 +1544,7 @@ def render_nakliye_page(user):
                         st.success("Nakliye fiyat tarifesi kaydedildi.")
                         st.rerun()
 
-    st.caption(f"Listelenen tarife sayısı: {len(fiyatlar)}")
+    st.caption(f"Listelenen tarife: {len(fiyatlar)}")
     if not fiyatlar:
         st.info("Kayıtlı nakliye fiyat tarifesi bulunamadı.")
         return
@@ -1442,12 +1575,12 @@ def render_urunler_page(user):
     try:
         with conn.cursor() as cur:
             firmalar = ["Tümü"] + get_tanimlar(cur, "FİRMA")
-            q_urun = st.text_input("Ara", placeholder="🔍 Ürün adı veya firma ara...", key="urn_ara", label_visibility="collapsed")
-            c1, c2 = st.columns([2, 1.3])
+            q_urun = st.text_input("Ara", placeholder="🔍 Ürün veya firma ara...", key="urn_ara", label_visibility="collapsed")
+            c1, c2 = st.columns([1.8, 1.2])
             with c1:
-                f_firma = st.selectbox("Firma Filtresi", firmalar, key="urn_firma")
+                f_firma = st.selectbox("Firma", firmalar, key="urn_firma", label_visibility="collapsed")
             with c2:
-                sadece_aktif = st.checkbox("Sadece Aktifler", value=True, key="urn_aktif")
+                sadece_aktif = st.checkbox("Sadece Aktif", value=True, key="urn_aktif")
 
             sql = """
                 SELECT id, deger, COALESCE(firma, '') AS firma,
@@ -1519,7 +1652,7 @@ def render_urunler_page(user):
                         st.success("Ürün kaydedildi.")
                         st.rerun()
 
-    st.caption(f"Listelenen ürün sayısı: {len(urunler)}")
+    st.caption(f"Listelenen ürün: {len(urunler)}")
     if not urunler:
         st.info("Kriterlere uygun ürün bulunamadı.")
         return
@@ -1531,7 +1664,7 @@ def render_urunler_page(user):
         st.markdown(
             f"""
             <div class="sy-card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:5px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
                     <div class="sy-card-title" style="margin:0;">🧱 {u['deger']}</div>
                     {durum_badge}
                 </div>
@@ -1563,8 +1696,12 @@ def render_tanimlar_page(user):
     sec_kat = st.selectbox("Kategori Seçin", kategoriler, key="tan_kat")
 
     with st.form("tanim_ekle_form"):
-        yeni_val = st.text_input(f"Yeni {sec_kat} Değeri")
-        if st.form_submit_button("＋ Listeye Ekle", type="primary"):
+        c_in, c_bt = st.columns([3, 1.3])
+        with c_in:
+            yeni_val = st.text_input("Değer", placeholder=f"Yeni {sec_kat}...", label_visibility="collapsed")
+        with c_bt:
+            ekle_ok = st.form_submit_button("＋ Ekle", type="primary")
+        if ekle_ok:
             val = format_durum_text(yeni_val) if sec_kat == "SİPARİŞ DURUMU" else yeni_val.strip()
             if val:
                 conn = get_conn()
@@ -1588,9 +1725,9 @@ def render_tanimlar_page(user):
     finally:
         conn.close()
 
-    st.caption(f"{sec_kat} kategorisinde {len(items)} kayıt")
+    st.caption(f"{sec_kat}: {len(items)} kayıt")
     for it in items:
-        c1, c2 = st.columns([4, 1])
+        c1, c2 = st.columns([4.5, 1])
         with c1:
             ek = f" ({it['firma']})" if it["firma"] else ""
             st.markdown(f"<div class='sy-item-row'><strong>{it['deger']}{ek}</strong></div>", unsafe_allow_html=True)
