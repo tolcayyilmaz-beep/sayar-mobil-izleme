@@ -2062,7 +2062,7 @@ div[data-testid="stSelectbox"] > div > div {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 0px;
 }
 
 .login-brand-box {
@@ -2108,62 +2108,6 @@ div[data-testid="stSelectbox"] > div > div {
     font-weight: 800;
     letter-spacing: 0.4px;
     flex-shrink: 0;
-}
-
-.login-telemetry-bar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 10px;
-}
-
-.login-tele-item {
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(15, 23, 42, 0.07);
-    border-radius: 10px;
-    padding: 6px 8px;
-    text-align: center;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.login-tele-lbl {
-    font-size: 8.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.35px;
-    color: var(--ink-muted);
-}
-
-.login-tele-val {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    font-weight: 800;
-    color: var(--ink-primary);
-    margin-top: 1.5px;
-}
-
-.login-role-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 11px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, rgba(29, 78, 216, 0.09) 0%, rgba(14, 165, 233, 0.11) 100%);
-    border: 1px solid rgba(29, 78, 216, 0.22);
-    margin-bottom: 2px;
-}
-
-.login-role-title {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #1e3a8a;
-}
-
-.login-role-desc {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--ink-secondary);
 }
 
 .login-logout-toast {
@@ -2688,20 +2632,6 @@ def check_password():
     url_veren = st.query_params.get("veren", "").strip()
 
     if not st.session_state.authenticated:
-        now_ist_str = datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%H:%M:%S")
-        if url_musteri:
-            kanal_baslik = f"Müşteri Özel Portalı · {html.escape(url_musteri)}"
-            kanal_alt = "Sadece firmanıza ait sipariş ve sevkiyat kayıtları listelenir."
-            kanal_mod = "MÜŞTERİ HATTI"
-        elif url_veren:
-            kanal_baslik = f"Personel Takip Portalı · {html.escape(url_veren)}"
-            kanal_alt = "Sorumlu olduğunuz siparişlerin canlı akışı görüntülenir."
-            kanal_mod = "PERSONEL HATTI"
-        else:
-            kanal_baslik = "SAYAR YAPI · Komuta Merkezi"
-            kanal_alt = "Yönetici, Müşteri ve Personel şifrenizle rolünüz otomatik tanınır."
-            kanal_mod = "ÇOKLU ROL"
-
         logout_html = ""
         if st.session_state.get("logout_notice"):
             logout_html = '<div class="login-logout-toast">✓ Oturum güvenli şekilde kapatıldı ve cihaz jetonu temizlendi.</div>'
@@ -2720,14 +2650,6 @@ def check_password():
             f'</div>'
             f'<span class="login-status-chip"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>SSL AKTİF</span>'
             f'</div>'
-            f'<div class="login-telemetry-bar">'
-            f'<div class="login-tele-item"><div class="login-tele-lbl">Erişim Modu</div><div class="login-tele-val">{kanal_mod}</div></div>'
-            f'<div class="login-tele-item"><div class="login-tele-lbl">Sunucu Saati</div><div id="sy-live-clock" class="login-tele-val">{now_ist_str}</div></div>'
-            f'<div class="login-tele-item"><div class="login-tele-lbl">Veri Kanalı</div><div class="login-tele-val" style="color:#047857;">CANLI PG</div></div>'
-            f'</div>'
-            f'<div class="login-role-banner">'
-            f'<div><div class="login-role-title">🔐 {kanal_baslik}</div><div class="login-role-desc">{kanal_alt}</div></div>'
-            f'</div>'
             f'</div>',
             unsafe_allow_html=True
         )
@@ -2743,16 +2665,7 @@ def check_password():
                 placeholder="Rol şifrenizi giriniz...",
                 disabled=(kalan_kilit > 0)
             )
-            col_opt1, col_opt2 = st.columns([3, 2])
-            with col_opt1:
-                beni_hatirla = st.checkbox("Bu cihazda oturumu açık tut", value=True)
-            with col_opt2:
-                oturum_gun_etiket = st.selectbox(
-                    "Süre",
-                    ["90 Gün", "30 Gün", "7 Gün"],
-                    index=0,
-                    label_visibility="collapsed"
-                )
+            beni_hatirla = st.checkbox("Bu cihazda oturumu açık tut", value=True)
             giris_yapildi = st.form_submit_button(
                 "🔐 Güvenli Bağlantı Kur",
                 use_container_width=True,
@@ -2794,8 +2707,7 @@ def check_password():
                 st.session_state.login_fail_count = 0
                 st.session_state.login_lock_until = 0.0
                 if beni_hatirla:
-                    gun_sayisi = int(oturum_gun_etiket.split()[0])
-                    yeni_token = token_olustur(basarili_tip, basarili_deger, gun=gun_sayisi)
+                    yeni_token = token_olustur(basarili_tip, basarili_deger)
                     st.session_state.active_token = yeni_token
                     st.query_params["token"] = yeni_token
                 else:
