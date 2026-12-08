@@ -2576,6 +2576,7 @@ def check_password():
 
 
 check_password()
+canli_pg_sinyal_bekcisi()
 
 # Session State Varsayılanları
 if "kpi_mod" not in st.session_state:
@@ -2738,6 +2739,16 @@ def verileri_getir():
     if pg_degisiklik_kontrol_et():
         _verileri_sorgula.clear()
     return _verileri_sorgula()
+
+
+@st.fragment(run_every=2)
+def canli_pg_sinyal_bekcisi():
+    """Arka planda her 2 saniyede bir PostgreSQL LISTEN/NOTIFY kanalını kontrol eder; değişiklik varsa ekranı otomatik yeniler."""
+    if st.session_state.get("bekleyen_revize_sip_no") is not None:
+        return
+    if pg_degisiklik_kontrol_et():
+        _verileri_sorgula.clear()
+        st.rerun()
 
 
 token_param = f"&token={aktif_token}" if aktif_token else ""
