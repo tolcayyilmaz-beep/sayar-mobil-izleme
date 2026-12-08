@@ -2026,17 +2026,185 @@ div[data-testid="stSelectbox"] > div > div {
 }
 
 /* ==========================================================================
-   GİRİŞ FORMU & BOŞ DURUM
+   MODERN KOMUTA MERKEZİ GİRİŞ EKRANI & BOŞ DURUM
    ========================================================================== */
+.login-shell {
+    position: relative;
+    background: linear-gradient(180deg, rgba(246, 248, 252, 0.90) 0%, rgba(236, 241, 248, 0.86) 100%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(29, 78, 216, 0.16);
+    border-radius: 18px;
+    padding: 16px 15px 14px 15px;
+    margin-top: 10px;
+    box-shadow:
+        0 18px 38px -12px rgba(15, 23, 42, 0.20),
+        0 4px 12px -2px rgba(29, 78, 216, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    overflow: hidden;
+}
+
+.login-shell::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #1d4ed8, #0ea5e9, #10b981, #1d4ed8);
+    background-size: 200% 100%;
+    animation: shimmerSweep 5s linear infinite;
+}
+
+.login-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.login-brand-box {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.login-brand-box .brand-logo,
+.login-brand-box .brand-monogram {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.login-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+}
+
+.login-subtitle {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-top: 2px;
+}
+
+.login-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.13);
+    border: 1px solid rgba(16, 185, 129, 0.34);
+    color: #047857;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+}
+
+.login-telemetry-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.login-tele-item {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 10px;
+    padding: 6px 8px;
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.login-tele-lbl {
+    font-size: 8.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    color: var(--ink-muted);
+}
+
+.login-tele-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    margin-top: 1.5px;
+}
+
+.login-role-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.09) 0%, rgba(14, 165, 233, 0.11) 100%);
+    border: 1px solid rgba(29, 78, 216, 0.22);
+    margin-bottom: 2px;
+}
+
+.login-role-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #1e3a8a;
+}
+
+.login-role-desc {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+}
+
+.login-logout-toast {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    color: #065f46;
+    font-size: 11.2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
 div[data-testid="stForm"] {
-    background: linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(240, 244, 248, 0.88) 100%) !important;
-    backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(245, 247, 250, 0.90) !important;
-    outline: 1px solid rgba(29, 78, 216, 0.16) !important;
-    border-radius: 15px !important;
+    background: linear-gradient(180deg, rgba(250, 252, 255, 0.94) 0%, rgba(241, 245, 251, 0.90) 100%) !important;
+    backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    outline: 1px solid rgba(29, 78, 216, 0.18) !important;
+    border-radius: 16px !important;
     padding: 14px !important;
-    box-shadow: var(--emboss-tile) !important;
+    box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     margin-top: 6px !important;
+}
+
+div[data-testid="stForm"] button[kind="primaryFormSubmit"] {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    border-radius: 11px !important;
+    height: 42px !important;
+    font-weight: 800 !important;
+    font-size: 13.5px !important;
+    letter-spacing: 0.2px !important;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    transition: transform 0.14s ease !important;
+}
+
+div[data-testid="stForm"] button[kind="primaryFormSubmit"]:active {
+    transform: scale(0.98) !important;
 }
 
 .empty-state-box {
@@ -2485,6 +2653,12 @@ def check_password():
         st.session_state.yetki_tipi = None
         st.session_state.yetki_deger = None
         st.session_state.active_token = ""
+    if "login_fail_count" not in st.session_state:
+        st.session_state.login_fail_count = 0
+    if "login_lock_until" not in st.session_state:
+        st.session_state.login_lock_until = 0.0
+    if "logout_notice" not in st.session_state:
+        st.session_state.logout_notice = False
 
     if st.query_params.get("action") == "logout":
         st.session_state.authenticated = False
@@ -2493,6 +2667,7 @@ def check_password():
         st.session_state.active_token = ""
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.rapor_acik = False
+        st.session_state.logout_notice = True
         st.query_params.clear()
         st.rerun()
 
@@ -2505,47 +2680,100 @@ def check_password():
                 st.session_state.yetki_tipi = t_tip
                 st.session_state.yetki_deger = t_deger
                 st.session_state.active_token = url_token
+                st.session_state.logout_notice = False
             else:
                 st.query_params.pop("token", None)
 
-    url_musteri = st.query_params.get("musteri", "")
-    url_veren = st.query_params.get("veren", "")
+    url_musteri = st.query_params.get("musteri", "").strip()
+    url_veren = st.query_params.get("veren", "").strip()
 
     if not st.session_state.authenticated:
+        now_ist_str = datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%H:%M:%S")
+        if url_musteri:
+            kanal_baslik = f"Müşteri Özel Portalı · {html.escape(url_musteri)}"
+            kanal_alt = "Sadece firmanıza ait sipariş ve sevkiyat kayıtları listelenir."
+            kanal_mod = "MÜŞTERİ HATTI"
+        elif url_veren:
+            kanal_baslik = f"Personel Takip Portalı · {html.escape(url_veren)}"
+            kanal_alt = "Sorumlu olduğunuz siparişlerin canlı akışı görüntülenir."
+            kanal_mod = "PERSONEL HATTI"
+        else:
+            kanal_baslik = "SAYAR YAPI · Komuta Merkezi"
+            kanal_alt = "Yönetici, Müşteri ve Personel şifrenizle rolünüz otomatik tanınır."
+            kanal_mod = "ÇOKLU ROL"
+
+        logout_html = ""
+        if st.session_state.get("logout_notice"):
+            logout_html = '<div class="login-logout-toast">✓ Oturum güvenli şekilde kapatıldı ve cihaz jetonu temizlendi.</div>'
+            st.session_state.logout_notice = False
+
         st.markdown(
-            f'<div class="command-header">'
-            f'<div class="brand-cluster">'
-            f'<div class="logo-menu-wrap">{LOGO_HTML}</div>'
-            f'<div class="brand-text-wrap">'
-            f'<div class="brand-title-row"><span class="brand-name">SAYAR YAPI</span><span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>GÜVENLİ</span></div>'
-            f'<div class="brand-sub-row">Canlı Sipariş & Sevkiyat Telemetri Sistemi</div>'
-            f'</div></div></div>',
+            f'<div class="login-shell">'
+            f'{logout_html}'
+            f'<div class="login-hero-top">'
+            f'<div class="login-brand-box">'
+            f'{LOGO_HTML}'
+            f'<div>'
+            f'<div class="login-title">SAYAR YAPI</div>'
+            f'<div class="login-subtitle">Sipariş & Sevkiyat Kontrol Paneli</div>'
+            f'</div>'
+            f'</div>'
+            f'<span class="login-status-chip"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>SSL AKTİF</span>'
+            f'</div>'
+            f'<div class="login-telemetry-bar">'
+            f'<div class="login-tele-item"><div class="login-tele-lbl">Erişim Modu</div><div class="login-tele-val">{kanal_mod}</div></div>'
+            f'<div class="login-tele-item"><div class="login-tele-lbl">Sunucu Saati</div><div id="sy-live-clock" class="login-tele-val">{now_ist_str}</div></div>'
+            f'<div class="login-tele-item"><div class="login-tele-lbl">Veri Kanalı</div><div class="login-tele-val" style="color:#047857;">CANLI PG</div></div>'
+            f'</div>'
+            f'<div class="login-role-banner">'
+            f'<div><div class="login-role-title">🔐 {kanal_baslik}</div><div class="login-role-desc">{kanal_alt}</div></div>'
+            f'</div>'
+            f'</div>',
             unsafe_allow_html=True
         )
 
-        if url_musteri:
-            st.caption(f"Müşteri Erişimi: **{url_musteri}**")
-        elif url_veren:
-            st.caption(f"Personel Erişimi: **{url_veren}**")
+        kalan_kilit = int(st.session_state.login_lock_until - time.time())
+        if kalan_kilit > 0:
+            st.warning(f"Çok fazla hatalı deneme yapıldı. Güvenlik nedeniyle {kalan_kilit} saniye bekleyiniz.")
 
         with st.form("login_form", clear_on_submit=False):
-            pin = st.text_input("Erişim Şifresi:", type="password", placeholder="••••••••")
-            beni_hatirla = st.checkbox("Bu cihazda oturumu açık tut (90 Gün)", value=True)
-            giris_yapildi = st.form_submit_button("Sisteme Bağlan", use_container_width=True, type="primary")
+            pin = st.text_input(
+                "Erişim Şifresi / PIN",
+                type="password",
+                placeholder="Rol şifrenizi giriniz...",
+                disabled=(kalan_kilit > 0)
+            )
+            col_opt1, col_opt2 = st.columns([3, 2])
+            with col_opt1:
+                beni_hatirla = st.checkbox("Bu cihazda oturumu açık tut", value=True)
+            with col_opt2:
+                oturum_gun_etiket = st.selectbox(
+                    "Süre",
+                    ["90 Gün", "30 Gün", "7 Gün"],
+                    index=0,
+                    label_visibility="collapsed"
+                )
+            giris_yapildi = st.form_submit_button(
+                "🔐 Güvenli Bağlantı Kur",
+                use_container_width=True,
+                type="primary",
+                disabled=(kalan_kilit > 0)
+            )
 
-        if giris_yapildi:
+        if giris_yapildi and kalan_kilit <= 0:
             basarili_tip = None
             basarili_deger = None
+            girilen_pin = (pin or "").strip()
 
-            if pin == st.secrets["APP_PASSWORD"]:
+            if girilen_pin == str(st.secrets["APP_PASSWORD"]).strip():
                 basarili_tip = "YONETICI"
                 basarili_deger = None
 
             if not basarili_tip and not url_veren:
                 musteri_map = st.secrets.get("MUSTERI_SIFRELERI", {})
                 for m_adi, m_sifre in musteri_map.items():
-                    if pin == str(m_sifre):
-                        if not url_musteri or url_musteri.strip().upper() == m_adi.strip().upper():
+                    if girilen_pin == str(m_sifre).strip():
+                        if not url_musteri or url_musteri.upper() == m_adi.strip().upper():
                             basarili_tip = "MUSTERI"
                             basarili_deger = m_adi
                             break
@@ -2553,8 +2781,8 @@ def check_password():
             if not basarili_tip and not url_musteri:
                 veren_map = st.secrets.get("SIPARIS_VEREN_SIFRELERI", {})
                 for v_adi, v_sifre in veren_map.items():
-                    if pin == str(v_sifre):
-                        if not url_veren or url_veren.strip().upper() == v_adi.strip().upper():
+                    if girilen_pin == str(v_sifre).strip():
+                        if not url_veren or url_veren.upper() == v_adi.strip().upper():
                             basarili_tip = "SIPARIS_VEREN"
                             basarili_deger = v_adi
                             break
@@ -2563,15 +2791,25 @@ def check_password():
                 st.session_state.authenticated = True
                 st.session_state.yetki_tipi = basarili_tip
                 st.session_state.yetki_deger = basarili_deger
+                st.session_state.login_fail_count = 0
+                st.session_state.login_lock_until = 0.0
                 if beni_hatirla:
-                    yeni_token = token_olustur(basarili_tip, basarili_deger, gun=90)
+                    gun_sayisi = int(oturum_gun_etiket.split()[0])
+                    yeni_token = token_olustur(basarili_tip, basarili_deger, gun=gun_sayisi)
                     st.session_state.active_token = yeni_token
                     st.query_params["token"] = yeni_token
                 else:
                     st.session_state.active_token = ""
                 st.rerun()
             else:
-                st.error("Hatalı erişim şifresi!")
+                st.session_state.login_fail_count += 1
+                if st.session_state.login_fail_count >= 5:
+                    st.session_state.login_lock_until = time.time() + 15
+                    st.session_state.login_fail_count = 0
+                    st.error("5 kez hatalı şifre girildi. Sistem 15 saniye kilitlendi.")
+                else:
+                    kalan_hak = 5 - st.session_state.login_fail_count
+                    st.error(f"Hatalı erişim şifresi! (Kalan deneme hakkı: {kalan_hak})")
         st.stop()
 
 
@@ -3328,13 +3566,13 @@ sevk_bekleyen = len(
 
 if yetki_tipi == "MUSTERI":
     baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
-    alt_metin = "Müşteri İzleme"
+    alt_satir_html = '<div class="brand-sub-row"><span>Müşteri İzleme</span></div>'
 elif yetki_tipi == "SIPARIS_VEREN":
     baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
-    alt_metin = "Personel Takip"
+    alt_satir_html = '<div class="brand-sub-row"><span>Personel Takip</span></div>'
 else:
     baslik_metni = "SAYAR YAPI"
-    alt_metin = "Canlı Lojistik Radarı"
+    alt_satir_html = ""
 
 # Üst Bar + Hamburger Çekmece Menüsü
 st.markdown(
@@ -3347,7 +3585,7 @@ st.markdown(
     f'<span class="brand-name">{baslik_metni}</span>'
     f'<span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>CANLI</span>'
     f'</div>'
-    f'<div class="brand-sub-row"><span>{alt_metin}</span><span>•</span><span id="sy-live-clock" class="telemetry-clock">{anlik_saat}</span></div>'
+    f'{alt_satir_html}'
     f'</div>'
     f'</div>'
     f'<div class="header-actions">'
