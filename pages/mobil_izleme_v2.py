@@ -1,6 +1,7 @@
 import os
 import json
 import time
+import select
 import hmac
 import html
 import base64
@@ -2679,9 +2680,46 @@ aktif_token = st.session_state.get("active_token") or st.query_params.get("token
 inceleme_aktif_mi = (yetki_tipi == "YONETICI" and st.session_state.get("onay_inceleme_sip_no") is not None)
 
 
-# 2. Railway PostgreSQL'den doğrudan veri okuma (15 sn önbellekli)
-@st.cache_data(ttl=15, show_spinner=False)
-def verileri_getir():
+@st.cache_resource(show_spinner=False)
+def _pg_notify_dinleyici_getir():
+    """PostgreSQL 'siparis_degisti' kanalını dinleyen kalıcı LISTEN bağlantısı tutar."""
+    return {"conn": None, "son_olay": None}
+
+
+def pg_degisiklik_kontrol_et() -> bool:
+    """siparis_degisti kanalından yeni bildirim gelmişse True döner ve önbelleği tazeler."""
+    state = _pg_notify_dinleyici_getir()
+    try:
+        conn = state.get("conn")
+        if conn is None or conn.closed != 0:
+            conn = psycopg2.connect(get_postgres_url(), connect_timeout=5)
+            conn.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
+            with conn.cursor() as cur:
+                cur.execute("LISTEN siparis_degisti;")
+            state["conn"] = conn
+            return True
+
+        degisiklik_var = False
+        while select.select([conn], [], [], 0.05)[0]:
+            conn.poll()
+            while conn.notifies:
+                notify = conn.notifies.pop(0)
+                state["son_olay"] = notify.payload
+                degisiklik_var = True
+        return degisiklik_var
+    except Exception:
+        try:
+            if state.get("conn") is not None:
+                state["conn"].close()
+        except Exception:
+            pass
+        state["conn"] = None
+        return False
+
+
+# 2. Railway PostgreSQL'den doğrudan veri okuma (LISTEN/NOTIFY destekli)
+@st.cache_data(ttl=60, show_spinner=False)
+def _verileri_sorgula():
     conn = get_pg_connection()
     try:
         df_siparisler = pd.read_sql_query(
@@ -2694,6 +2732,12 @@ def verileri_getir():
         conn.close()
 
     return df_siparisler, df_kalemler
+
+
+def verileri_getir():
+    if pg_degisiklik_kontrol_et():
+        _verileri_sorgula.clear()
+    return _verileri_sorgula()
 
 
 token_param = f"&token={aktif_token}" if aktif_token else ""
