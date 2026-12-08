@@ -224,27 +224,27 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap');
 
 :root {
-    --bg-canvas: #e4ecf7;
-    --bg-surface: rgba(255, 255, 255, 0.78);
-    --bg-surface-strong: rgba(255, 255, 255, 0.92);
-    --ink-primary: #0b1528;
+    --bg-canvas: #dce2ea;
+    --bg-surface: rgba(244, 246, 249, 0.86);
+    --bg-surface-strong: rgba(249, 250, 252, 0.94);
+    --ink-primary: #0f172a;
     --ink-secondary: #334155;
     --ink-muted: #64748b;
-    --brand-cobalt: #0052ff;
+    --brand-cobalt: #1d4ed8;
     --brand-cyan: #0ea5e9;
     --brand-amber: #f97316;
     --brand-emerald: #10b981;
-    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(241, 244, 248, 0.82);
     --glass-edge: rgba(15, 23, 42, 0.09);
     --emboss-card:
         0 6px 18px -6px rgba(15, 23, 42, 0.12),
         0 2px 5px -1px rgba(15, 23, 42, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 1px 0 rgba(248, 250, 252, 0.85),
         inset 0 -1px 0 rgba(15, 23, 42, 0.05);
     --emboss-tile:
-        0 8px 22px -8px rgba(0, 82, 255, 0.14),
+        0 8px 22px -8px rgba(29, 78, 216, 0.14),
         0 2px 6px -1px rgba(15, 23, 42, 0.07),
-        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 1.5px 0 rgba(248, 250, 252, 0.72),
         inset 0 -1.5px 0 rgba(15, 23, 42, 0.06);
 }
 
@@ -277,10 +277,10 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
     font-variant-numeric: tabular-nums;
     background-color: var(--bg-canvas) !important;
     background-image:
-        radial-gradient(circle at 12% 0%, rgba(0, 82, 255, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 12% 0%, rgba(29, 78, 216, 0.13) 0%, transparent 42%),
         radial-gradient(circle at 90% 4%, rgba(14, 165, 233, 0.14) 0%, transparent 38%),
         radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
-        radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+        radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px) !important;
     background-size: 100% 100%, 100% 100%, 100% 100%, 16px 16px !important;
     background-position: 0 0, 0 0, 0 0, 0 0 !important;
     color: var(--ink-primary) !important;
@@ -334,7 +334,7 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
 
 .brand-logo:hover, .brand-monogram:hover {
     transform: scale(1.05);
-    box-shadow: 0 5px 14px rgba(0, 82, 255, 0.25);
+    box-shadow: 0 5px 14px rgba(29, 78, 216, 0.25);
 }
 
 .brand-logo:active, .brand-monogram:active {
@@ -363,13 +363,13 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
     width: 284px;
     max-width: 84vw;
     border-radius: 16px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 255, 0.88) 100%);
+    background: linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(235, 240, 246, 0.86) 100%);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(244, 246, 249, 0.88);
     box-shadow:
         12px 0 36px rgba(15, 23, 42, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
+        inset 0 1px 0 rgba(248, 250, 252, 0.72);
     z-index: 9999;
     transform: translateX(-108%);
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
@@ -425,9 +425,9 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
 }
 
 .sy-drawer-role-card {
-    background: linear-gradient(135deg, rgba(0, 82, 255, 0.09) 0%, rgba(14, 165, 233, 0.11) 100%);
-    border: 1px solid rgba(0, 82, 255, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.09) 0%, rgba(14, 165, 233, 0.11) 100%);
+    border: 1px solid rgba(29, 78, 216, 0.22);
+    box-shadow: inset 0 1px 0 rgba(241, 244, 248, 0.82);
     border-radius: 11px;
     padding: 8px 10px;
     margin-bottom: 2px;
@@ -468,9 +468,9 @@ a.sy-drawer-item {
     text-decoration: none !important;
     font-size: 12.2px;
     font-weight: 700;
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(241, 244, 248, 0.82);
     border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(245, 247, 250, 0.90);
     transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
@@ -480,17 +480,17 @@ a.sy-drawer-item:active {
 
 a.sy-drawer-item:hover,
 a.sy-drawer-item.is-active {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(234, 242, 255, 0.95) 100%);
-    border-color: rgba(0, 82, 255, 0.36);
-    color: #0052ff !important;
-    box-shadow: 0 4px 12px rgba(0, 82, 255, 0.12);
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.85) 0%, rgba(234, 242, 255, 0.95) 100%);
+    border-color: rgba(29, 78, 216, 0.36);
+    color: #1d4ed8 !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12);
 }
 
 a.sy-drawer-item.is-report {
-    background: linear-gradient(135deg, #0052ff 0%, #0284c7 100%);
+    background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
     color: #ffffff !important;
     border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 6px 16px rgba(0, 82, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 a.sy-drawer-item.is-danger {
@@ -539,10 +539,10 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 248, 255, 0.78) 100%);
+    background: linear-gradient(180deg, rgba(242, 245, 248, 0.85) 0%, rgba(235, 240, 246, 0.80) 100%);
     backdrop-filter: blur(14px) saturate(150%);
     -webkit-backdrop-filter: blur(14px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(244, 246, 249, 0.88);
     outline: 1px solid rgba(15, 23, 42, 0.07);
     border-radius: 14px;
     padding: 7px 10px;
@@ -558,7 +558,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     left: 12px;
     right: 12px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+    background: linear-gradient(90deg, transparent, rgba(248, 250, 252, 0.72), transparent);
     pointer-events: none;
 }
 
@@ -569,7 +569,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, #0052ff, #0ea5e9, #10b981, #0052ff);
+    background: linear-gradient(90deg, #1d4ed8, #0ea5e9, #10b981, #1d4ed8);
     background-size: 200% 100%;
     animation: shimmerSweep 5s linear infinite;
 }
@@ -597,7 +597,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     width: 14px;
     height: 14px;
     border-radius: 4px;
-    background: linear-gradient(135deg, #0052ff 0%, #0284c7 100%);
+    background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
     color: #ffffff;
     font-size: 8.5px;
     font-weight: 800;
@@ -606,7 +606,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     justify-content: center;
     border: 1.5px solid #ffffff;
     pointer-events: none;
-    box-shadow: 0 2px 5px rgba(0, 82, 255, 0.32);
+    box-shadow: 0 2px 5px rgba(29, 78, 216, 0.32);
 }
 
 .brand-logo {
@@ -614,7 +614,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     height: 34px;
     border-radius: 9px;
     object-fit: contain;
-    background: #ffffff;
+    background: #f4f6f9;
     border: 1px solid rgba(15, 23, 42, 0.10);
     padding: 2px;
     flex-shrink: 0;
@@ -625,7 +625,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    background: linear-gradient(135deg, #0052ff 0%, #0ea5e9 100%);
+    background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
     color: #ffffff;
     font-weight: 800;
     font-size: 13px;
@@ -633,7 +633,7 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 3px 10px rgba(0, 82, 255, 0.25);
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
 }
 
 .brand-text-wrap {
@@ -717,8 +717,8 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     font-size: 9.2px;
     font-weight: 700;
     color: var(--brand-cobalt);
-    background: rgba(0, 82, 255, 0.09);
-    border: 1px solid rgba(0, 82, 255, 0.16);
+    background: rgba(29, 78, 216, 0.09);
+    border: 1px solid rgba(29, 78, 216, 0.16);
     padding: 0.5px 5.5px;
     border-radius: 5px;
     flex-shrink: 0;
@@ -738,14 +738,14 @@ a.cmd-icon-btn {
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 243, 250, 0.88) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(238, 243, 250, 0.88) 100%);
+    border: 1px solid rgba(245, 247, 250, 0.90);
     outline: 1px solid rgba(15, 23, 42, 0.09);
     color: var(--ink-primary) !important;
     text-decoration: none !important;
     font-size: 16px;
     font-weight: 800;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(248, 250, 252, 0.72);
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 
@@ -776,10 +776,10 @@ a.kpi-tile {
     flex-direction: column;
     justify-content: space-between;
     min-width: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(245, 249, 255, 0.78) 100%);
+    background: linear-gradient(180deg, rgba(242, 245, 248, 0.85) 0%, rgba(236, 241, 247, 0.80) 100%);
     backdrop-filter: blur(12px) saturate(145%);
     -webkit-backdrop-filter: blur(12px) saturate(145%);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(244, 246, 249, 0.88);
     outline: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 11px;
     padding: 5.5px 7.5px 5px 7.5px;
@@ -796,7 +796,7 @@ a.kpi-tile::before {
     left: 6px;
     right: 6px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+    background: linear-gradient(90deg, transparent, rgba(248, 250, 252, 0.72), transparent);
 }
 
 a.kpi-tile:active {
@@ -886,9 +886,9 @@ a.kpi-tile:active {
 }
 
 .kpi-t-blue .kpi-badge-dot,
-.kpi-t-blue .kpi-dot-ring { background: #0052ff; }
-.kpi-t-blue .kpi-pct { background: rgba(0, 82, 255, 0.10); color: #0052ff; }
-.kpi-t-blue .kpi-mini-fill { background: linear-gradient(90deg, #0052ff, #38bdf8); }
+.kpi-t-blue .kpi-dot-ring { background: #1d4ed8; }
+.kpi-t-blue .kpi-pct { background: rgba(29, 78, 216, 0.10); color: #1d4ed8; }
+.kpi-t-blue .kpi-mini-fill { background: linear-gradient(90deg, #1d4ed8, #38bdf8); }
 
 .kpi-t-amber .kpi-badge-dot,
 .kpi-t-amber .kpi-dot-ring { background: #f97316; }
@@ -901,19 +901,19 @@ a.kpi-tile:active {
 .kpi-t-emerald .kpi-mini-fill { background: linear-gradient(90deg, #10b981, #34d399); }
 
 a.kpi-tile.kpi-selected.kpi-t-blue {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 241, 255, 0.92) 100%);
-    outline: 1.5px solid #0052ff;
-    box-shadow: 0 6px 18px -4px rgba(0, 82, 255, 0.24), inset 0 1px 0 #ffffff;
+    background: linear-gradient(180deg, rgba(246, 248, 251, 0.92) 0%, rgba(232, 241, 255, 0.92) 100%);
+    outline: 1.5px solid #1d4ed8;
+    box-shadow: 0 6px 18px -4px rgba(29, 78, 216, 0.24), inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 a.kpi-tile.kpi-selected.kpi-t-amber {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 241, 229, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(246, 248, 251, 0.92) 0%, rgba(255, 241, 229, 0.92) 100%);
     outline: 1.5px solid #f97316;
-    box-shadow: 0 6px 18px -4px rgba(249, 115, 22, 0.24), inset 0 1px 0 #ffffff;
+    box-shadow: 0 6px 18px -4px rgba(249, 115, 22, 0.24), inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 a.kpi-tile.kpi-selected.kpi-t-emerald {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(230, 251, 242, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(246, 248, 251, 0.92) 0%, rgba(230, 251, 242, 0.92) 100%);
     outline: 1.5px solid #10b981;
-    box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.24), inset 0 1px 0 #ffffff;
+    box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 
 /* ==========================================================================
@@ -962,16 +962,16 @@ div[data-testid="stTextInput"] > div > div {
 
 div[data-testid="stTextInput"] input,
 div[data-testid="stTextArea"] textarea {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 253, 0.86) 100%) !important;
+    background: linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(241, 244, 248, 0.86) 100%) !important;
     backdrop-filter: blur(10px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(245, 247, 250, 0.90) !important;
     outline: 1px solid rgba(15, 23, 42, 0.09) !important;
     border-radius: 10px !important;
     color: var(--ink-primary) !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 12.5px !important;
     font-weight: 500 !important;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(248, 250, 252, 0.72) !important;
 }
 
 div[data-testid="stTextInput"] input {
@@ -981,14 +981,14 @@ div[data-testid="stTextInput"] input {
 
 div[data-testid="stTextInput"] input:focus,
 div[data-testid="stTextArea"] textarea:focus {
-    outline: 1.5px solid #0052ff !important;
-    box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.14) !important;
+    outline: 1.5px solid #1d4ed8 !important;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14) !important;
 }
 
 div[data-testid="stPopover"] > button {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 251, 0.86) 100%) !important;
+    background: linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(241, 245, 251, 0.86) 100%) !important;
     backdrop-filter: blur(10px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(245, 247, 250, 0.90) !important;
     outline: 1px solid rgba(15, 23, 42, 0.09) !important;
     border-radius: 10px !important;
     color: var(--ink-primary) !important;
@@ -998,7 +998,7 @@ div[data-testid="stPopover"] > button {
     padding: 0 9px !important;
     font-weight: 700 !important;
     font-size: 12.5px !important;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(248, 250, 252, 0.72) !important;
     transition: transform 0.14s ease !important;
 }
 
@@ -1025,9 +1025,9 @@ div[data-testid="stPopover"] > button:active {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(241, 244, 248, 0.82);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(245, 247, 250, 0.90);
     outline: 1px solid rgba(15, 23, 42, 0.07);
     padding: 1.5px 8px;
     border-radius: 999px;
@@ -1045,8 +1045,8 @@ div[data-testid="stPopover"] > button:active {
     font-size: 9.5px;
     font-weight: 800;
     color: var(--brand-cobalt);
-    background: rgba(0, 82, 255, 0.09);
-    border: 1px solid rgba(0, 82, 255, 0.18);
+    background: rgba(29, 78, 216, 0.09);
+    border: 1px solid rgba(29, 78, 216, 0.18);
     padding: 1.5px 8px;
     border-radius: 999px;
     white-space: nowrap;
@@ -1096,12 +1096,12 @@ details.neo-card {
     position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 253, 0.82) 100%);
+    background: linear-gradient(180deg, rgba(243, 246, 249, 0.86) 0%, rgba(241, 244, 248, 0.82) 100%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(244, 246, 249, 0.88);
     outline: 1px solid rgba(15, 23, 42, 0.08);
-    border-left: 3.5px solid var(--accent-color, #0052ff);
+    border-left: 3.5px solid var(--accent-color, #1d4ed8);
     border-radius: 11px;
     box-shadow: var(--emboss-card);
     overflow: hidden;
@@ -1113,17 +1113,17 @@ details.neo-card:active {
 }
 
 details.neo-card.is-pending-approval {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 247, 237, 0.88) 100%);
+    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(255, 247, 237, 0.88) 100%);
     outline: 1px solid rgba(249, 115, 22, 0.36);
     box-shadow:
         0 5px 14px -3px rgba(249, 115, 22, 0.18),
         0 1px 2px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 #ffffff;
+        inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 
 details.neo-card[open] {
-    outline: 1.5px solid rgba(0, 82, 255, 0.36);
-    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+    outline: 1.5px solid rgba(29, 78, 216, 0.36);
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 
 details.neo-card > summary {
@@ -1168,7 +1168,7 @@ details.neo-card > summary:hover {
     border: 1px solid rgba(15, 23, 42, 0.10);
     padding: 2px 5.5px;
     border-radius: 6px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(248, 250, 252, 0.72);
     flex-shrink: 0;
 }
 
@@ -1176,7 +1176,7 @@ details.neo-card > summary:hover {
     width: 5.5px;
     height: 5.5px;
     border-radius: 50%;
-    background: var(--accent-color, #0052ff);
+    background: var(--accent-color, #1d4ed8);
     flex-shrink: 0;
 }
 
@@ -1246,8 +1246,8 @@ details.neo-card > summary:hover {
     padding: 2px 5.5px;
     border-radius: 5px;
     background: var(--accent-bg, #eff6ff);
-    color: var(--accent-color, #0052ff);
-    border: 1px solid var(--accent-border, rgba(0, 82, 255, 0.22));
+    color: var(--accent-color, #1d4ed8);
+    border: 1px solid var(--accent-border, rgba(29, 78, 216, 0.22));
     white-space: nowrap;
     max-width: 78px;
     overflow: hidden;
@@ -1272,14 +1272,14 @@ details.neo-card > summary:hover {
 
 details.neo-card[open] .neo-chevron {
     transform: rotate(90deg);
-    background: #0052ff;
+    background: #1d4ed8;
     color: #ffffff;
 }
 
 .neo-card-body {
     padding: 8px 9px 9px 9px;
     border-top: 1px dashed rgba(15, 23, 42, 0.10);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(246, 248, 251, 0.92);
     animation: cardReveal 0.18s ease-out;
 }
 
@@ -1292,7 +1292,7 @@ details.neo-card[open] .neo-chevron {
     margin-top: 7px;
     padding: 5px 8px;
     border-radius: 8px;
-    background: linear-gradient(180deg, #f4f7fc 0%, #eaf0f9 100%);
+    background: linear-gradient(180deg, #ecf0f6 0%, #eaf0f9 100%);
     border: 1px solid rgba(15, 23, 42, 0.07);
     font-size: 9.8px;
     font-weight: 700;
@@ -1366,9 +1366,9 @@ a.quick-inspect-btn:active {
 }
 
 .pagination-box {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(247, 250, 255, 0.84) 100%);
+    background: linear-gradient(180deg, rgba(243, 246, 249, 0.86) 0%, rgba(240, 244, 248, 0.84) 100%);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(244, 246, 249, 0.88);
     outline: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 11px;
     padding: 8px 10px;
@@ -1396,7 +1396,7 @@ a.quick-inspect-btn:active {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #0052ff 0%, #0ea5e9 50%, #10b981 100%);
+    background: linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 50%, #10b981 100%);
     border-radius: 999px;
 }
 
@@ -1408,10 +1408,10 @@ a.load-more-link {
     height: 37px;
     margin-top: 6px;
     border-radius: 11px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 244, 255, 0.90) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.98);
-    outline: 1px solid rgba(0, 82, 255, 0.26);
-    color: #0052ff !important;
+    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(238, 244, 255, 0.90) 100%);
+    border: 1px solid rgba(248, 250, 252, 0.85);
+    outline: 1px solid rgba(29, 78, 216, 0.26);
+    color: #1d4ed8 !important;
     font-size: 12px;
     font-weight: 800;
     text-decoration: none !important;
@@ -1473,7 +1473,7 @@ a.load-more-link:active {
     font-size: 10.5px;
     font-weight: 700;
     color: var(--ink-secondary);
-    background: #f1f5fb;
+    background: #e8edf4;
     border: 1px solid rgba(15, 23, 42, 0.08);
     padding: 2.5px 7px;
     border-radius: 7px;
@@ -1487,12 +1487,12 @@ a.load-more-link:active {
 }
 
 .matrix-cell {
-    background: linear-gradient(180deg, #fafcff 0%, #f3f6fc 100%);
+    background: linear-gradient(180deg, #f1f4f8 0%, #eaeff5 100%);
     border: 1px solid rgba(15, 23, 42, 0.07);
     border-radius: 8px;
     padding: 4px 7px;
     min-width: 0;
-    box-shadow: inset 0 1px 0 #ffffff;
+    box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 
 .matrix-cell.span-2 {
@@ -1529,7 +1529,7 @@ a.load-more-link:active {
     display: block;
     font-size: 11.5px;
     font-weight: 700;
-    color: #0052ff;
+    color: #1d4ed8;
     word-break: break-word;
 }
 
@@ -1544,7 +1544,7 @@ a.load-more-link:active {
     width: 100%;
     border-collapse: collapse;
     font-size: 11.3px;
-    background: #ffffff;
+    background: #f4f6f9;
 }
 
 .urun-table th {
@@ -1569,7 +1569,7 @@ a.load-more-link:active {
 }
 
 .urun-table tr:nth-child(even) td {
-    background-color: #f8fafd;
+    background-color: #eef2f6;
 }
 
 .urun-miktar {
@@ -1577,23 +1577,23 @@ a.load-more-link:active {
     font-weight: 800;
     text-align: right;
     white-space: nowrap;
-    color: #0052ff !important;
+    color: #1d4ed8 !important;
 }
 
 /* ==========================================================================
    YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (GLASS + PARLAK KENARLIK)
    ========================================================================== */
 .review-console {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 255, 0.90) 100%);
+    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(242, 245, 249, 0.90) 100%);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(245, 247, 250, 0.90);
     outline: 1px solid rgba(249, 115, 22, 0.34);
     border-top: 4px solid #f97316;
     border-radius: 15px;
     padding: 11px;
     margin-top: 4px;
-    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 
 .review-console-head {
@@ -1636,7 +1636,7 @@ a.close-review-link {
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: #f1f5fb;
+    background: #e8edf4;
     border: 1px solid rgba(15, 23, 42, 0.1);
     color: var(--ink-secondary) !important;
     font-size: 12.5px;
@@ -1701,12 +1701,12 @@ a.aksiyon-reddet {
    ÖZET VERİ RAPORU PENCERESİ (ZENGİN BARLAR + KARŞILAŞTIRMA GÖSTERGELERİ)
    ========================================================================== */
 .report-console {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 250, 255, 0.86) 100%);
+    background: linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(239, 243, 248, 0.86) 100%);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    outline: 1px solid rgba(0, 82, 255, 0.22);
-    border-top: 4px solid #0052ff;
+    border: 1px solid rgba(245, 247, 250, 0.90);
+    outline: 1px solid rgba(29, 78, 216, 0.22);
+    border-top: 4px solid #1d4ed8;
     border-radius: 15px;
     padding: 11px;
     margin-top: 2px;
@@ -1736,9 +1736,9 @@ a.aksiyon-reddet {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     font-weight: 800;
-    color: #0052ff;
-    background: rgba(0, 82, 255, 0.09);
-    border: 1px solid rgba(0, 82, 255, 0.22);
+    color: #1d4ed8;
+    background: rgba(29, 78, 216, 0.09);
+    border: 1px solid rgba(29, 78, 216, 0.22);
     padding: 2px 7px;
     border-radius: 6px;
 }
@@ -1753,13 +1753,13 @@ a.aksiyon-reddet {
 
 .report-mini-kpi {
     position: relative;
-    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: linear-gradient(180deg, #ffffff 0%, #eff3f8 100%);
+    border: 1px solid rgba(245, 247, 250, 0.90);
     outline: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 10px;
     padding: 6.5px 7px;
     text-align: center;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(248, 250, 252, 0.72);
 }
 
 .report-mini-lbl {
@@ -1792,9 +1792,9 @@ a.aksiyon-reddet {
 }
 
 .report-compare-card {
-    background: linear-gradient(180deg, #ffffff 0%, #f5f8fe 100%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    outline: 1px solid rgba(0, 82, 255, 0.14);
+    background: linear-gradient(180deg, #ffffff 0%, #edf1f7 100%);
+    border: 1px solid rgba(245, 247, 250, 0.90);
+    outline: 1px solid rgba(29, 78, 216, 0.14);
     border-radius: 11px;
     padding: 8px 10px;
     margin-bottom: 8px;
@@ -1857,8 +1857,8 @@ a.aksiyon-reddet {
 
 /* Zengin Yatay Barlar & Oran Dağılımı Kartları */
 .report-section-card {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 254, 0.90) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(241, 244, 248, 0.88) 100%);
+    border: 1px solid rgba(245, 247, 250, 0.90);
     outline: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 12px;
     padding: 9px 10px;
@@ -1912,14 +1912,14 @@ a.aksiyon-reddet {
 }
 
 .report-dist-row:hover {
-    background: #ffffff;
-    border-color: rgba(0, 82, 255, 0.18);
+    background: #f4f6f9;
+    border-color: rgba(29, 78, 216, 0.18);
     transform: translateX(2px);
 }
 
 .report-dist-row.is-leader {
-    background: linear-gradient(90deg, rgba(0, 82, 255, 0.06) 0%, rgba(255, 255, 255, 0.95) 100%);
-    border-color: rgba(0, 82, 255, 0.18);
+    background: linear-gradient(90deg, rgba(29, 78, 216, 0.06) 0%, rgba(245, 247, 250, 0.90) 100%);
+    border-color: rgba(29, 78, 216, 0.18);
 }
 
 .report-dist-top {
@@ -1954,7 +1954,7 @@ a.aksiyon-reddet {
 }
 
 .report-dist-row.is-leader .report-rank-chip {
-    background: #0052ff;
+    background: #1d4ed8;
     color: #ffffff;
 }
 
@@ -1963,9 +1963,9 @@ a.aksiyon-reddet {
     font-weight: 800;
     letter-spacing: 0.3px;
     text-transform: uppercase;
-    color: #0052ff;
-    background: rgba(0, 82, 255, 0.10);
-    border: 1px solid rgba(0, 82, 255, 0.22);
+    color: #1d4ed8;
+    background: rgba(29, 78, 216, 0.10);
+    border: 1px solid rgba(29, 78, 216, 0.22);
     padding: 0.5px 4.5px;
     border-radius: 4px;
     flex-shrink: 0;
@@ -2016,8 +2016,8 @@ a.aksiyon-reddet {
 }
 
 div[data-testid="stSelectbox"] > div > div {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border: 1px solid rgba(0, 82, 255, 0.25) !important;
+    background: rgba(245, 247, 250, 0.90) !important;
+    border: 1px solid rgba(29, 78, 216, 0.25) !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
     font-size: 12.5px !important;
@@ -2028,10 +2028,10 @@ div[data-testid="stSelectbox"] > div > div {
    GİRİŞ FORMU & BOŞ DURUM
    ========================================================================== */
 div[data-testid="stForm"] {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(247, 250, 255, 0.88) 100%) !important;
+    background: linear-gradient(180deg, rgba(244, 246, 249, 0.88) 0%, rgba(240, 244, 248, 0.88) 100%) !important;
     backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
-    outline: 1px solid rgba(0, 82, 255, 0.16) !important;
+    border: 1px solid rgba(245, 247, 250, 0.90) !important;
+    outline: 1px solid rgba(29, 78, 216, 0.16) !important;
     border-radius: 15px !important;
     padding: 14px !important;
     box-shadow: var(--emboss-tile) !important;
@@ -2039,9 +2039,9 @@ div[data-testid="stForm"] {
 }
 
 .empty-state-box {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 253, 0.84) 100%);
+    background: linear-gradient(180deg, rgba(243, 246, 249, 0.86) 0%, rgba(241, 244, 248, 0.84) 100%);
     backdrop-filter: blur(10px);
-    border: 1.5px dashed rgba(0, 82, 255, 0.28);
+    border: 1.5px dashed rgba(29, 78, 216, 0.28);
     border-radius: 15px;
     padding: 22px 14px;
     text-align: center;
@@ -2155,7 +2155,7 @@ div[data-testid="stForm"] {
 }
 
 .pulse-col.is-peak .pulse-day-lbl {
-    color: #0052ff;
+    color: #1d4ed8;
     font-weight: 800;
 }
 
@@ -2172,7 +2172,7 @@ div[data-testid="stForm"] {
     height: 26px;
     border-radius: 999px;
     background: linear-gradient(180deg, rgba(226, 232, 240, 0.65) 0%, rgba(241, 245, 249, 0.9) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(245, 247, 250, 0.90);
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.07);
     overflow: hidden;
     display: flex;
@@ -2729,7 +2729,7 @@ elif yetki_tipi == "SIPARIS_VEREN":
     df_sip = df_sip[df_sip["siparis_veren"].fillna("").str.strip().str.upper() == yetki_deger.strip().upper()]
 
 OP_STYLE = {
-    "İŞLENDİ": {"color": "#0052ff", "bg": "#eff6ff", "border": "rgba(0,82,255,0.22)", "short": "İŞLENDİ", "pulse": True},
+    "İŞLENDİ": {"color": "#1d4ed8", "bg": "#eff6ff", "border": "rgba(0,82,255,0.22)", "short": "İŞLENDİ", "pulse": True},
     "ONAY BEKLİYOR": {"color": "#f97316", "bg": "#fff7ed", "border": "rgba(249,115,22,0.28)", "short": "ONAY BEKLİYOR", "pulse": True},
     "ONAYLANDI": {"color": "#10b981", "bg": "#ecfdf5", "border": "rgba(16,185,129,0.25)", "short": "ONAYLANDI", "pulse": True},
     "REVİZE İSTENDİ": {"color": "#d97706", "bg": "#fffbeb", "border": "rgba(217,119,6,0.28)", "short": "REVİZE", "pulse": True},
@@ -2911,7 +2911,7 @@ def haftalik_gunluk_nabiz_html(df_kaynak: pd.DataFrame) -> str:
         f'<span class="pulse-right-icons">'
         f'<span class="pulse-badge-dot" style="background:#f43f5e;"></span>'
         f'<span class="pulse-badge-dot" style="background:#f97316;"></span>'
-        f'<span class="pulse-badge-dot" style="background:#0052ff;"></span>'
+        f'<span class="pulse-badge-dot" style="background:#1d4ed8;"></span>'
         f'</span>'
         f'</div>'
         f'<div class="pulse-chart-grid">{"".join(sutunlar)}</div>'
@@ -3396,7 +3396,7 @@ if st.session_state.get("rapor_acik"):
         else:
             delta_html = f'<span class="report-delta-pill" style="background:rgba(100,116,139,0.12); color:#475569;">= Sabit ({html.escape(onceki_donem_etiket)})</span>'
     else:
-        delta_html = f'<span class="report-delta-pill" style="background:rgba(0,82,255,0.10); color:#0052ff;">Genel Pay %{genel_pay}</span>'
+        delta_html = f'<span class="report-delta-pill" style="background:rgba(0,82,255,0.10); color:#1d4ed8;">Genel Pay %{genel_pay}</span>'
 
     def seri_hazirla(col_name: str, bos_etiket: str = "Belirtilmemiş"):
         if df_donem.empty or col_name not in df_donem.columns:
@@ -3410,27 +3410,27 @@ if st.session_state.get("rapor_acik"):
     veren_dagilim = seri_hazirla("siparis_veren", "Belirtilmemiş")
     musteri_dagilim = seri_hazirla("musteri", "Belirtilmemiş")
 
-    palet_op = ["#0052ff", "#10b981", "#f97316", "#0284c7", "#7c3aed", "#ef4444", "#475569"]
-    palet_firma = ["#0052ff", "#0ea5e9", "#2563eb", "#0284c7", "#3b82f6", "#6366f1"]
-    palet_personel = ["#10b981", "#059669", "#0d9488", "#14b8a6", "#0284c7", "#0052ff"]
-    palet_musteri = ["#f97316", "#ea580c", "#d97706", "#0052ff", "#7c3aed", "#059669"]
+    palet_op = ["#1d4ed8", "#10b981", "#f97316", "#0284c7", "#7c3aed", "#ef4444", "#475569"]
+    palet_firma = ["#1d4ed8", "#0ea5e9", "#2563eb", "#0284c7", "#3b82f6", "#6366f1"]
+    palet_personel = ["#10b981", "#059669", "#0d9488", "#14b8a6", "#0284c7", "#1d4ed8"]
+    palet_musteri = ["#f97316", "#ea580c", "#d97706", "#1d4ed8", "#7c3aed", "#059669"]
 
     rapor_govde_html = (
         f'<div class="report-summary-strip">'
         f'<div class="report-mini-kpi"><div class="report-mini-lbl">Dönem Toplamı</div><div class="report-mini-val">{toplam_donem_sip}</div><span class="report-mini-sub">Genel %{genel_pay}</span></div>'
         f'<div class="report-mini-kpi"><div class="report-mini-lbl">Tamamlanan</div><div class="report-mini-val" style="color:#059669;">{donem_tamam}</div><span class="report-mini-sub" style="background:rgba(16,185,129,0.12); color:#047857;">%{pay_tamam} Oran</span></div>'
-        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Devam Eden</div><div class="report-mini-val" style="color:#0052ff;">{donem_aktif}</div><span class="report-mini-sub" style="background:rgba(0,82,255,0.10); color:#0052ff;">%{pay_aktif} Oran</span></div>'
+        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Devam Eden</div><div class="report-mini-val" style="color:#1d4ed8;">{donem_aktif}</div><span class="report-mini-sub" style="background:rgba(0,82,255,0.10); color:#1d4ed8;">%{pay_aktif} Oran</span></div>'
         f'</div>'
         f'<div class="report-compare-card">'
         f'<div class="report-compare-head"><span>Dönem Tamamlanma & Hacim Dengesi</span>{delta_html}</div>'
         f'<div class="report-stack-bar">'
         f'<div class="report-stack-seg" style="width:{pay_tamam}%; background:linear-gradient(90deg,#10b981,#059669);" title="Tamamlanan %{pay_tamam}"></div>'
-        f'<div class="report-stack-seg" style="width:{pay_aktif}%; background:linear-gradient(90deg,#0052ff,#38bdf8);" title="Devam Eden %{pay_aktif}"></div>'
+        f'<div class="report-stack-seg" style="width:{pay_aktif}%; background:linear-gradient(90deg,#1d4ed8,#38bdf8);" title="Devam Eden %{pay_aktif}"></div>'
         f'<div class="report-stack-seg" style="width:{pay_iptal}%; background:#cbd5e1;" title="Diğer/İptal %{pay_iptal}"></div>'
         f'</div>'
         f'<div class="report-stack-legend">'
         f'<span><i class="legend-dot" style="background:#10b981;"></i>Tamam %{pay_tamam}</span>'
-        f'<span><i class="legend-dot" style="background:#0052ff;"></i>Aktif %{pay_aktif}</span>'
+        f'<span><i class="legend-dot" style="background:#1d4ed8;"></i>Aktif %{pay_aktif}</span>'
         f'<span><i class="legend-dot" style="background:#94a3b8;"></i>Diğer %{pay_iptal} ({donem_iptal})</span>'
         f'</div>'
         f'</div>'
