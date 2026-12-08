@@ -2576,7 +2576,6 @@ def check_password():
 
 
 check_password()
-canli_pg_sinyal_bekcisi()
 
 # Session State Varsayılanları
 if "kpi_mod" not in st.session_state:
@@ -2749,6 +2748,9 @@ def canli_pg_sinyal_bekcisi():
     if pg_degisiklik_kontrol_et():
         _verileri_sorgula.clear()
         st.rerun()
+
+
+canli_pg_sinyal_bekcisi()
 
 
 token_param = f"&token={aktif_token}" if aktif_token else ""
