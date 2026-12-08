@@ -61,8 +61,8 @@ LOGO_HTML = (
 
 # Sayfa ve Mobil Görünüm Ayarları
 st.set_page_config(
-    page_title="Sayar Yapı | Lojistik Kokpit",
-    page_icon=LOGO_DATA_URI if LOGO_DATA_URI else "🛰️",
+    page_title="Sayar Yapı | Canlı Sipariş & Lojistik Radarı",
+    page_icon=LOGO_DATA_URI if LOGO_DATA_URI else "🏗️",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -217,29 +217,35 @@ components.html(
 )
 
 # ==============================================================================
-# SIFIRDAN YENİ TASARIM: KOYU SİBER-LOJİSTİK KOKPİT & TELEMETRİ MATRİSİ
+# DERİNLİKLİ KATMANLAŞMA + GLASSMORPHISM + PARLAK KENARLIK + DOKUNSAL TEPKİ CSS
 # ==============================================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap');
 
 :root {
-    --bg-void: #070b14;
-    --bg-panel: #0e1525;
-    --bg-panel-elevated: #141e33;
-    --bg-card: #101829;
-    --bg-card-hover: #162138;
-    --ink-bright: #f8fafc;
-    --ink-soft: #94a3b8;
-    --ink-dim: #64748b;
-    --line-subtle: rgba(148, 163, 184, 0.14);
-    --line-strong: rgba(56, 189, 248, 0.34);
-    --neon-cyan: #06b6d4;
-    --neon-blue: #3b82f6;
-    --neon-amber: #f59e0b;
-    --neon-emerald: #10b981;
-    --neon-rose: #f43f5e;
-    --shadow-kokpit: 0 10px 28px -10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --bg-canvas: #e4ecf7;
+    --bg-surface: rgba(255, 255, 255, 0.78);
+    --bg-surface-strong: rgba(255, 255, 255, 0.92);
+    --ink-primary: #0b1528;
+    --ink-secondary: #334155;
+    --ink-muted: #64748b;
+    --brand-cobalt: #0052ff;
+    --brand-cyan: #0ea5e9;
+    --brand-amber: #f97316;
+    --brand-emerald: #10b981;
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-edge: rgba(15, 23, 42, 0.09);
+    --emboss-card:
+        0 6px 18px -6px rgba(15, 23, 42, 0.12),
+        0 2px 5px -1px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+    --emboss-tile:
+        0 8px 22px -8px rgba(0, 82, 255, 0.14),
+        0 2px 6px -1px rgba(15, 23, 42, 0.07),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1.5px 0 rgba(15, 23, 42, 0.06);
 }
 
 /* Streamlit Varsayılan Chrome Gizleme */
@@ -263,19 +269,21 @@ a[href*="streamlit.io/cloud"] {
     pointer-events: none !important;
 }
 
-/* Siber-Lojistik Kokpit Arka Planı */
+/* Derinlikli Katmanlaşma: Telemetri Dot-Grid + Mesh Katmanlı Arka Plan */
 html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
     max-width: 100vw !important;
     overflow-x: hidden !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-variant-numeric: tabular-nums;
-    background-color: var(--bg-void) !important;
+    background-color: var(--bg-canvas) !important;
     background-image:
-        radial-gradient(ellipse 80% 35% at 50% -5%, rgba(6, 182, 212, 0.16), transparent 70%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 24px 24px, 24px 24px !important;
-    color: var(--ink-bright) !important;
+        radial-gradient(circle at 12% 0%, rgba(0, 82, 255, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 90% 4%, rgba(14, 165, 233, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
+        radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 16px 16px !important;
+    background-position: 0 0, 0 0, 0 0, 0 0 !important;
+    color: var(--ink-primary) !important;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -292,7 +300,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 [data-testid="stVerticalBlock"] {
     display: flex !important;
     flex-direction: column !important;
-    row-gap: 7px !important;
+    row-gap: 8px !important;
     column-gap: 0px !important;
 }
 
@@ -316,40 +324,30 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
     padding: 0 !important;
 }
 
-@keyframes radarPing {
-    0% { transform: scale(0.8); opacity: 0.9; }
-    75% { transform: scale(2.2); opacity: 0; }
-    100% { transform: scale(2.2); opacity: 0; }
-}
-
-@keyframes slideDownFade {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
 /* ==========================================================================
-   SOL ÇEKMECE MENÜ (DRAWER)
+   HAMBURGER ÇEKMECE MENÜSÜ (GLASSMORPHISM + İNCE PARLAK KENARLIK)
    ========================================================================== */
 .brand-logo, .brand-monogram {
     cursor: pointer !important;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
 
 .brand-logo:hover, .brand-monogram:hover {
-    transform: scale(1.04);
-    border-color: var(--neon-cyan) !important;
+    transform: scale(1.05);
+    box-shadow: 0 5px 14px rgba(0, 82, 255, 0.25);
 }
 
 .brand-logo:active, .brand-monogram:active {
-    transform: scale(0.94);
+    transform: scale(0.93);
 }
 
 .sy-drawer-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 15, 0.72);
-    backdrop-filter: blur(4px);
+    background: rgba(11, 21, 40, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     z-index: 9998;
 }
 
@@ -359,22 +357,26 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
 
 .sy-hamburger-drawer {
     position: fixed;
-    top: 8px;
-    left: 8px;
-    bottom: 8px;
-    width: 282px;
+    top: 6px;
+    left: 6px;
+    bottom: 6px;
+    width: 284px;
     max-width: 84vw;
-    border-radius: 14px;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-strong);
-    box-shadow: 16px 0 42px rgba(0, 0, 0, 0.8);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 255, 0.88) 100%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+        12px 0 36px rgba(15, 23, 42, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
     z-index: 9999;
-    transform: translateX(-110%);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(-108%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
     flex-direction: column;
-    padding: 13px 11px;
-    gap: 6px;
+    padding: 14px 12px;
+    gap: 7px;
     overflow-y: auto;
 }
 
@@ -387,25 +389,25 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-bottom: 9px;
-    border-bottom: 1px solid var(--line-subtle);
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .sy-drawer-brand {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.4px;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
 }
 
 .sy-drawer-close-btn {
-    border: 1px solid var(--line-subtle);
-    background: var(--bg-panel-elevated);
-    color: var(--ink-soft);
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(241, 245, 249, 0.85);
+    color: var(--ink-secondary);
+    border-radius: 9px;
     width: 28px;
     height: 28px;
     font-weight: 800;
@@ -414,36 +416,44 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+    transition: transform 0.14s ease;
+}
+
+.sy-drawer-close-btn:active {
+    transform: scale(0.92);
 }
 
 .sy-drawer-role-card {
-    background: rgba(6, 182, 212, 0.08);
-    border: 1px solid rgba(6, 182, 212, 0.28);
-    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(0, 82, 255, 0.09) 0%, rgba(14, 165, 233, 0.11) 100%);
+    border: 1px solid rgba(0, 82, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    border-radius: 11px;
     padding: 8px 10px;
+    margin-bottom: 2px;
 }
 
 .sy-drawer-role-lbl {
-    font-size: 8.8px;
+    font-size: 9px;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.45px;
     text-transform: uppercase;
-    color: var(--neon-cyan);
+    color: var(--brand-cobalt);
 }
 
 .sy-drawer-role-val {
     font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-bright);
-    margin-top: 2px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    margin-top: 1px;
 }
 
 .sy-drawer-sec-lbl {
-    font-size: 9px;
+    font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
-    color: var(--ink-dim);
+    color: var(--ink-muted);
     padding: 4px 4px 1px 4px;
 }
 
@@ -452,65 +462,116 @@ a.sy-drawer-item {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8.5px 10px;
-    border-radius: 9px;
-    color: var(--ink-bright) !important;
+    padding: 9px 10px;
+    border-radius: 11px;
+    color: var(--ink-primary) !important;
     text-decoration: none !important;
-    font-size: 12px;
-    font-weight: 600;
-    background: var(--bg-card);
-    border: 1px solid var(--line-subtle);
-    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    font-size: 12.2px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
 a.sy-drawer-item:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
 }
 
 a.sy-drawer-item:hover,
 a.sy-drawer-item.is-active {
-    background: var(--bg-card-hover);
-    border-color: var(--neon-cyan);
-    color: #22d3ee !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(234, 242, 255, 0.95) 100%);
+    border-color: rgba(0, 82, 255, 0.36);
+    color: #0052ff !important;
+    box-shadow: 0 4px 12px rgba(0, 82, 255, 0.12);
 }
 
 a.sy-drawer-item.is-report {
-    background: linear-gradient(90deg, rgba(6, 182, 212, 0.22), rgba(59, 130, 246, 0.22));
-    border-color: var(--neon-cyan);
+    background: linear-gradient(135deg, #0052ff 0%, #0284c7 100%);
     color: #ffffff !important;
-    font-weight: 700;
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 6px 16px rgba(0, 82, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 a.sy-drawer-item.is-danger {
-    color: #fda4af !important;
-    border-color: rgba(244, 63, 94, 0.32);
-    background: rgba(244, 63, 94, 0.08);
+    color: #dc2626 !important;
+    border-color: rgba(220, 38, 38, 0.22);
+    background: rgba(255, 248, 248, 0.9);
 }
 
 .sy-drawer-badge {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    font-weight: 700;
-    padding: 1px 6px;
+    font-weight: 800;
+    padding: 1.5px 6px;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.14);
-    color: var(--ink-bright);
+    background: rgba(15, 23, 42, 0.07);
+    color: var(--ink-secondary);
+}
+
+a.sy-drawer-item.is-report .sy-drawer-badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
 }
 
 /* ==========================================================================
-   ÜST KOMUTA ŞERİDİ
+   ÜST BAR (GLASSMORPHISM + İNCE PARLAK ÜST KENARLIK + RADAR SHIMMER)
    ========================================================================== */
+@keyframes pulseRing {
+    0% { transform: scale(0.85); opacity: 0.9; }
+    70% { transform: scale(2.15); opacity: 0; }
+    100% { transform: scale(2.15); opacity: 0; }
+}
+
+@keyframes shimmerSweep {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+@keyframes cardReveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .command-header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
-    border-top: 2px solid var(--neon-cyan);
-    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 248, 255, 0.78) 100%);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
     padding: 7px 10px;
-    box-shadow: var(--shadow-kokpit);
+    box-shadow: var(--emboss-tile);
+    overflow: hidden;
+    margin: 0 0 2px 0;
+}
+
+.command-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12px;
+    right: 12px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+    pointer-events: none;
+}
+
+.command-header::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #0052ff, #0ea5e9, #10b981, #0052ff);
+    background-size: 200% 100%;
+    animation: shimmerSweep 5s linear infinite;
 }
 
 .brand-cluster {
@@ -536,41 +597,43 @@ a.sy-drawer-item.is-danger {
     width: 14px;
     height: 14px;
     border-radius: 4px;
-    background: var(--neon-cyan);
-    color: #041019;
+    background: linear-gradient(135deg, #0052ff 0%, #0284c7 100%);
+    color: #ffffff;
     font-size: 8.5px;
-    font-weight: 900;
+    font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--bg-panel);
+    border: 1.5px solid #ffffff;
     pointer-events: none;
+    box-shadow: 0 2px 5px rgba(0, 82, 255, 0.32);
 }
 
 .brand-logo {
     width: 34px;
     height: 34px;
-    border-radius: 8px;
+    border-radius: 9px;
     object-fit: contain;
     background: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(15, 23, 42, 0.10);
     padding: 2px;
     flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.09);
 }
 
 .brand-monogram {
     width: 34px;
     height: 34px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0052ff 0%, #0ea5e9 100%);
     color: #ffffff;
-    font-family: 'JetBrains Mono', monospace;
     font-weight: 800;
     font-size: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0, 82, 255, 0.25);
 }
 
 .brand-text-wrap {
@@ -581,15 +644,15 @@ a.sy-drawer-item.is-danger {
 .brand-title-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
 }
 
 .brand-name {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
-    color: var(--ink-bright);
-    letter-spacing: 0.2px;
+    color: var(--ink-primary);
+    letter-spacing: -0.2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -600,14 +663,15 @@ a.sy-drawer-item.is-danger {
     align-items: center;
     gap: 4px;
     background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    color: #34d399;
-    padding: 1px 6px;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #047857;
+    padding: 1.5px 6px;
     border-radius: 999px;
-    font-family: 'JetBrains Mono', monospace;
     font-size: 8px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 0.35px;
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .live-dot-wrap {
@@ -632,17 +696,17 @@ a.sy-drawer-item.is-danger {
     height: 6px;
     border-radius: 50%;
     background-color: #10b981;
-    animation: radarPing 1.9s infinite;
+    animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
 .brand-sub-row {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     margin-top: 2px;
-    font-size: 10px;
-    color: var(--ink-soft);
-    font-weight: 500;
+    font-size: 9.8px;
+    color: var(--ink-muted);
+    font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -650,13 +714,13 @@ a.sy-drawer-item.is-danger {
 
 .telemetry-clock {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
+    font-size: 9.2px;
     font-weight: 700;
-    color: #22d3ee;
-    background: rgba(6, 182, 212, 0.12);
-    border: 1px solid rgba(6, 182, 212, 0.25);
-    padding: 0.5px 6px;
-    border-radius: 4px;
+    color: var(--brand-cobalt);
+    background: rgba(0, 82, 255, 0.09);
+    border: 1px solid rgba(0, 82, 255, 0.16);
+    padding: 0.5px 5.5px;
+    border-radius: 5px;
     flex-shrink: 0;
 }
 
@@ -673,68 +737,84 @@ a.cmd-icon-btn {
     justify-content: center;
     width: 34px;
     height: 34px;
-    border-radius: 9px;
-    background: var(--bg-panel-elevated);
-    border: 1px solid var(--line-subtle);
-    color: var(--ink-bright) !important;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 243, 250, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(15, 23, 42, 0.09);
+    color: var(--ink-primary) !important;
     text-decoration: none !important;
-    font-size: 15px;
-    font-weight: 700;
-    transition: border-color 0.14s ease, transform 0.12s ease;
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 
 a.cmd-icon-btn.cmd-refresh-btn {
-    width: 48px;
-}
-
-a.cmd-icon-btn:hover {
-    border-color: var(--neon-cyan);
-    color: #22d3ee !important;
+    width: 52px;
+    padding: 0 10px;
 }
 
 a.cmd-icon-btn:active {
-    transform: scale(0.92);
+    transform: scale(0.91);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
 /* ==========================================================================
-   3'LÜ TELEMETRİ KPI KARTLARI
+   3'LÜ KOMPAKT GLASSMORPHISM + PARLAK KENARLIKLI KPI KARTLARI
    ========================================================================== */
 .kpi-deck {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     width: 100%;
+    margin: 0 0 2px 0;
 }
 
 a.kpi-tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     min-width: 0;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
-    border-radius: 10px;
-    padding: 6px 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(245, 249, 255, 0.78) 100%);
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 11px;
+    padding: 5.5px 7.5px 5px 7.5px;
     text-decoration: none !important;
-    box-shadow: var(--shadow-kokpit);
-    transition: transform 0.13s ease, border-color 0.15s ease, background 0.15s ease;
+    box-shadow: var(--emboss-tile);
+    overflow: hidden;
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, outline-color 0.15s ease;
+}
+
+a.kpi-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 6px;
+    right: 6px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
 }
 
 a.kpi-tile:active {
-    transform: scale(0.96);
+    transform: scale(0.955);
 }
 
 .kpi-tile-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: 3px;
+    margin-bottom: 1.5px;
 }
 
 .kpi-tag {
     font-size: 9.2px;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--ink-secondary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -763,39 +843,40 @@ a.kpi-tile:active {
     width: 6.5px;
     height: 6.5px;
     border-radius: 50%;
-    animation: radarPing 1.9s infinite;
+    animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
 .kpi-tile-mid {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px;
-    margin-top: 2px;
+    gap: 3px;
 }
 
 .kpi-num {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 16.5px;
+    font-size: 16px;
     font-weight: 800;
-    color: var(--ink-bright);
     line-height: 1.05;
+    color: var(--ink-primary);
+    letter-spacing: -0.5px;
 }
 
 .kpi-pct {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 8.8px;
+    font-size: 8.5px;
     font-weight: 700;
-    padding: 1px 5px;
+    padding: 0.5px 4.5px;
     border-radius: 4px;
+    flex-shrink: 0;
 }
 
 .kpi-mini-bar {
     width: 100%;
     height: 3px;
-    background: rgba(148, 163, 184, 0.14);
+    background: rgba(15, 23, 42, 0.08);
     border-radius: 999px;
-    margin-top: 4px;
+    margin-top: 3.5px;
     overflow: hidden;
 }
 
@@ -804,33 +885,39 @@ a.kpi-tile:active {
     border-radius: 999px;
 }
 
-.kpi-t-blue .kpi-badge-dot, .kpi-t-blue .kpi-dot-ring { background: #3b82f6; }
-.kpi-t-blue .kpi-pct { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
-.kpi-t-blue .kpi-mini-fill { background: #3b82f6; }
+.kpi-t-blue .kpi-badge-dot,
+.kpi-t-blue .kpi-dot-ring { background: #0052ff; }
+.kpi-t-blue .kpi-pct { background: rgba(0, 82, 255, 0.10); color: #0052ff; }
+.kpi-t-blue .kpi-mini-fill { background: linear-gradient(90deg, #0052ff, #38bdf8); }
 
-.kpi-t-amber .kpi-badge-dot, .kpi-t-amber .kpi-dot-ring { background: #f59e0b; }
-.kpi-t-amber .kpi-pct { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-.kpi-t-amber .kpi-mini-fill { background: #f59e0b; }
+.kpi-t-amber .kpi-badge-dot,
+.kpi-t-amber .kpi-dot-ring { background: #f97316; }
+.kpi-t-amber .kpi-pct { background: rgba(249, 115, 22, 0.13); color: #c2410c; }
+.kpi-t-amber .kpi-mini-fill { background: linear-gradient(90deg, #f97316, #fbbf24); }
 
-.kpi-t-emerald .kpi-badge-dot, .kpi-t-emerald .kpi-dot-ring { background: #10b981; }
-.kpi-t-emerald .kpi-pct { background: rgba(16, 185, 129, 0.16); color: #34d399; }
-.kpi-t-emerald .kpi-mini-fill { background: #10b981; }
+.kpi-t-emerald .kpi-badge-dot,
+.kpi-t-emerald .kpi-dot-ring { background: #10b981; }
+.kpi-t-emerald .kpi-pct { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.kpi-t-emerald .kpi-mini-fill { background: linear-gradient(90deg, #10b981, #34d399); }
 
 a.kpi-tile.kpi-selected.kpi-t-blue {
-    background: var(--bg-panel-elevated);
-    border-color: #3b82f6;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 241, 255, 0.92) 100%);
+    outline: 1.5px solid #0052ff;
+    box-shadow: 0 6px 18px -4px rgba(0, 82, 255, 0.24), inset 0 1px 0 #ffffff;
 }
 a.kpi-tile.kpi-selected.kpi-t-amber {
-    background: var(--bg-panel-elevated);
-    border-color: #f59e0b;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 241, 229, 0.92) 100%);
+    outline: 1.5px solid #f97316;
+    box-shadow: 0 6px 18px -4px rgba(249, 115, 22, 0.24), inset 0 1px 0 #ffffff;
 }
 a.kpi-tile.kpi-selected.kpi-t-emerald {
-    background: var(--bg-panel-elevated);
-    border-color: #10b981;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(230, 251, 242, 0.92) 100%);
+    outline: 1.5px solid #10b981;
+    box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.24), inset 0 1px 0 #ffffff;
 }
 
 /* ==========================================================================
-   ARAMA & FİLTRE SATIRI (KOYU TEMA GİRİŞ ALANLARI)
+   ARAMA & FİLTRE SATIRI (GLASSMORPHISM + SIFIR ÇAKIŞMA)
    ========================================================================== */
 div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPopover"]) {
     position: relative !important;
@@ -842,8 +929,9 @@ div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPopover"]) {
     width: 100% !important;
     height: auto !important;
     min-height: 36px !important;
-    margin: 0 !important;
+    margin: 2px 0 2px 0 !important;
     padding: 0 !important;
+    z-index: 2 !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPopover"]) > div {
@@ -863,7 +951,7 @@ div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPopover"]) > div:fir
 div[data-testid="stHorizontalBlock"]:has(div[data-testid="stPopover"]) > div:last-child {
     flex: 0 0 auto !important;
     width: auto !important;
-    min-width: 50px !important;
+    min-width: 52px !important;
 }
 
 div[data-testid="stTextInput"] > div,
@@ -874,17 +962,16 @@ div[data-testid="stTextInput"] > div > div {
 
 div[data-testid="stTextInput"] input,
 div[data-testid="stTextArea"] textarea {
-    background-color: var(--bg-panel) !important;
-    border: 1px solid var(--line-subtle) !important;
-    border-radius: 9px !important;
-    color: var(--ink-bright) !important;
-    font-family: 'Inter', sans-serif !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 253, 0.86) 100%) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    outline: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 10px !important;
+    color: var(--ink-primary) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 12.5px !important;
-}
-
-div[data-testid="stTextInput"] input::placeholder,
-div[data-testid="stTextArea"] textarea::placeholder {
-    color: var(--ink-dim) !important;
+    font-weight: 500 !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
 }
 
 div[data-testid="stTextInput"] input {
@@ -894,39 +981,43 @@ div[data-testid="stTextInput"] input {
 
 div[data-testid="stTextInput"] input:focus,
 div[data-testid="stTextArea"] textarea:focus {
-    border-color: var(--neon-cyan) !important;
-    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.22) !important;
+    outline: 1.5px solid #0052ff !important;
+    box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.14) !important;
 }
 
 div[data-testid="stPopover"] > button {
-    background-color: var(--bg-panel-elevated) !important;
-    border: 1px solid var(--line-subtle) !important;
-    border-radius: 9px !important;
-    color: var(--ink-bright) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 251, 0.86) 100%) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    outline: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 10px !important;
+    color: var(--ink-primary) !important;
     height: 35px !important;
     min-height: 35px !important;
-    min-width: 50px !important;
+    min-width: 52px !important;
     padding: 0 9px !important;
     font-weight: 700 !important;
-    font-size: 12px !important;
+    font-size: 12.5px !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+    transition: transform 0.14s ease !important;
 }
 
-div[data-testid="stPopover"] > button:hover {
-    border-color: var(--neon-cyan) !important;
+div[data-testid="stPopover"] > button:active {
+    transform: scale(0.94) !important;
 }
 
 /* ==========================================================================
-   AKIŞ DURUM ŞERİDİ
+   AKIŞ SAYACI ŞERİDİ
    ========================================================================== */
 .feed-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 2px 2px 4px 2px;
-    border-bottom: 1px solid var(--line-subtle);
+    padding: 3px 2px 5px 2px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     font-size: 10.5px;
-    color: var(--ink-soft);
+    color: var(--ink-muted);
     font-weight: 600;
 }
 
@@ -934,41 +1025,44 @@ div[data-testid="stPopover"] > button:hover {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(15, 23, 42, 0.07);
     padding: 1.5px 8px;
     border-radius: 999px;
+    color: var(--ink-secondary);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
 }
 
 .feed-count-pill strong {
     font-family: 'JetBrains Mono', monospace;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
     font-weight: 800;
 }
 
 .feed-mode-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.2px;
-    font-weight: 700;
-    color: #22d3ee;
-    background: rgba(6, 182, 212, 0.12);
-    border: 1px solid rgba(6, 182, 212, 0.28);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--brand-cobalt);
+    background: rgba(0, 82, 255, 0.09);
+    border: 1px solid rgba(0, 82, 255, 0.18);
     padding: 1.5px 8px;
     border-radius: 999px;
     white-space: nowrap;
 }
 
 /* ==========================================================================
-   KAYDIRILABİLİR SİPARİŞ AKIŞI & KARTLAR
+   KAYDIRILABİLİR SİPARİŞ LİSTESİ KONTEYNERİ + GLASSMORPHISM KARTLAR + DOKUNSAL TEPKİ
    ========================================================================== */
 .sy-scroll-stream {
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    padding: 2px 1px 14px 1px;
-    height: calc(100dvh - 202px);
-    max-height: calc(100dvh - 202px);
+    padding: 2px 1px 16px 1px;
+    height: calc(100dvh - 204px);
+    max-height: calc(100dvh - 204px);
 }
 
 .sy-scroll-stream::-webkit-scrollbar {
@@ -976,14 +1070,14 @@ div[data-testid="stPopover"] > button:hover {
 }
 
 .sy-scroll-stream::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.25);
+    background: rgba(100, 116, 139, 0.28);
     border-radius: 999px;
 }
 
 .sip-stream {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 5.5px;
     width: 100%;
     max-width: 100%;
 }
@@ -1002,24 +1096,34 @@ details.neo-card {
     position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    background: var(--bg-card);
-    border: 1px solid var(--line-subtle);
-    border-left: 3px solid var(--accent-color, #06b6d4);
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 253, 0.82) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-left: 3.5px solid var(--accent-color, #0052ff);
+    border-radius: 11px;
+    box-shadow: var(--emboss-card);
     overflow: hidden;
-    transition: border-color 0.14s ease, background 0.14s ease;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, outline-color 0.16s ease;
+}
+
+details.neo-card:active {
+    transform: scale(0.988);
 }
 
 details.neo-card.is-pending-approval {
-    background: #181512;
-    border-color: rgba(245, 158, 11, 0.45);
-    border-left-color: #f59e0b;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 247, 237, 0.88) 100%);
+    outline: 1px solid rgba(249, 115, 22, 0.36);
+    box-shadow:
+        0 5px 14px -3px rgba(249, 115, 22, 0.18),
+        0 1px 2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 #ffffff;
 }
 
 details.neo-card[open] {
-    border-color: var(--neon-cyan);
-    background: var(--bg-card-hover);
+    outline: 1.5px solid rgba(0, 82, 255, 0.36);
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
 }
 
 details.neo-card > summary {
@@ -1033,10 +1137,15 @@ details.neo-card > summary {
     user-select: none;
     min-height: 41px;
     width: 100%;
+    transition: background-color 0.14s ease;
 }
 
 details.neo-card > summary::-webkit-details-marker {
     display: none;
+}
+
+details.neo-card > summary:hover {
+    background-color: rgba(241, 245, 251, 0.72);
 }
 
 .card-left-rail {
@@ -1050,15 +1159,16 @@ details.neo-card > summary::-webkit-details-marker {
 .sip-no-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3.5px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 800;
-    color: var(--ink-bright);
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
+    color: var(--ink-primary);
+    background: linear-gradient(180deg, #ffffff 0%, #e9eff8 100%);
+    border: 1px solid rgba(15, 23, 42, 0.10);
     padding: 2px 5.5px;
     border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
     flex-shrink: 0;
 }
 
@@ -1066,12 +1176,12 @@ details.neo-card > summary::-webkit-details-marker {
     width: 5.5px;
     height: 5.5px;
     border-radius: 50%;
-    background: var(--accent-color, #06b6d4);
+    background: var(--accent-color, #0052ff);
     flex-shrink: 0;
 }
 
 .status-dot.pulse {
-    animation: radarPing 1.9s infinite;
+    animation: pulseRing 1.8s infinite;
 }
 
 .card-main-info {
@@ -1082,7 +1192,7 @@ details.neo-card > summary::-webkit-details-marker {
 .card-route-line {
     font-size: 11.8px;
     font-weight: 700;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
@@ -1090,9 +1200,9 @@ details.neo-card > summary::-webkit-details-marker {
 }
 
 .route-arrow {
-    color: var(--neon-cyan);
+    color: var(--brand-cobalt);
     font-weight: 800;
-    padding: 0 2px;
+    padding: 0 1px;
 }
 
 .card-meta-line {
@@ -1101,7 +1211,8 @@ details.neo-card > summary::-webkit-details-marker {
     gap: 4px;
     margin-top: 1.5px;
     font-size: 9.8px;
-    color: var(--ink-soft);
+    font-weight: 500;
+    color: var(--ink-muted);
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
@@ -1117,7 +1228,7 @@ details.neo-card > summary::-webkit-details-marker {
 .card-meta-date {
     font-family: 'JetBrains Mono', monospace;
     font-size: 9px;
-    color: var(--ink-dim);
+    color: var(--ink-secondary);
     flex-shrink: 0;
 }
 
@@ -1129,16 +1240,16 @@ details.neo-card > summary::-webkit-details-marker {
 }
 
 .mini-op-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8.5px;
-    font-weight: 700;
+    font-size: 8.6px;
+    font-weight: 800;
+    letter-spacing: 0.15px;
     padding: 2px 5.5px;
     border-radius: 5px;
-    background: var(--accent-bg, rgba(6, 182, 212, 0.14));
-    color: var(--accent-color, #22d3ee);
-    border: 1px solid var(--accent-border, rgba(6, 182, 212, 0.35));
+    background: var(--accent-bg, #eff6ff);
+    color: var(--accent-color, #0052ff);
+    border: 1px solid var(--accent-border, rgba(0, 82, 255, 0.22));
     white-space: nowrap;
-    max-width: 82px;
+    max-width: 78px;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -1147,31 +1258,32 @@ details.neo-card > summary::-webkit-details-marker {
     width: 18px;
     height: 18px;
     border-radius: 5px;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
-    color: var(--ink-soft);
+    background: linear-gradient(180deg, #ffffff 0%, #e9eff8 100%);
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    color: var(--ink-secondary);
     font-size: 9px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+    transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
 details.neo-card[open] .neo-chevron {
     transform: rotate(90deg);
-    background: var(--neon-cyan);
-    color: #041019;
+    background: #0052ff;
+    color: #ffffff;
 }
 
 .neo-card-body {
-    padding: 8px 9px;
-    border-top: 1px dashed var(--line-subtle);
-    background: #0b111e;
-    animation: slideDownFade 0.16s ease-out;
+    padding: 8px 9px 9px 9px;
+    border-top: 1px dashed rgba(15, 23, 42, 0.10);
+    background: rgba(255, 255, 255, 0.96);
+    animation: cardReveal 0.18s ease-out;
 }
 
+/* Kart Altı Eylem & Telemetri Alt Bilgi Şeridi */
 .card-footer-strip {
     display: flex;
     align-items: center;
@@ -1179,15 +1291,19 @@ details.neo-card[open] .neo-chevron {
     gap: 6px;
     margin-top: 7px;
     padding: 5px 8px;
-    border-radius: 7px;
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f4f7fc 0%, #eaf0f9 100%);
+    border: 1px solid rgba(15, 23, 42, 0.07);
     font-size: 9.8px;
-    font-weight: 600;
-    color: var(--ink-soft);
+    font-weight: 700;
+    color: var(--ink-secondary);
 }
 
 .card-footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1199,29 +1315,41 @@ a.card-footer-cta {
     gap: 4px;
     padding: 3px 8px;
     border-radius: 6px;
-    background: #f59e0b;
-    color: #090d16 !important;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #ffffff !important;
     text-decoration: none !important;
     font-size: 9.8px;
     font-weight: 800;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
+    transition: transform 0.13s ease;
+}
+
+a.card-footer-cta:active {
+    transform: scale(0.94);
 }
 
 a.quick-inspect-btn {
     flex: 0 0 40px;
     width: 40px;
     min-height: 41px;
-    border-radius: 10px;
-    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-    border: 1px solid #fbbf24;
-    color: #090d16 !important;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    outline: 1px solid #c2410c;
+    color: #ffffff !important;
     text-decoration: none !important;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    gap: 0.5px;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.quick-inspect-btn:active {
+    transform: scale(0.92);
 }
 
 .qi-icon {
@@ -1231,32 +1359,36 @@ a.quick-inspect-btn {
 }
 
 .qi-txt {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 7.4px;
+    font-size: 7.6px;
     font-weight: 800;
+    letter-spacing: 0.25px;
+    text-transform: uppercase;
 }
 
 .pagination-box {
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
-    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(247, 250, 255, 0.84) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 11px;
     padding: 8px 10px;
     margin-top: 7px;
     text-align: center;
+    box-shadow: var(--emboss-card);
 }
 
 .pagination-text {
     font-size: 10.5px;
-    color: var(--ink-soft);
+    color: var(--ink-secondary);
     margin-bottom: 5px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .progress-track {
     width: 100%;
     max-width: 220px;
-    height: 4px;
-    background-color: rgba(148, 163, 184, 0.16);
+    height: 4.5px;
+    background-color: #e2e8f0;
     border-radius: 999px;
     margin: 0 auto;
     overflow: hidden;
@@ -1264,7 +1396,7 @@ a.quick-inspect-btn {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #06b6d4, #3b82f6, #10b981);
+    background: linear-gradient(90deg, #0052ff 0%, #0ea5e9 50%, #10b981 100%);
     border-radius: 999px;
 }
 
@@ -1273,34 +1405,44 @@ a.load-more-link {
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 36px;
+    height: 37px;
     margin-top: 6px;
-    border-radius: 10px;
-    background: var(--bg-panel-elevated);
-    border: 1px solid var(--neon-cyan);
-    color: #22d3ee !important;
+    border-radius: 11px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 244, 255, 0.90) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    outline: 1px solid rgba(0, 82, 255, 0.26);
+    color: #0052ff !important;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     text-decoration: none !important;
+    box-shadow: var(--emboss-card);
+    transition: transform 0.14s ease;
+}
+
+a.load-more-link:active {
+    transform: scale(0.975);
 }
 
 .auto-toast-banner {
     display: flex;
     align-items: center;
     gap: 7px;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: linear-gradient(180deg, rgba(236, 253, 245, 0.95) 0%, rgba(209, 250, 229, 0.92) 100%);
+    backdrop-filter: blur(8px);
+    border: 1px solid #6ee7b7;
     border-left: 4px solid #10b981;
-    color: #a7f3d0;
-    border-radius: 9px;
+    color: #064e3b;
+    border-radius: 10px;
     padding: 5.5px 10px;
     font-size: 11.5px;
-    font-weight: 600;
+    font-weight: 700;
+    opacity: 1;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
     transition: opacity 0.35s ease;
 }
 
 /* ==========================================================================
-   DETAY MATRİSİ & ÜRÜN TABLOSU
+   DETAY ROZETİ, BİLGİ IZGARASI & ÜRÜN TABLOSU
    ========================================================================== */
 .detail-status-strip {
     display: flex;
@@ -1315,12 +1457,13 @@ a.load-more-link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2.5px 8px;
-    border-radius: 6px;
+    padding: 3px 8px;
+    border-radius: 7px;
     color: #ffffff;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
 }
 
 .sevk-status-chip {
@@ -1328,11 +1471,12 @@ a.load-more-link {
     align-items: center;
     gap: 4px;
     font-size: 10.5px;
-    color: var(--ink-soft);
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
-    padding: 2px 7px;
-    border-radius: 6px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    background: #f1f5fb;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 2.5px 7px;
+    border-radius: 7px;
 }
 
 .info-matrix {
@@ -1343,11 +1487,12 @@ a.load-more-link {
 }
 
 .matrix-cell {
-    background: var(--bg-panel);
-    border: 1px solid var(--line-subtle);
-    border-radius: 7px;
-    padding: 4.5px 7px;
+    background: linear-gradient(180deg, #fafcff 0%, #f3f6fc 100%);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 8px;
+    padding: 4px 7px;
     min-width: 0;
+    box-shadow: inset 0 1px 0 #ffffff;
 }
 
 .matrix-cell.span-2 {
@@ -1356,19 +1501,19 @@ a.load-more-link {
 
 .matrix-lbl {
     display: block;
-    font-size: 8.8px;
+    font-size: 9px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.35px;
-    color: var(--ink-dim);
+    letter-spacing: 0.3px;
+    color: var(--ink-muted);
     margin-bottom: 1px;
 }
 
 .matrix-val {
     display: block;
     font-size: 11.5px;
-    font-weight: 600;
-    color: var(--ink-bright);
+    font-weight: 700;
+    color: var(--ink-primary);
     word-break: break-word;
 }
 
@@ -1376,7 +1521,7 @@ a.load-more-link {
     display: block;
     font-size: 11.8px;
     font-weight: 800;
-    color: #fb7185;
+    color: #dc2626;
     word-break: break-word;
 }
 
@@ -1384,42 +1529,47 @@ a.load-more-link {
     display: block;
     font-size: 11.5px;
     font-weight: 700;
-    color: #38bdf8;
+    color: #0052ff;
     word-break: break-word;
 }
 
 .neo-table-wrap {
     width: 100%;
     overflow-x: auto;
-    border-radius: 8px;
-    border: 1px solid var(--line-subtle);
+    border-radius: 9px;
+    border: 1px solid rgba(15, 23, 42, 0.10);
 }
 
 .urun-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11.2px;
-    background: var(--bg-panel);
+    font-size: 11.3px;
+    background: #ffffff;
 }
 
 .urun-table th {
-    background: #162238;
-    color: #cbd5e1;
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
     text-align: left;
     padding: 5px 7px;
     font-weight: 700;
-    font-size: 9.8px;
-    border-bottom: 1px solid var(--line-subtle);
+    font-size: 10px;
+    letter-spacing: 0.25px;
 }
 
 .urun-table td {
     padding: 5px 7px;
-    color: var(--ink-bright);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    color: var(--ink-primary);
+    border-bottom: 1px solid #eef2f7;
+    font-weight: 600;
 }
 
 .urun-table tr:last-child td {
     border-bottom: none;
+}
+
+.urun-table tr:nth-child(even) td {
+    background-color: #f8fafd;
 }
 
 .urun-miktar {
@@ -1427,19 +1577,23 @@ a.load-more-link {
     font-weight: 800;
     text-align: right;
     white-space: nowrap;
-    color: #22d3ee !important;
+    color: #0052ff !important;
 }
 
 /* ==========================================================================
-   YÖNETİCİ ONAY İNCELEME KONSOLU
+   YÖNETİCİ TAM EKRAN ONAY İNCELEME KONSOLU (GLASS + PARLAK KENARLIK)
    ========================================================================== */
 .review-console {
-    background: var(--bg-panel);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    border-top: 3px solid #f59e0b;
-    border-radius: 13px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 255, 0.90) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(249, 115, 22, 0.34);
+    border-top: 4px solid #f97316;
+    border-radius: 15px;
     padding: 11px;
-    box-shadow: var(--shadow-kokpit);
+    margin-top: 4px;
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
 }
 
 .review-console-head {
@@ -1449,16 +1603,16 @@ a.load-more-link {
     gap: 8px;
     padding-bottom: 8px;
     margin-bottom: 8px;
-    border-bottom: 1px solid var(--line-subtle);
+    border-bottom: 1px solid #eef2f7;
 }
 
 .review-console-title {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -1467,12 +1621,12 @@ a.load-more-link {
 
 .review-id-pill {
     font-family: 'JetBrains Mono', monospace;
-    background: rgba(245, 158, 11, 0.16);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: #fff7ed;
+    color: #ea580c;
+    border: 1px solid #fed7aa;
     padding: 1.5px 6px;
     border-radius: 6px;
-    font-size: 11.5px;
+    font-size: 12px;
 }
 
 a.close-review-link {
@@ -1482,13 +1636,18 @@ a.close-review-link {
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: var(--bg-panel-elevated);
-    border: 1px solid var(--line-subtle);
-    color: var(--ink-soft) !important;
-    font-size: 12px;
+    background: #f1f5fb;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: var(--ink-secondary) !important;
+    font-size: 12.5px;
     font-weight: 800;
     text-decoration: none !important;
     flex-shrink: 0;
+    transition: transform 0.13s ease;
+}
+
+a.close-review-link:active {
+    transform: scale(0.92);
 }
 
 .onay-aksiyon-bar {
@@ -1497,7 +1656,8 @@ a.close-review-link {
     gap: 6px;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px dashed var(--line-subtle);
+    border-top: 1px dashed rgba(15, 23, 42, 0.12);
+    width: 100%;
 }
 
 a.aksiyon-btn {
@@ -1505,41 +1665,52 @@ a.aksiyon-btn {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    height: 40px;
-    border-radius: 9px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    height: 41px;
+    border-radius: 11px;
+    font-size: 11.5px;
     font-weight: 800;
+    letter-spacing: 0.25px;
     text-decoration: none !important;
     padding: 0 5px;
     white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.aksiyon-btn:active {
+    transform: scale(0.95);
 }
 
 a.aksiyon-onayla {
-    background: #10b981 !important;
-    color: #04130d !important;
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
 }
 
 a.aksiyon-revize {
-    background: #f59e0b !important;
-    color: #140d02 !important;
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%) !important;
+    color: #0f172a !important;
 }
 
 a.aksiyon-reddet {
-    background: #f43f5e !important;
+    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
     color: #ffffff !important;
 }
 
 /* ==========================================================================
-   ÖZET VERİ RAPORU KOKPİTİ
+   ÖZET VERİ RAPORU PENCERESİ (ZENGİN BARLAR + KARŞILAŞTIRMA GÖSTERGELERİ)
    ========================================================================== */
 .report-console {
-    background: var(--bg-panel);
-    border: 1px solid var(--line-strong);
-    border-top: 3px solid var(--neon-cyan);
-    border-radius: 13px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 250, 255, 0.86) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(0, 82, 255, 0.22);
+    border-top: 4px solid #0052ff;
+    border-radius: 15px;
     padding: 11px;
-    box-shadow: var(--shadow-kokpit);
+    margin-top: 2px;
+    box-shadow: var(--emboss-tile);
 }
 
 .report-console-head {
@@ -1549,29 +1720,30 @@ a.aksiyon-reddet {
     gap: 8px;
     padding-bottom: 8px;
     margin-bottom: 8px;
-    border-bottom: 1px solid var(--line-subtle);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .report-console-title {
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
 }
 
 .report-period-badge {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    color: #22d3ee;
-    background: rgba(6, 182, 212, 0.14);
-    border: 1px solid rgba(6, 182, 212, 0.35);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0052ff;
+    background: rgba(0, 82, 255, 0.09);
+    border: 1px solid rgba(0, 82, 255, 0.22);
     padding: 2px 7px;
     border-radius: 6px;
 }
 
+/* Özet Karşılaştırma Göstergeleri (3'lü KPI + Oran & Trend + Segment Çubuğu) */
 .report-summary-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1580,46 +1752,53 @@ a.aksiyon-reddet {
 }
 
 .report-mini-kpi {
-    background: var(--bg-card);
-    border: 1px solid var(--line-subtle);
-    border-radius: 9px;
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 10px;
     padding: 6.5px 7px;
     text-align: center;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
 }
 
 .report-mini-lbl {
-    font-size: 8.6px;
-    font-weight: 700;
-    color: var(--ink-soft);
+    font-size: 8.8px;
+    font-weight: 800;
+    color: var(--ink-muted);
     text-transform: uppercase;
+    letter-spacing: 0.25px;
 }
 
 .report-mini-val {
     font-family: 'JetBrains Mono', monospace;
     font-size: 15.5px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
     margin-top: 1px;
+    line-height: 1.15;
 }
 
 .report-mini-sub {
     display: inline-block;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 8.5px;
+    font-size: 8.6px;
     font-weight: 700;
-    margin-top: 2px;
+    margin-top: 2.5px;
     padding: 1px 5px;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.14);
-    color: var(--ink-soft);
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--ink-secondary);
 }
 
 .report-compare-card {
-    background: var(--bg-card);
-    border: 1px solid var(--line-subtle);
-    border-radius: 10px;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8fe 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(0, 82, 255, 0.14);
+    border-radius: 11px;
     padding: 8px 10px;
     margin-bottom: 8px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
 }
 
 .report-compare-head {
@@ -1628,15 +1807,15 @@ a.aksiyon-reddet {
     justify-content: space-between;
     gap: 6px;
     font-size: 10.5px;
-    font-weight: 700;
-    color: var(--ink-bright);
-    margin-bottom: 6px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    margin-bottom: 5px;
 }
 
 .report-delta-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    font-weight: 700;
+    font-size: 9.2px;
+    font-weight: 800;
     padding: 1.5px 6px;
     border-radius: 999px;
 }
@@ -1644,15 +1823,16 @@ a.aksiyon-reddet {
 .report-stack-bar {
     display: flex;
     width: 100%;
-    height: 7px;
+    height: 8px;
     border-radius: 999px;
     overflow: hidden;
-    background: rgba(148, 163, 184, 0.15);
+    background: #e2e8f0;
     gap: 1.5px;
 }
 
 .report-stack-seg {
     height: 100%;
+    transition: width 0.35s ease;
 }
 
 .report-stack-legend {
@@ -1662,9 +1842,9 @@ a.aksiyon-reddet {
     justify-content: space-between;
     gap: 6px;
     margin-top: 5px;
-    font-size: 9.4px;
-    font-weight: 600;
-    color: var(--ink-soft);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink-secondary);
 }
 
 .legend-dot {
@@ -1675,12 +1855,15 @@ a.aksiyon-reddet {
     margin-right: 4px;
 }
 
+/* Zengin Yatay Barlar & Oran Dağılımı Kartları */
 .report-section-card {
-    background: var(--bg-card);
-    border: 1px solid var(--line-subtle);
-    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 254, 0.90) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
     padding: 9px 10px;
     margin-bottom: 8px;
+    box-shadow: var(--emboss-card);
 }
 
 .report-section-card:last-child {
@@ -1694,26 +1877,27 @@ a.aksiyon-reddet {
     gap: 6px;
     padding-bottom: 6px;
     margin-bottom: 7px;
-    border-bottom: 1px dashed var(--line-subtle);
+    border-bottom: 1px dashed rgba(15, 23, 42, 0.10);
 }
 
 .report-section-title {
-    font-size: 11.5px;
+    font-size: 11.8px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
+    letter-spacing: -0.1px;
 }
 
 .report-section-sub {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9.2px;
+    font-size: 9.5px;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--ink-muted);
 }
 
 .report-dist-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 6.5px;
 }
 
 .report-dist-row {
@@ -1721,14 +1905,21 @@ a.aksiyon-reddet {
     flex-direction: column;
     gap: 3px;
     padding: 4px 6px;
-    border-radius: 7px;
-    background: var(--bg-panel);
-    border: 1px solid rgba(148, 163, 184, 0.08);
+    border-radius: 8px;
+    background: rgba(248, 250, 253, 0.75);
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.report-dist-row:hover {
+    background: #ffffff;
+    border-color: rgba(0, 82, 255, 0.18);
+    transform: translateX(2px);
 }
 
 .report-dist-row.is-leader {
-    border-color: rgba(6, 182, 212, 0.35);
-    background: rgba(6, 182, 212, 0.06);
+    background: linear-gradient(90deg, rgba(0, 82, 255, 0.06) 0%, rgba(255, 255, 255, 0.95) 100%);
+    border-color: rgba(0, 82, 255, 0.18);
 }
 
 .report-dist-top {
@@ -1736,7 +1927,7 @@ a.aksiyon-reddet {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    font-size: 10.8px;
+    font-size: 11px;
 }
 
 .report-dist-name {
@@ -1744,7 +1935,7 @@ a.aksiyon-reddet {
     align-items: center;
     gap: 5px;
     font-weight: 700;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1753,27 +1944,28 @@ a.aksiyon-reddet {
 
 .report-rank-chip {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 8.8px;
+    font-size: 9px;
     font-weight: 800;
-    color: var(--ink-soft);
-    background: var(--bg-panel-elevated);
+    color: var(--ink-secondary);
+    background: #eef2f7;
     border-radius: 4px;
     padding: 0.5px 4.5px;
     flex-shrink: 0;
 }
 
 .report-dist-row.is-leader .report-rank-chip {
-    background: var(--neon-cyan);
-    color: #041019;
+    background: #0052ff;
+    color: #ffffff;
 }
 
 .report-leader-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 7.8px;
+    font-size: 8px;
     font-weight: 800;
-    color: #22d3ee;
-    background: rgba(6, 182, 212, 0.14);
-    border: 1px solid rgba(6, 182, 212, 0.3);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: #0052ff;
+    background: rgba(0, 82, 255, 0.10);
+    border: 1px solid rgba(0, 82, 255, 0.22);
     padding: 0.5px 4.5px;
     border-radius: 4px;
     flex-shrink: 0;
@@ -1784,101 +1976,121 @@ a.aksiyon-reddet {
     align-items: center;
     gap: 4px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--ink-soft);
+    font-size: 10.2px;
+    font-weight: 800;
+    color: var(--ink-secondary);
     flex-shrink: 0;
 }
 
 .report-pct-badge {
-    font-size: 9px;
+    font-size: 9.2px;
     font-weight: 800;
     padding: 0.5px 4.5px;
     border-radius: 4px;
-    background: rgba(148, 163, 184, 0.14);
-    color: var(--ink-bright);
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink-primary);
 }
 
 .report-bar-track {
+    position: relative;
     width: 100%;
-    height: 6px;
-    background: rgba(148, 163, 184, 0.14);
+    height: 7px;
+    background: #e6ecf5;
     border-radius: 999px;
     overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .report-bar-fill {
+    position: relative;
     height: 100%;
     border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.report-bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
 }
 
 div[data-testid="stSelectbox"] > div > div {
-    background-color: var(--bg-panel-elevated) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 9px !important;
-    color: var(--ink-bright) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(0, 82, 255, 0.25) !important;
+    border-radius: 10px !important;
     font-weight: 700 !important;
-    font-size: 12px !important;
+    font-size: 12.5px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
 }
 
 /* ==========================================================================
    GİRİŞ FORMU & BOŞ DURUM
    ========================================================================== */
 div[data-testid="stForm"] {
-    background: var(--bg-panel) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 13px !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(247, 250, 255, 0.88) 100%) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    outline: 1px solid rgba(0, 82, 255, 0.16) !important;
+    border-radius: 15px !important;
     padding: 14px !important;
+    box-shadow: var(--emboss-tile) !important;
     margin-top: 6px !important;
 }
 
 .empty-state-box {
-    background: var(--bg-panel);
-    border: 1px dashed var(--line-strong);
-    border-radius: 12px;
-    padding: 20px 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 250, 253, 0.84) 100%);
+    backdrop-filter: blur(10px);
+    border: 1.5px dashed rgba(0, 82, 255, 0.28);
+    border-radius: 15px;
+    padding: 22px 14px;
     text-align: center;
     margin: 4px 0;
+    box-shadow: var(--emboss-card);
 }
 
 .empty-state-icon {
-    font-size: 24px;
+    font-size: 26px;
     margin-bottom: 5px;
 }
 
 .empty-state-title {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
     margin-bottom: 3px;
 }
 
 .empty-state-desc {
-    font-size: 11.2px;
-    color: var(--ink-soft);
+    font-size: 11.5px;
+    color: var(--ink-muted);
 }
 
+
 /* ==========================================================================
-   RAPOR GRAFİK BİLEŞENLERİ (KOYU SİBER-LOJİSTİK UYUMLU)
+   YENİ ÖZET RAPOR WIDGETLARI (GÖRSEL TASARIMA BİREBİR UYUMLU GLASSMORPHISM)
    ========================================================================== */
 .pulse-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-bottom: 9px;
+    margin-bottom: 10px;
 }
 
 .pulse-title {
-    font-size: 11.8px;
+    font-size: 12.2px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-primary);
+    letter-spacing: -0.15px;
 }
 
 .pulse-right-icons {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    font-size: 10px;
+    color: var(--ink-muted);
 }
 
 .pulse-badge-dot {
@@ -1893,7 +2105,7 @@ div[data-testid="stForm"] {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 6px;
     align-items: end;
-    padding: 2px;
+    padding: 4px 2px 2px 2px;
 }
 
 .pulse-col {
@@ -1907,10 +2119,11 @@ div[data-testid="stForm"] {
 .pulse-track {
     width: 100%;
     max-width: 26px;
-    height: 90px;
-    border-radius: 7px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid var(--line-subtle);
+    height: 92px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(226, 232, 240, 0.55) 0%, rgba(241, 245, 249, 0.85) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -1921,42 +2134,46 @@ div[data-testid="stForm"] {
 
 .pulse-val-lbl {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
+    font-size: 9.5px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-secondary);
     margin-bottom: 2px;
     line-height: 1;
 }
 
 .pulse-fill {
     width: 100%;
-    border-radius: 5px;
+    border-radius: 6px;
+    transition: height 0.35s ease;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .pulse-day-lbl {
-    font-size: 9.8px;
+    font-size: 10px;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--ink-secondary);
 }
 
 .pulse-col.is-peak .pulse-day-lbl {
-    color: #22d3ee;
+    color: #0052ff;
     font-weight: 800;
 }
 
+/* Şantiye / Şehir Isı Barı (Pill İçinde Etiket + Yüzde) */
 .heatbar-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
 }
 
 .heatbar-track {
     position: relative;
     width: 100%;
-    height: 25px;
+    height: 26px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid var(--line-subtle);
+    background: linear-gradient(180deg, rgba(226, 232, 240, 0.65) 0%, rgba(241, 245, 249, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.07);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -1968,27 +2185,29 @@ div[data-testid="stForm"] {
     top: 0;
     bottom: 0;
     border-radius: 999px;
-    opacity: 0.88;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .heatbar-label {
     position: relative;
     z-index: 2;
     padding: 0 11px;
-    font-size: 10.4px;
+    font-size: 10.6px;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--ink-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
+/* Operasyon Aşamaları 3'lü Kompakt Kart */
 .op-stage-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+    margin-top: 2px;
 }
 
 .op-stage-item {
@@ -2006,9 +2225,9 @@ div[data-testid="stForm"] {
 }
 
 .op-stage-name {
-    font-size: 10px;
+    font-size: 10.2px;
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--ink-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2018,14 +2237,14 @@ div[data-testid="stForm"] {
     font-family: 'JetBrains Mono', monospace;
     font-size: 9.5px;
     font-weight: 800;
-    color: var(--ink-bright);
+    color: var(--ink-secondary);
 }
 
 .op-stage-track {
     width: 100%;
     height: 6px;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.14);
+    background: #e2e8f0;
     overflow: hidden;
 }
 
@@ -2034,6 +2253,7 @@ div[data-testid="stForm"] {
     border-radius: 999px;
 }
 
+/* En Yoğun Firmalar & Sipariş Personeli 2 Sütunlu Tablo Kartı */
 .dual-density-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2047,7 +2267,7 @@ div[data-testid="stForm"] {
 }
 
 .dual-density-col:first-child {
-    border-right: 1px dashed var(--line-subtle);
+    border-right: 1px dashed rgba(15, 23, 42, 0.12);
     padding-right: 8px;
 }
 
@@ -2056,11 +2276,11 @@ div[data-testid="stForm"] {
     align-items: flex-end;
     justify-content: space-between;
     gap: 4px;
-    font-size: 9px;
+    font-size: 9.2px;
     font-weight: 700;
-    color: var(--ink-dim);
+    color: var(--ink-muted);
     padding-bottom: 5px;
-    border-bottom: 1px solid var(--line-subtle);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     margin-bottom: 3px;
 }
 
@@ -2070,8 +2290,8 @@ div[data-testid="stForm"] {
     justify-content: space-between;
     gap: 4px;
     padding: 5px 0;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-    font-size: 10.4px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    font-size: 10.5px;
 }
 
 .dual-row:last-child {
@@ -2079,8 +2299,8 @@ div[data-testid="stForm"] {
 }
 
 .dual-name {
-    font-weight: 700;
-    color: var(--ink-bright);
+    font-weight: 800;
+    color: var(--ink-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2089,9 +2309,9 @@ div[data-testid="stForm"] {
 
 .dual-pct {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
-    color: #22d3ee;
+    color: var(--ink-secondary);
     flex-shrink: 0;
 }
 
@@ -2103,7 +2323,7 @@ div[data-testid="stForm"] {
     .kpi-num { font-size: 14.5px; }
     .kpi-tag { font-size: 8.6px; }
     .mini-op-pill { display: none; }
-    .brand-name { font-size: 12px; }
+    .brand-name { font-size: 12.5px; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -2296,7 +2516,7 @@ def check_password():
             f'<div class="brand-cluster">'
             f'<div class="logo-menu-wrap">{LOGO_HTML}</div>'
             f'<div class="brand-text-wrap">'
-            f'<div class="brand-title-row"><span class="brand-name">SAYAR YAPI</span><span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>KOKPİT</span></div>'
+            f'<div class="brand-title-row"><span class="brand-name">SAYAR YAPI</span><span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>GÜVENLİ</span></div>'
             f'<div class="brand-sub-row">Canlı Sipariş & Sevkiyat Telemetri Sistemi</div>'
             f'</div></div></div>',
             unsafe_allow_html=True
@@ -2509,18 +2729,18 @@ elif yetki_tipi == "SIPARIS_VEREN":
     df_sip = df_sip[df_sip["siparis_veren"].fillna("").str.strip().str.upper() == yetki_deger.strip().upper()]
 
 OP_STYLE = {
-    "İŞLENDİ": {"color": "#38bdf8", "bg": "rgba(56, 189, 248, 0.14)", "border": "rgba(56, 189, 248, 0.35)", "short": "İŞLENDİ", "pulse": True},
-    "ONAY BEKLİYOR": {"color": "#fbbf24", "bg": "rgba(245, 158, 11, 0.16)", "border": "rgba(245, 158, 11, 0.40)", "short": "ONAY BEKLİYOR", "pulse": True},
-    "ONAYLANDI": {"color": "#34d399", "bg": "rgba(16, 185, 129, 0.15)", "border": "rgba(16, 185, 129, 0.35)", "short": "ONAYLANDI", "pulse": True},
-    "REVİZE İSTENDİ": {"color": "#f59e0b", "bg": "rgba(245, 158, 11, 0.14)", "border": "rgba(245, 158, 11, 0.35)", "short": "REVİZE", "pulse": True},
-    "REDDEDİLDİ": {"color": "#fb7185", "bg": "rgba(244, 63, 94, 0.15)", "border": "rgba(244, 63, 94, 0.35)", "short": "REDDEDİLDİ", "pulse": False},
-    "TAMAMLANDI": {"color": "#10b981", "bg": "rgba(16, 185, 129, 0.14)", "border": "rgba(16, 185, 129, 0.32)", "short": "TAMAMLANDI", "pulse": False},
-    "MUHASEBEYE İLETİLDİ": {"color": "#22d3ee", "bg": "rgba(6, 182, 212, 0.14)", "border": "rgba(6, 182, 212, 0.32)", "short": "MUHASEBE", "pulse": False},
-    "İPTAL EDİLDİ": {"color": "#f43f5e", "bg": "rgba(244, 63, 94, 0.14)", "border": "rgba(244, 63, 94, 0.32)", "short": "İPTAL", "pulse": False},
-    "KISMİ EVRAK": {"color": "#a78bfa", "bg": "rgba(167, 139, 250, 0.15)", "border": "rgba(167, 139, 250, 0.35)", "short": "KISMİ EVRAK", "pulse": True}
+    "İŞLENDİ": {"color": "#0052ff", "bg": "#eff6ff", "border": "rgba(0,82,255,0.22)", "short": "İŞLENDİ", "pulse": True},
+    "ONAY BEKLİYOR": {"color": "#f97316", "bg": "#fff7ed", "border": "rgba(249,115,22,0.28)", "short": "ONAY BEKLİYOR", "pulse": True},
+    "ONAYLANDI": {"color": "#10b981", "bg": "#ecfdf5", "border": "rgba(16,185,129,0.25)", "short": "ONAYLANDI", "pulse": True},
+    "REVİZE İSTENDİ": {"color": "#d97706", "bg": "#fffbeb", "border": "rgba(217,119,6,0.28)", "short": "REVİZE", "pulse": True},
+    "REDDEDİLDİ": {"color": "#ef4444", "bg": "#fef2f2", "border": "rgba(239,68,68,0.25)", "short": "REDDEDİLDİ", "pulse": False},
+    "TAMAMLANDI": {"color": "#059669", "bg": "#ecfdf5", "border": "rgba(5,150,105,0.22)", "short": "TAMAMLANDI", "pulse": False},
+    "MUHASEBEYE İLETİLDİ": {"color": "#0284c7", "bg": "#f0f9ff", "border": "rgba(2,132,199,0.22)", "short": "MUHASEBE", "pulse": False},
+    "İPTAL EDİLDİ": {"color": "#dc2626", "bg": "#fef2f2", "border": "rgba(220,38,38,0.22)", "short": "İPTAL", "pulse": False},
+    "KISMİ EVRAK": {"color": "#7c3aed", "bg": "#f5f3ff", "border": "rgba(124,58,237,0.25)", "short": "KISMİ EVRAK", "pulse": True}
 }
 
-DEFAULT_OP_STYLE = {"color": "#94a3b8", "bg": "rgba(148, 163, 184, 0.12)", "border": "rgba(148, 163, 184, 0.25)", "short": "BEKLİYOR", "pulse": False}
+DEFAULT_OP_STYLE = {"color": "#475569", "bg": "#f1f5f9", "border": "rgba(71,85,105,0.2)", "short": "BEKLİYOR", "pulse": False}
 
 ETIKET_MAP = {
     "tarih": "Sipariş Tarihi",
@@ -2587,7 +2807,7 @@ def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
         f'<div id="sy-drawer-backdrop" class="sy-drawer-backdrop"></div>'
         f'<nav id="sy-hamburger-drawer" class="sy-hamburger-drawer" aria-label="Sayar Yapı Menü">'
         f'<div class="sy-drawer-head">'
-        f'<div class="sy-drawer-brand"><span>☰</span><span>SAYAR YAPI KOKPİT</span></div>'
+        f'<div class="sy-drawer-brand"><span>☰</span><span>SAYAR YAPI MENÜ</span></div>'
         f'<button id="sy-drawer-close" type="button" class="sy-drawer-close-btn" title="Menüyü Kapat">✕</button>'
         f'</div>'
         f'<div class="sy-drawer-role-card">'
@@ -2620,6 +2840,7 @@ def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
         f'</a>'
         f'</nav>'
     )
+
 
 
 def tarih_parse_et(tarih_val):
@@ -2661,16 +2882,16 @@ def haftalik_gunluk_nabiz_html(df_kaynak: pd.DataFrame) -> str:
         pct_h = max(pct_h, 8) if val > 0 else 4
 
         if val > 0 and val == peak_val:
-            grad = "linear-gradient(180deg, #22d3ee 0%, #3b82f6 100%)"
+            grad = "linear-gradient(180deg, #22d3ee 0%, #3b82f6 52%, #6366f1 100%)"
             col_cls = " is-peak"
         elif val > 0 and val == second_val:
-            grad = "linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%)"
+            grad = "linear-gradient(180deg, #fbbf24 0%, #fb7185 100%)"
             col_cls = ""
         elif val > 0:
-            grad = "linear-gradient(180deg, #64748b 0%, #475569 100%)"
+            grad = "linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%)"
             col_cls = ""
         else:
-            grad = "rgba(148, 163, 184, 0.14)"
+            grad = "rgba(203, 213, 225, 0.45)"
             col_cls = ""
 
         sutunlar.append(
@@ -2688,9 +2909,9 @@ def haftalik_gunluk_nabiz_html(df_kaynak: pd.DataFrame) -> str:
         f'<div class="pulse-card-head">'
         f'<span class="pulse-title">Haftalık / Günlük Nabız</span>'
         f'<span class="pulse-right-icons">'
-        f'<span class="pulse-badge-dot" style="background:#22d3ee;"></span>'
-        f'<span class="pulse-badge-dot" style="background:#fbbf24;"></span>'
-        f'<span class="pulse-badge-dot" style="background:#10b981;"></span>'
+        f'<span class="pulse-badge-dot" style="background:#f43f5e;"></span>'
+        f'<span class="pulse-badge-dot" style="background:#f97316;"></span>'
+        f'<span class="pulse-badge-dot" style="background:#0052ff;"></span>'
         f'</span>'
         f'</div>'
         f'<div class="pulse-chart-grid">{"".join(sutunlar)}</div>'
@@ -2708,7 +2929,7 @@ def santiye_sehir_isi_bari_html(df_kaynak: pd.DataFrame) -> str:
             f'<span class="report-section-title">Şantiye / Şehir Isı Barı</span>'
             f'<span class="report-section-sub">0 Kayıt</span>'
             f'</div>'
-            f'<div style="font-size:11px; color:#94a3b8;">Seçili dönemde veri bulunamadı.</div>'
+            f'<div style="font-size:11px; color:#64748b;">Seçili dönemde veri bulunamadı.</div>'
             f'</div>'
         )
 
@@ -2732,10 +2953,10 @@ def santiye_sehir_isi_bari_html(df_kaynak: pd.DataFrame) -> str:
         ogeler.append(("Diğer", diger_adet))
 
     gradyanlar = [
-        "linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%)",
-        "linear-gradient(90deg, #f59e0b 0%, #ef4444 100%)",
-        "linear-gradient(90deg, #10b981 0%, #059669 100%)",
-        "linear-gradient(90deg, #475569 0%, #334155 100%)",
+        "linear-gradient(90deg, #22d3ee 0%, #3b82f6 55%, #8b5cf6 100%)",
+        "linear-gradient(90deg, #fbbf24 0%, #fb923c 50%, #f87171 100%)",
+        "linear-gradient(90deg, #fde047 0%, #fbbf24 55%, #fb923c 100%)",
+        "linear-gradient(90deg, #cbd5e1 0%, #94a3b8 100%)",
     ]
 
     bar_rows = []
@@ -2786,15 +3007,15 @@ def operasyon_asamalari_ozet_html(df_kaynak: pd.DataFrame) -> str:
         f'<div class="op-stage-grid">'
         f'<div class="op-stage-item">'
         f'<div class="op-stage-top"><span class="op-stage-name">Onay Bekleyen</span><span class="op-stage-cnt">{c_onay}</span></div>'
-        f'<div class="op-stage-track"><div class="op-stage-fill" style="width:{p_onay}%; background:#f59e0b;"></div></div>'
+        f'<div class="op-stage-track"><div class="op-stage-fill" style="width:{p_onay}%; background:linear-gradient(90deg,#22d3ee,#3b82f6,#8b5cf6);"></div></div>'
         f'</div>'
         f'<div class="op-stage-item">'
         f'<div class="op-stage-top"><span class="op-stage-name">Yolda / Sevk</span><span class="op-stage-cnt">{c_yolda}</span></div>'
-        f'<div class="op-stage-track"><div class="op-stage-fill" style="width:{p_yolda}%; background:#06b6d4;"></div></div>'
+        f'<div class="op-stage-track"><div class="op-stage-fill" style="width:{p_yolda}%; background:linear-gradient(90deg,#fbbf24,#f97316,#ef4444);"></div></div>'
         f'</div>'
         f'<div class="op-stage-item">'
         f'<div class="op-stage-top"><span class="op-stage-name">Teslim Edildi</span><span class="op-stage-cnt">{c_teslim}</span></div>'
-        f'<div class="op-stage-track"><div class="op-stage-fill" style="width:{p_teslim}%; background:#10b981;"></div></div>'
+        f'<div class="op-stage-track"><div class="op-stage-fill" style="width:{p_teslim}%; background:linear-gradient(90deg,#10b981,#34d399);"></div></div>'
         f'</div>'
         f'</div>'
         f'</div>'
@@ -2807,7 +3028,7 @@ def en_yogun_firmalar_ve_personel_html(firma_seri: pd.Series, veren_seri: pd.Ser
 
     def sutun_satirlari(seri: pd.Series):
         if seri is None or seri.empty:
-            return '<div class="dual-row"><span class="dual-name" style="color:#64748b;">Kayıt yok</span><span class="dual-pct">%0</span></div>'
+            return '<div class="dual-row"><span class="dual-name" style="color:#94a3b8;">Kayıt yok</span><span class="dual-pct">%0</span></div>'
         rows = []
         for ad, adet in seri.head(5).items():
             yuzde = int(round((int(adet) / payda) * 100))
@@ -2838,9 +3059,8 @@ def en_yogun_firmalar_ve_personel_html(firma_seri: pd.Series, veren_seri: pd.Ser
         f'</div>'
     )
 
-
 def rapor_dagilim_karti_html(baslik: str, seri: pd.Series, toplam_adet: int, renk_paleti: list):
-    """Tek bir kırılım için yatay barlar, lider rozeti ve oran dağılımı kartı üretir."""
+    """Tek bir kırılım için zengin yatay barlar, lider rozeti ve oran dağılımı kartı üretir."""
     if seri is None or seri.empty or toplam_adet <= 0:
         return (
             f'<div class="report-section-card">'
@@ -2848,7 +3068,7 @@ def rapor_dagilim_karti_html(baslik: str, seri: pd.Series, toplam_adet: int, ren
             f'<span class="report-section-title">{html.escape(baslik)}</span>'
             f'<span class="report-section-sub">0 Kayıt</span>'
             f'</div>'
-            f'<div style="font-size:11px; color:#94a3b8; padding:4px 0;">Seçili dönemde veri bulunamadı.</div>'
+            f'<div style="font-size:11px; color:#64748b; padding:4px 0;">Seçili dönemde veri bulunamadı.</div>'
             f'</div>'
         )
 
@@ -2871,7 +3091,7 @@ def rapor_dagilim_karti_html(baslik: str, seri: pd.Series, toplam_adet: int, ren
             f'<span class="report-dist-metrics"><span>{adet_int}</span><span class="report-pct-badge">{yuzde_str}</span></span>'
             f'</div>'
             f'<div class="report-bar-track">'
-            f'<div class="report-bar-fill" style="width:{max(rel_width, 4):.1f}%; background:{bar_renk};"></div>'
+            f'<div class="report-bar-fill" style="width:{max(rel_width, 4):.1f}%; background:linear-gradient(90deg, {bar_renk}, {bar_renk}cc);"></div>'
             f'</div>'
             f'</div>'
         )
@@ -2966,7 +3186,7 @@ def siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False, footer_html=""):
             satirlar_html += (
                 f"<tr>"
                 f"<td>{urun_adi}</td>"
-                f"<td style='text-align:left; white-space:nowrap; color:#94a3b8; font-weight:600;'>{birim_str}</td>"
+                f"<td style='text-align:left; white-space:nowrap; color:#64748b; font-weight:700;'>{birim_str}</td>"
                 f"<td class='urun-miktar'>{miktar_str}</td>"
                 f"</tr>"
             )
@@ -2986,8 +3206,8 @@ def siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False, footer_html=""):
 
     rozet_html = (
         f"<div class='detail-status-strip'>"
-        f"<span class='op-status-badge' style='background-color:{renk}; color:#070b14;'>● {html.escape(op_val)}</span>"
-        f"<span class='sevk-status-chip'>Sevk Durumu: <strong style='color:#f8fafc;'>{durum_gosterim}</strong></span>"
+        f"<span class='op-status-badge' style='background-color:{renk};'>● {html.escape(op_val)}</span>"
+        f"<span class='sevk-status-chip'>Sevk Durumu: <strong>{durum_gosterim}</strong></span>"
         f"</div>"
     )
     return rozet_html, grid_html, tablo_html + footer_html
@@ -3039,7 +3259,7 @@ def revize_not_penceresi(sip_no: int, row_data):
             st.rerun()
 
 
-# Ortak KPI Sayaçları
+# Ortak KPI Sayaçları (Hem üst kartlarda hem hamburger menüde kullanılır)
 tamamlandi_siparis = len(df_sip[df_sip["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])])
 onay_bekleyen = len(df_sip[df_sip["operasyon"] == "ONAY BEKLİYOR"])
 sevk_bekleyen = len(
@@ -3057,7 +3277,7 @@ elif yetki_tipi == "SIPARIS_VEREN":
     alt_metin = "Personel Takip"
 else:
     baslik_metni = "SAYAR YAPI"
-    alt_metin = "Lojistik Kokpit"
+    alt_metin = "Canlı Lojistik Radarı"
 
 # Üst Bar + Hamburger Çekmece Menüsü
 st.markdown(
@@ -3082,7 +3302,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# ÖZET VERİ RAPORU PENCERESİ
+# ÖZET VERİ RAPORU PENCERESİ (HAMBURGER MENÜDEN AÇILIR)
 # ==============================================================================
 if st.session_state.get("rapor_acik"):
     df_rapor_kaynak = df_sip.copy()
@@ -3137,6 +3357,7 @@ if st.session_state.get("rapor_acik"):
         df_donem = df_rapor_kaynak[
             df_rapor_kaynak["_donem_tuple"].apply(lambda x: x[2] if isinstance(x, tuple) else None) == secili_donem
         ]
+        # Bir önceki dönemle karşılaştırma göstergesi
         ay_listesi_sadece = [d for d in donem_secenekleri if d != "TÜM DÖNEMLER"]
         curr_idx = ay_listesi_sadece.index(secili_donem) if secili_donem in ay_listesi_sadece else -1
         if curr_idx >= 0 and (curr_idx + 1) < len(ay_listesi_sadece):
@@ -3169,13 +3390,13 @@ if st.session_state.get("rapor_acik"):
         onceki_sayi = len(df_onceki)
         fark = toplam_donem_sip - onceki_sayi
         if fark > 0:
-            delta_html = f'<span class="report-delta-pill" style="background:rgba(16,185,129,0.16); color:#34d399;">▲ +{fark} ({html.escape(onceki_donem_etiket)})</span>'
+            delta_html = f'<span class="report-delta-pill" style="background:rgba(16,185,129,0.14); color:#047857;">▲ +{fark} ({html.escape(onceki_donem_etiket)})</span>'
         elif fark < 0:
-            delta_html = f'<span class="report-delta-pill" style="background:rgba(244,63,94,0.16); color:#fb7185;">▼ {fark} ({html.escape(onceki_donem_etiket)})</span>'
+            delta_html = f'<span class="report-delta-pill" style="background:rgba(239,68,68,0.13); color:#b91c1c;">▼ {fark} ({html.escape(onceki_donem_etiket)})</span>'
         else:
-            delta_html = f'<span class="report-delta-pill" style="background:rgba(148,163,184,0.15); color:#94a3b8;">= Sabit ({html.escape(onceki_donem_etiket)})</span>'
+            delta_html = f'<span class="report-delta-pill" style="background:rgba(100,116,139,0.12); color:#475569;">= Sabit ({html.escape(onceki_donem_etiket)})</span>'
     else:
-        delta_html = f'<span class="report-delta-pill" style="background:rgba(6,182,212,0.15); color:#22d3ee;">Genel Pay %{genel_pay}</span>'
+        delta_html = f'<span class="report-delta-pill" style="background:rgba(0,82,255,0.10); color:#0052ff;">Genel Pay %{genel_pay}</span>'
 
     def seri_hazirla(col_name: str, bos_etiket: str = "Belirtilmemiş"):
         if df_donem.empty or col_name not in df_donem.columns:
@@ -3189,28 +3410,28 @@ if st.session_state.get("rapor_acik"):
     veren_dagilim = seri_hazirla("siparis_veren", "Belirtilmemiş")
     musteri_dagilim = seri_hazirla("musteri", "Belirtilmemiş")
 
-    palet_op = ["#06b6d4", "#10b981", "#f59e0b", "#3b82f6", "#a78bfa", "#f43f5e", "#64748b"]
-    palet_firma = ["#06b6d4", "#3b82f6", "#22d3ee", "#60a5fa", "#818cf8", "#38bdf8"]
-    palet_personel = ["#10b981", "#34d399", "#2dd4bf", "#22d3ee", "#3b82f6", "#a78bfa"]
-    palet_musteri = ["#f59e0b", "#fbbf24", "#fb923c", "#06b6d4", "#a78bfa", "#10b981"]
+    palet_op = ["#0052ff", "#10b981", "#f97316", "#0284c7", "#7c3aed", "#ef4444", "#475569"]
+    palet_firma = ["#0052ff", "#0ea5e9", "#2563eb", "#0284c7", "#3b82f6", "#6366f1"]
+    palet_personel = ["#10b981", "#059669", "#0d9488", "#14b8a6", "#0284c7", "#0052ff"]
+    palet_musteri = ["#f97316", "#ea580c", "#d97706", "#0052ff", "#7c3aed", "#059669"]
 
     rapor_govde_html = (
         f'<div class="report-summary-strip">'
         f'<div class="report-mini-kpi"><div class="report-mini-lbl">Dönem Toplamı</div><div class="report-mini-val">{toplam_donem_sip}</div><span class="report-mini-sub">Genel %{genel_pay}</span></div>'
-        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Tamamlanan</div><div class="report-mini-val" style="color:#34d399;">{donem_tamam}</div><span class="report-mini-sub" style="background:rgba(16,185,129,0.16); color:#34d399;">%{pay_tamam} Oran</span></div>'
-        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Devam Eden</div><div class="report-mini-val" style="color:#22d3ee;">{donem_aktif}</div><span class="report-mini-sub" style="background:rgba(6,182,212,0.16); color:#22d3ee;">%{pay_aktif} Oran</span></div>'
+        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Tamamlanan</div><div class="report-mini-val" style="color:#059669;">{donem_tamam}</div><span class="report-mini-sub" style="background:rgba(16,185,129,0.12); color:#047857;">%{pay_tamam} Oran</span></div>'
+        f'<div class="report-mini-kpi"><div class="report-mini-lbl">Devam Eden</div><div class="report-mini-val" style="color:#0052ff;">{donem_aktif}</div><span class="report-mini-sub" style="background:rgba(0,82,255,0.10); color:#0052ff;">%{pay_aktif} Oran</span></div>'
         f'</div>'
         f'<div class="report-compare-card">'
         f'<div class="report-compare-head"><span>Dönem Tamamlanma & Hacim Dengesi</span>{delta_html}</div>'
         f'<div class="report-stack-bar">'
-        f'<div class="report-stack-seg" style="width:{pay_tamam}%; background:#10b981;" title="Tamamlanan %{pay_tamam}"></div>'
-        f'<div class="report-stack-seg" style="width:{pay_aktif}%; background:#06b6d4;" title="Devam Eden %{pay_aktif}"></div>'
-        f'<div class="report-stack-seg" style="width:{pay_iptal}%; background:#475569;" title="Diğer/İptal %{pay_iptal}"></div>'
+        f'<div class="report-stack-seg" style="width:{pay_tamam}%; background:linear-gradient(90deg,#10b981,#059669);" title="Tamamlanan %{pay_tamam}"></div>'
+        f'<div class="report-stack-seg" style="width:{pay_aktif}%; background:linear-gradient(90deg,#0052ff,#38bdf8);" title="Devam Eden %{pay_aktif}"></div>'
+        f'<div class="report-stack-seg" style="width:{pay_iptal}%; background:#cbd5e1;" title="Diğer/İptal %{pay_iptal}"></div>'
         f'</div>'
         f'<div class="report-stack-legend">'
         f'<span><i class="legend-dot" style="background:#10b981;"></i>Tamam %{pay_tamam}</span>'
-        f'<span><i class="legend-dot" style="background:#06b6d4;"></i>Aktif %{pay_aktif}</span>'
-        f'<span><i class="legend-dot" style="background:#64748b;"></i>Diğer %{pay_iptal} ({donem_iptal})</span>'
+        f'<span><i class="legend-dot" style="background:#0052ff;"></i>Aktif %{pay_aktif}</span>'
+        f'<span><i class="legend-dot" style="background:#94a3b8;"></i>Diğer %{pay_iptal} ({donem_iptal})</span>'
         f'</div>'
         f'</div>'
         + haftalik_gunluk_nabiz_html(df_donem)
@@ -3276,7 +3497,7 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
     st.stop()
 
 # ==============================================================================
-# ÜST BÖLGE: 3'LÜ TELEMETRİ KPI KARTLARI
+# ÜST BÖLGE: 3'LÜ KPI KARTLARI
 # ==============================================================================
 kpi_toplam = max(tamamlandi_siparis + onay_bekleyen + sevk_bekleyen, 1)
 pct_tamam = int(round((tamamlandi_siparis / kpi_toplam) * 100))
@@ -3310,7 +3531,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# ÜST BÖLGE: ARAMA & FİLTRE ÇUBUĞU
+# ÜST BÖLGE: 2) ARAMA & FİLTRE ÇUBUĞU
 # ==============================================================================
 op_listesi = ["[TÜMÜ]"] + sorted(df_sip["operasyon"].dropna().unique().tolist())
 firma_listesi = ["[TÜMÜ]"] + sorted(df_sip["firma"].dropna().unique().tolist())
@@ -3399,7 +3620,7 @@ if flash_msg:
     st.session_state.flash_mesaj = None
 
 # ==============================================================================
-# FİLTRELEME + AKIŞ ŞERİDİ + KAYDIRILABİLİR SİPARİŞ LİSTESİ
+# FİLTRELEME + SABİT AKIŞ ŞERİDİ + ALTINDA KAYDIRMALI LİSTE
 # ==============================================================================
 filtered = df_sip
 
@@ -3444,7 +3665,7 @@ if toplam_filtrelenen == 0:
         '<div class="empty-state-box">'
         '<div class="empty-state-icon">📡</div>'
         '<div class="empty-state-title">Kriterlere Uygun Kayıt Bulunamadı</div>'
-        '<div class="empty-state-desc">Arama terimini değiştirebilir veya aktif filtreleri sıfırlayabilirsiniz.</div>'
+        '<div class="empty-state-desc">Arama terimini değiştirebilir veya aktif filtreleri tek dokunuşla sıfırlayabilirsiniz.</div>'
         '</div>',
         unsafe_allow_html=True
     )
