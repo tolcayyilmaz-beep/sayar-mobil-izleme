@@ -22,6 +22,8 @@ if os.environ.get("STREAMLIT_SECRETS") and not os.path.exists(".streamlit/secret
 
 NTFY_TOPIC = "sayar_yapi_kamyon_2026x"
 RAILWAY_DEFAULT_DB_URL = "postgresql://postgres:vRnqPZifPAhgHJkVconMThDtIillFNFN@trolley.proxy.rlwy.net:41607/railway"
+AUTH_STORAGE_KEY = "sy_mobil_auth_token_v1"
+AUTH_COOKIE_NAME = "sy_mobil_auth_v1"
 
 
 @st.cache_data(show_spinner=False)
@@ -52,7 +54,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# iOS Ana Ekran İkonu + SPA Link Yakalayıcı + Canlı Saat + Akış Yüksekliği + Tek Kart Açık (Accordion)
+# iOS Ana Ekran İkonu + Kalıcı Oturum Senkronizasyonu + SPA Link Yakalayıcı + Canlı Saat + Akış Yüksekliği + Accordion
 logo_hedef_url = ""
 try:
     if "LOGO_URL" in st.secrets:
@@ -71,6 +73,9 @@ components.html(
         const win = window.parent;
         const head = doc.head || doc.getElementsByTagName('head')[0];
         const logoUrl = {json.dumps(logo_hedef_url)};
+        const STORAGE_KEY = {json.dumps(AUTH_STORAGE_KEY)};
+        const COOKIE_NAME = {json.dumps(AUTH_COOKIE_NAME)};
+
         if (head && logoUrl) {{
             doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
             const l1 = doc.createElement('link');
@@ -80,6 +85,86 @@ components.html(
             head.appendChild(l1);
         }}
 
+        function getCookie(name) {{
+            try {{
+                const prefix = name + '=';
+                const parts = (doc.cookie || '').split(';');
+                for (let i = 0; i < parts.length; i++) {{
+                    const item = parts[i].trim();
+                    if (item.indexOf(prefix) === 0) {{
+                        return decodeURIComponent(item.substring(prefix.length));
+                    }}
+                }}
+            }} catch (_) {{}}
+            return '';
+        }}
+
+        function setCookie(name, val, days) {{
+            try {{
+                const maxAge = days * 86400;
+                const secureFlag = (win.location && win.location.protocol === 'https:') ? '; Secure' : '';
+                doc.cookie = name + '=' + encodeURIComponent(val) + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax' + secureFlag;
+            }} catch (_) {{}}
+        }}
+
+        function clearCookie(name) {{
+            try {{
+                doc.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax';
+            }} catch (_) {{}}
+        }}
+
+        function readStoredToken() {{
+            let tok = '';
+            try {{
+                tok = win.localStorage.getItem(STORAGE_KEY) || '';
+            }} catch (_) {{}}
+            if (!tok) {{
+                tok = getCookie(COOKIE_NAME) || '';
+            }}
+            return tok;
+        }}
+
+        function writeStoredToken(tok) {{
+            if (!tok) return;
+            try {{
+                win.localStorage.setItem(STORAGE_KEY, tok);
+            }} catch (_) {{}}
+            setCookie(COOKIE_NAME, tok, 90);
+        }}
+
+        function removeStoredToken() {{
+            try {{
+                win.localStorage.removeItem(STORAGE_KEY);
+            }} catch (_) {{}}
+            clearCookie(COOKIE_NAME);
+        }}
+
+        // Çıkış veya geçersiz token durumunda tarayıcı depolamasını temizle, aksi halde URL token'ını kalıcı hale getir
+        try {{
+            const urlObj = new URL(win.location.href);
+            const isLogout = urlObj.searchParams.get('action') === 'logout';
+            const clearAuth = urlObj.searchParams.get('clear_auth') === '1';
+            const urlTok = urlObj.searchParams.get('token') || '';
+
+            if (isLogout || clearAuth) {{
+                removeStoredToken();
+                if (clearAuth) {{
+                    urlObj.searchParams.delete('clear_auth');
+                    win.history.replaceState({{}}, '', urlObj.toString());
+                }}
+            }} else if (urlTok) {{
+                writeStoredToken(urlTok);
+            }} else {{
+                const savedTok = readStoredToken();
+                if (savedTok) {{
+                    urlObj.searchParams.set('token', savedTok);
+                    win.history.replaceState({{}}, '', urlObj.toString());
+                    win.dispatchEvent(new PopStateEvent('popstate'));
+                }}
+            }}
+        }} catch (_) {{}}
+
+        // SPA link tıklamalarında aktif token'ı otomatik koru (çıkış hariç)
         if (!win.__spaLinkHooked) {{
             win.__spaLinkHooked = true;
             doc.addEventListener('click', function(e) {{
@@ -88,8 +173,23 @@ components.html(
                 e.preventDefault();
                 const href = a.getAttribute('href');
                 if (!href) return;
-                win.history.pushState({{}}, '', href);
-                win.dispatchEvent(new PopStateEvent('popstate'));
+                try {{
+                    const targetUrl = new URL(href, win.location.href);
+                    if (targetUrl.searchParams.get('action') === 'logout') {{
+                        removeStoredToken();
+                    }} else if (!targetUrl.searchParams.get('token')) {{
+                        const savedTok = readStoredToken();
+                        if (savedTok) {{
+                            targetUrl.searchParams.set('token', savedTok);
+                        }}
+                    }}
+                    const finalHref = targetUrl.pathname + targetUrl.search + targetUrl.hash;
+                    win.history.pushState({{}}, '', finalHref);
+                    win.dispatchEvent(new PopStateEvent('popstate'));
+                }} catch (_) {{
+                    win.history.pushState({{}}, '', href);
+                    win.dispatchEvent(new PopStateEvent('popstate'));
+                }}
             }}, true);
         }}
 
@@ -1377,9 +1477,68 @@ def get_pg_connection():
 
 
 def _imza_anahtari():
-    if "DB_SECRET_KEY" in st.secrets and str(st.secrets["DB_SECRET_KEY"]).strip():
-        return str(st.secrets["DB_SECRET_KEY"]).encode("utf-8")
-    return str(st.secrets["APP_PASSWORD"]).encode("utf-8")
+    try:
+        if "DB_SECRET_KEY" in st.secrets and str(st.secrets["DB_SECRET_KEY"]).strip():
+            return str(st.secrets["DB_SECRET_KEY"]).encode("utf-8")
+        if "APP_PASSWORD" in st.secrets and str(st.secrets["APP_PASSWORD"]).strip():
+            return str(st.secrets["APP_PASSWORD"]).encode("utf-8")
+    except Exception:
+        pass
+    env_key = os.environ.get("DB_SECRET_KEY") or os.environ.get("APP_PASSWORD") or "sayar_yapi_fallback_key_2026"
+    return str(env_key).encode("utf-8")
+
+
+def tarayici_oturum_senkronize_et(token_degeri: str = "", temizle: bool = False):
+    """Beni Hatırla jetonunu tarayıcı localStorage ve çerezine yazar veya siler."""
+    components.html(
+        f"""
+        <script>
+        (function() {{
+            const win = window.parent;
+            const doc = window.parent.document;
+            const STORAGE_KEY = {json.dumps(AUTH_STORAGE_KEY)};
+            const COOKIE_NAME = {json.dumps(AUTH_COOKIE_NAME)};
+            const tokenVal = {json.dumps(token_degeri or "")};
+            const shouldClear = {json.dumps(bool(temizle))};
+            const secureFlag = (win.location && win.location.protocol === 'https:') ? '; Secure' : '';
+
+            if (shouldClear || !tokenVal) {{
+                try {{ win.localStorage.removeItem(STORAGE_KEY); }} catch (_) {{}}
+                try {{ doc.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax'; }} catch (_) {{}}
+            }} else {{
+                try {{ win.localStorage.setItem(STORAGE_KEY, tokenVal); }} catch (_) {{}}
+                try {{
+                    doc.cookie = COOKIE_NAME + '=' + encodeURIComponent(tokenVal) + '; Max-Age=' + (90 * 86400) + '; Path=/; SameSite=Lax' + secureFlag;
+                }} catch (_) {{}}
+            }}
+        }})();
+        </script>
+        """,
+        height=0,
+        width=0
+    )
+
+
+def tarayici_cerezinden_token_oku() -> str:
+    """Streamlit context headers/cookies üzerinden varsa kalıcı çerez token'ını okur."""
+    try:
+        if hasattr(st, "context") and hasattr(st.context, "cookies"):
+            c_val = st.context.cookies.get(AUTH_COOKIE_NAME, "")
+            if c_val:
+                return str(c_val).strip()
+    except Exception:
+        pass
+    try:
+        if hasattr(st, "context") and hasattr(st.context, "headers"):
+            raw_cookie = str(st.context.headers.get("cookie") or st.context.headers.get("Cookie") or "")
+            if raw_cookie:
+                for parca in raw_cookie.split(";"):
+                    parca = parca.strip()
+                    if parca.startswith(f"{AUTH_COOKIE_NAME}="):
+                        return requests.utils.unquote(parca.split("=", 1)[1].strip())
+    except Exception:
+        pass
+    return ""
 
 
 def onay_kararini_veritabanina_yaz(siparis_no: int, karar: str, aciklama: str = ""):
@@ -1456,7 +1615,9 @@ def token_olustur(yetki_tipi, yetki_deger, gun=90):
 
 def token_dogrula(token_str):
     try:
-        payload_b64, sig = token_str.split(".", 1)
+        if not token_str or "." not in token_str:
+            return None, None
+        payload_b64, sig = token_str.strip().split(".", 1)
         expected_sig = hmac.new(_imza_anahtari(), payload_b64.encode("utf-8"), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, expected_sig):
             return None, None
@@ -1484,19 +1645,33 @@ def check_password():
         st.session_state.active_token = ""
         st.session_state.onay_inceleme_sip_no = None
         st.query_params.clear()
+        st.query_params["clear_auth"] = "1"
         st.rerun()
 
+    # Oturum açık olsa bile URL'de token kaybolmuşsa (örn. Ana Ekrana Ekle kısayolu açıldığında) geri yükle
+    if st.session_state.authenticated and st.session_state.get("active_token"):
+        if st.query_params.get("token", "") != st.session_state.active_token:
+            st.query_params["token"] = st.session_state.active_token
+
     if not st.session_state.authenticated:
-        url_token = st.query_params.get("token", "")
-        if url_token:
-            t_tip, t_deger = token_dogrula(url_token)
+        aday_token = str(st.query_params.get("token") or "").strip()
+        if not aday_token:
+            aday_token = tarayici_cerezinden_token_oku()
+
+        if aday_token:
+            t_tip, t_deger = token_dogrula(aday_token)
             if t_tip:
                 st.session_state.authenticated = True
                 st.session_state.yetki_tipi = t_tip
                 st.session_state.yetki_deger = t_deger
-                st.session_state.active_token = url_token
+                st.session_state.active_token = aday_token
+                if st.query_params.get("token", "") != aday_token:
+                    st.query_params["token"] = aday_token
+                tarayici_oturum_senkronize_et(token_degeri=aday_token, temizle=False)
             else:
                 st.query_params.pop("token", None)
+                st.query_params["clear_auth"] = "1"
+                tarayici_oturum_senkronize_et(temizle=True)
 
     url_musteri = st.query_params.get("musteri", "")
     url_veren = st.query_params.get("veren", "")
@@ -1553,12 +1728,16 @@ def check_password():
                 st.session_state.authenticated = True
                 st.session_state.yetki_tipi = basarili_tip
                 st.session_state.yetki_deger = basarili_deger
+                st.query_params.pop("clear_auth", None)
                 if beni_hatirla:
                     yeni_token = token_olustur(basarili_tip, basarili_deger, gun=90)
                     st.session_state.active_token = yeni_token
                     st.query_params["token"] = yeni_token
+                    tarayici_oturum_senkronize_et(token_degeri=yeni_token, temizle=False)
                 else:
                     st.session_state.active_token = ""
+                    st.query_params.pop("token", None)
+                    tarayici_oturum_senkronize_et(temizle=True)
                 st.rerun()
             else:
                 st.error("Hatalı erişim şifresi!")
