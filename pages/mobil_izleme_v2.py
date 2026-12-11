@@ -2543,14 +2543,66 @@ div[data-testid="stForm"] button[kind="primaryFormSubmit"]:active {
     margin-bottom: 9px;
 }
 
-.user-kpi-box {
+a.user-kpi-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
     background: linear-gradient(180deg, #ffffff 0%, #eff4fa 100%);
     border: 1px solid rgba(255, 255, 255, 0.95);
-    outline: 1px solid rgba(15, 23, 42, 0.08);
+    outline: 1px solid rgba(15, 23, 42, 0.09);
     border-radius: 10px;
     padding: 7px 8px;
     text-align: center;
     box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.14s ease, outline-color 0.14s ease, box-shadow 0.14s ease;
+    cursor: pointer;
+}
+
+a.user-kpi-box:active {
+    transform: scale(0.96);
+}
+
+a.user-kpi-box.is-selected {
+    background: linear-gradient(180deg, #f8fbff 0%, #e4eeff 100%);
+    outline: 1.8px solid #1d4ed8;
+    box-shadow: 0 6px 16px -4px rgba(29, 78, 216, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+a.user-kpi-box.is-selected.is-online-kpi {
+    background: linear-gradient(180deg, #f3fdf9 0%, #dcfce7 100%);
+    outline: 1.8px solid #10b981;
+    box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+a.tbl-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffffff 0%, #e8f0fe 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(29, 78, 216, 0.26);
+    color: #1d4ed8 !important;
+    text-decoration: none !important;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.13s ease, background 0.13s ease;
+}
+
+a.tbl-edit-btn:active {
+    transform: scale(0.93);
+}
+
+a.tbl-edit-btn.is-editing {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+    color: #ffffff !important;
+    outline-color: #1d4ed8;
 }
 
 .user-kpi-lbl {
@@ -3746,6 +3798,22 @@ if st.query_params.get("action") == "reset":
     st.query_params.pop("action", None)
     st.rerun()
 
+if "kul_filtre" in st.query_params:
+    kf_val = st.query_params.get("kul_filtre", "").strip().upper()
+    if kf_val in ("TUMU", "ONLINE", "AKTIF"):
+        st.session_state.kul_liste_filtre = kf_val
+    st.query_params.pop("kul_filtre", None)
+    st.rerun()
+
+if "duzenle_kul" in st.query_params:
+    dk_val = st.query_params.get("duzenle_kul", "").strip()
+    if dk_val == "0":
+        st.session_state.duzenlenen_kul_id = None
+    elif dk_val.isdigit():
+        st.session_state.duzenlenen_kul_id = int(dk_val)
+    st.query_params.pop("duzenle_kul", None)
+    st.rerun()
+
 if "kullanicilar" in st.query_params:
     kul_val = st.query_params.get("kullanicilar", "").strip()
     if st.session_state.get("yetki_tipi") == "YONETICI":
@@ -3753,6 +3821,7 @@ if "kullanicilar" in st.query_params:
         if st.session_state.kullanicilar_acik:
             st.session_state.rapor_acik = False
             st.session_state.onay_inceleme_sip_no = None
+            st.session_state.duzenlenen_kul_id = None
     else:
         st.session_state.kullanicilar_acik = False
     st.query_params.pop("kullanicilar", None)
@@ -4549,6 +4618,11 @@ st.markdown(
 # KULLANICILAR & YETKİ YÖNETİMİ PENCERESİ (HAMBURGER MENÜDEN AÇILIR)
 # ==============================================================================
 if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
+    if "kul_liste_filtre" not in st.session_state:
+        st.session_state.kul_liste_filtre = "TUMU"
+    if "duzenlenen_kul_id" not in st.session_state:
+        st.session_state.duzenlenen_kul_id = None
+
     st.markdown(
         f'<div class="report-console">'
         f'<div class="report-console-head">'
@@ -4592,22 +4666,22 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
             if y_tum_sip:
                 y_kapsam_tip = "TUMU"
                 y_kapsam_val = ""
-                st.caption("Tüm siparişler açık olduğu için Firma / Satıcı kısıtlaması uygulanmayacak.")
+                st.caption("Tüm siparişler açık olduğu için Müşteri / Sipariş Veren kısıtlaması uygulanmayacak.")
             else:
                 kapsam_tur_etiket = st.radio(
-                    "Kayıt Görünürlük Kapsamı (Firma / Satıcı)",
-                    ["Firma (Tedarikçi)", "Sipariş Veren (Satıcı / Personel)"],
+                    "Kapsam Türü",
+                    ["Müşteri", "Sipariş Veren (Satıcı / Personel)"],
                     horizontal=True,
                     key="yeni_kul_kapsam_tur"
                 )
-                if kapsam_tur_etiket.startswith("Firma"):
-                    y_kapsam_tip = "FIRMA"
-                    secenek_havuzu = tum_firmalar_secenek
-                    alan_baslik = "Firma İsmi Seçin veya Manuel Yazın"
+                if kapsam_tur_etiket == "Müşteri":
+                    y_kapsam_tip = "MUSTERI"
+                    secenek_havuzu = tum_musteriler_secenek
+                    alan_baslik = "Müşteri Seçin veya Manuel Yazın"
                 else:
                     y_kapsam_tip = "SIPARIS_VEREN"
                     secenek_havuzu = tum_verenler_secenek
-                    alan_baslik = "Sipariş Veren İsmi Seçin veya Manuel Yazın"
+                    alan_baslik = "Sipariş Veren Seçin veya Manuel Yazın"
 
                 col_ks1, col_ks2 = st.columns([3, 2])
                 with col_ks1:
@@ -4662,176 +4736,66 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
                 zengin_kullanicilar.append((k_item, bilgi))
 
             toplam_kul_sayisi = len(zengin_kullanicilar)
-            online_listesi = [(k, b) for k, b in zengin_kullanicilar if b["online"]]
-            online_sayisi = len(online_listesi)
+            online_sayisi = sum(1 for _, b in zengin_kullanicilar if b["online"])
             aktif_hesap_sayisi = sum(1 for k, _ in zengin_kullanicilar if k.get("aktif", True))
 
-            # 1) Üst Özet Metrik Şeridi
+            aktif_filtre = st.session_state.get("kul_liste_filtre", "TUMU")
+            cls_f_tumu = " is-selected" if aktif_filtre == "TUMU" else ""
+            cls_f_online = " is-selected is-online-kpi" if aktif_filtre == "ONLINE" else ""
+            cls_f_aktif = " is-selected" if aktif_filtre == "AKTIF" else ""
+
+            # 1) Tıklanabilir KPI Filtre Kartları (Sadece seçili listeyi gösterir)
             st.markdown(
                 f'<div class="user-kpi-strip">'
-                f'<div class="user-kpi-box"><div class="user-kpi-lbl">Toplam Hesap</div><div class="user-kpi-val">{toplam_kul_sayisi}</div></div>'
-                f'<div class="user-kpi-box" style="outline-color:rgba(16,185,129,0.32);"><div class="user-kpi-lbl" style="color:#047857;">Şu An Online</div><div class="user-kpi-val" style="color:#059669;">{online_sayisi}</div></div>'
-                f'<div class="user-kpi-box"><div class="user-kpi-lbl">Aktif Yetkili</div><div class="user-kpi-val" style="color:#1d4ed8;">{aktif_hesap_sayisi}</div></div>'
+                f'<a data-spa="1" href="?kul_filtre=TUMU{token_param}" target="_self" class="user-kpi-box{cls_f_tumu}">'
+                f'<div class="user-kpi-lbl">Toplam Hesap</div><div class="user-kpi-val">{toplam_kul_sayisi}</div>'
+                f'</a>'
+                f'<a data-spa="1" href="?kul_filtre=ONLINE{token_param}" target="_self" class="user-kpi-box{cls_f_online}">'
+                f'<div class="user-kpi-lbl" style="color:#047857;">Şu An Online</div><div class="user-kpi-val" style="color:#059669;">{online_sayisi}</div>'
+                f'</a>'
+                f'<a data-spa="1" href="?kul_filtre=AKTIF{token_param}" target="_self" class="user-kpi-box{cls_f_aktif}">'
+                f'<div class="user-kpi-lbl">Aktif Hesap</div><div class="user-kpi-val" style="color:#1d4ed8;">{aktif_hesap_sayisi}</div>'
+                f'</a>'
                 f'</div>',
                 unsafe_allow_html=True
             )
 
-            # 2) Yönetici Canlı Online Kullanıcılar Listesi (Son Giriş Saati Dahil)
-            if online_listesi:
-                online_satirlar_html = []
-                for ok_item, ok_bilgi in online_listesi:
-                    o_ad = str(ok_item.get("kullanici_adi") or "-")
-                    o_yetki = str(ok_item.get("yetki") or "KULLANICI").upper()
-                    o_tum = True if o_yetki == "YONETICI" else bool(ok_item.get("tum_siparisleri_gorebilir"))
-                    o_ktip = str(ok_item.get("kapsam_tipi") or "TUMU").upper()
-                    o_kdeger = str(ok_item.get("kapsam_deger") or "").strip()
-
-                    harfler = "".join([p[0] for p in o_ad.split()[:2]]).upper() or "K"
-                    av_cls = "" if o_yetki == "YONETICI" else " is-user"
-
-                    if o_yetki == "YONETICI":
-                        alt_rol = "Yönetici · Tam Yetki"
-                    elif o_tum:
-                        alt_rol = "Kullanıcı · Tüm Siparişler"
-                    else:
-                        tur_etiket = "Firma" if o_ktip == "FIRMA" else ("Satıcı/Veren" if o_ktip == "SIPARIS_VEREN" else "Müşteri")
-                        alt_rol = f"{tur_etiket}: {o_kdeger or '-'}"
-
-                    online_satirlar_html.append(
-                        f'<div class="online-user-row">'
-                        f'<div class="online-user-left">'
-                        f'<div class="user-avatar-circle{av_cls}">{html.escape(harfler)}<span class="avatar-online-dot"></span></div>'
-                        f'<div class="online-user-info">'
-                        f'<div class="online-user-name">{html.escape(o_ad)}</div>'
-                        f'<div class="online-user-role">{html.escape(alt_rol)}</div>'
-                        f'</div>'
-                        f'</div>'
-                        f'<div class="online-user-right">'
-                        f'<span class="online-live-badge"><span class="live-dot-core"></span>ONLINE</span>'
-                        f'<span class="online-time-chip">Giriş: {html.escape(ok_bilgi["giris_ana"])}</span>'
-                        f'</div>'
-                        f'</div>'
-                    )
-
-                online_govde_html = f'<div class="online-user-list">{"".join(online_satirlar_html)}</div>'
+            # 2) Seçili KPI Filtresine Göre Listeyi Süz
+            if aktif_filtre == "ONLINE":
+                gosterilecek_liste = [(k, b) for k, b in zengin_kullanicilar if b["online"]]
+                liste_baslik = f"🟢 Şu An Online Kullanıcılar ({len(gosterilecek_liste)})"
+            elif aktif_filtre == "AKTIF":
+                gosterilecek_liste = [(k, b) for k, b in zengin_kullanicilar if k.get("aktif", True)]
+                liste_baslik = f"✅ Aktif Hesaplar ({len(gosterilecek_liste)})"
             else:
-                online_govde_html = (
-                    '<div style="font-size:11px; color:#475569; padding:4px 2px; font-weight:600;">'
-                    'Şu anda aktif oturumu açık kullanıcı bulunmuyor.'
-                    '</div>'
-                )
+                gosterilecek_liste = zengin_kullanicilar
+                liste_baslik = f"📋 Tüm Kullanıcılar ({len(gosterilecek_liste)})"
 
-            st.markdown(
-                f'<div class="online-radar-card">'
-                f'<div class="online-radar-head">'
-                f'<span class="online-radar-title"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>ONLINE KULLANICILAR</span>'
-                f'<span class="online-radar-sub">{online_sayisi} Çevrimiçi</span>'
-                f'</div>'
-                f'{online_govde_html}'
-                f'</div>',
-                unsafe_allow_html=True
-            )
+            # 3) Satırdaki "Düzenle" Butonuna Basıldıysa Seçili Kullanıcının Düzenleme Formunu Üstte Aç
+            duzenlenen_id = st.session_state.get("duzenlenen_kul_id")
+            if duzenlenen_id is not None:
+                secili_duz_kayit = next((k for k, _ in zengin_kullanicilar if int(k["id"]) == int(duzenlenen_id)), None)
+                if secili_duz_kayit is None:
+                    st.session_state.duzenlenen_kul_id = None
+                else:
+                    k_id = int(secili_duz_kayit["id"])
+                    k_ad = str(secili_duz_kayit.get("kullanici_adi") or "-")
+                    k_yetki = str(secili_duz_kayit.get("yetki") or "KULLANICI").upper()
+                    k_aktif = bool(secili_duz_kayit.get("aktif", True))
+                    k_onay = True if k_yetki == "YONETICI" else bool(secili_duz_kayit.get("onay_verebilir"))
+                    k_tum = True if k_yetki == "YONETICI" else bool(secili_duz_kayit.get("tum_siparisleri_gorebilir"))
+                    k_rapor = True if k_yetki == "YONETICI" else bool(secili_duz_kayit.get("rapor_gorebilir"))
+                    k_ktip = str(secili_duz_kayit.get("kapsam_tipi") or "TUMU").upper()
+                    k_kdeger = str(secili_duz_kayit.get("kapsam_deger") or "").strip()
 
-            # 3) Profesyonel Kurumsal Kullanıcılar Tablosu
-            tablo_satirlar_html = []
-            for k_item, k_bilgi in zengin_kullanicilar:
-                k_ad = str(k_item.get("kullanici_adi") or "-")
-                k_yetki = str(k_item.get("yetki") or "KULLANICI").upper()
-                k_aktif = bool(k_item.get("aktif", True))
-                k_onay = True if k_yetki == "YONETICI" else bool(k_item.get("onay_verebilir"))
-                k_tum = True if k_yetki == "YONETICI" else bool(k_item.get("tum_siparisleri_gorebilir"))
-                k_rapor = True if k_yetki == "YONETICI" else bool(k_item.get("rapor_gorebilir"))
-                k_ktip = str(k_item.get("kapsam_tipi") or "TUMU").upper()
-                k_kdeger = str(k_item.get("kapsam_deger") or "").strip()
-
-                harfler = "".join([p[0] for p in k_ad.split()[:2]]).upper() or "K"
-                av_cls = " is-inactive" if not k_aktif else ("" if k_yetki == "YONETICI" else " is-user")
-                online_dot_html = '<span class="avatar-online-dot"></span>' if k_bilgi["online"] else ""
-
-                row_cls = ""
-                if not k_aktif:
-                    row_cls = "is-row-inactive"
-                elif k_bilgi["online"]:
-                    row_cls = "is-row-online"
-
-                role_cls = "admin" if k_yetki == "YONETICI" else "user"
-                role_txt = "YÖNETİCİ" if k_yetki == "YONETICI" else "KULLANICI"
-
-                if k_yetki == "YONETICI":
-                    yetki_rozetleri = (
-                        '<span class="user-perm-tag on">Tam Yetki</span>'
-                        '<span class="user-perm-tag on">Onay</span>'
-                        '<span class="user-perm-tag on">Rapor</span>'
+                    st.markdown(
+                        f'<div class="report-console-head" style="margin-top:2px; padding:6px 4px;">'
+                        f'<div class="report-console-title" style="font-size:12.5px;"><span>✏️ Kullanıcı Düzenle:</span><span class="report-period-badge">{html.escape(k_ad)}</span></div>'
+                        f'<a data-spa="1" href="?duzenle_kul=0{token_param}" target="_self" class="close-review-link" title="Düzenlemeyi Kapat">✕</a>'
+                        f'</div>',
+                        unsafe_allow_html=True
                     )
-                else:
-                    yetki_rozetleri = ""
-                    if k_tum:
-                        yetki_rozetleri += '<span class="user-perm-tag on">Tüm Siparişler</span>'
-                    else:
-                        tur_ad = "Firma" if k_ktip == "FIRMA" else ("Satıcı" if k_ktip == "SIPARIS_VEREN" else "Müşteri")
-                        yetki_rozetleri += f'<span class="user-perm-tag scope">{html.escape(tur_ad)}: {html.escape(k_kdeger or "-")}</span>'
-                    if k_onay:
-                        yetki_rozetleri += '<span class="user-perm-tag on">Onay</span>'
-                    if k_rapor:
-                        yetki_rozetleri += '<span class="user-perm-tag on">Rapor</span>'
 
-                if not k_aktif:
-                    durum_rozet = '<span class="status-badge-passive">● PASİF</span>'
-                elif k_bilgi["online"]:
-                    durum_rozet = '<span class="status-badge-online"><span class="live-dot-core"></span>ONLINE</span>'
-                else:
-                    durum_rozet = '<span class="status-badge-offline">○ Çevrimdışı</span>'
-
-                tablo_satirlar_html.append(
-                    f'<tr class="{row_cls}">'
-                    f'<td>'
-                    f'<div class="tbl-user-cell">'
-                    f'<div class="user-avatar-circle{av_cls}">{html.escape(harfler)}{online_dot_html}</div>'
-                    f'<div class="tbl-user-meta">'
-                    f'<span class="tbl-user-title">{html.escape(k_ad)}</span>'
-                    f'<span class="tbl-user-sub"><span class="user-role-pill {role_cls}" style="padding:1px 5px; font-size:8.2px;">{role_txt}</span></span>'
-                    f'</div>'
-                    f'</div>'
-                    f'</td>'
-                    f'<td><div class="user-perm-tags" style="margin-top:0;">{yetki_rozetleri}</div></td>'
-                    f'<td>'
-                    f'<div class="login-ts-box">'
-                    f'{durum_rozet}'
-                    f'<span class="login-ts-main">{html.escape(k_bilgi["giris_ana"])}</span>'
-                    f'<span class="login-ts-rel">{html.escape(k_bilgi["giris_goreli"])}</span>'
-                    f'</div>'
-                    f'</td>'
-                    f'</tr>'
-                )
-
-            st.markdown(
-                f'<div class="pro-user-table-wrap">'
-                f'<table class="pro-user-table">'
-                f'<thead><tr>'
-                f'<th>Kullanıcı & Rol</th>'
-                f'<th>Yetki & Kapsam</th>'
-                f'<th>Durum & Son Giriş</th>'
-                f'</tr></thead>'
-                f'<tbody>{"".join(tablo_satirlar_html)}</tbody>'
-                f'</table>'
-                f'</div>',
-                unsafe_allow_html=True
-            )
-
-            # 4) Her Kullanıcı İçin Düzenleme / Şifre / Silme İşlemleri
-            for k_item, k_bilgi in zengin_kullanicilar:
-                k_id = int(k_item["id"])
-                k_ad = str(k_item.get("kullanici_adi") or "-")
-                k_yetki = str(k_item.get("yetki") or "KULLANICI").upper()
-                k_aktif = bool(k_item.get("aktif", True))
-                k_onay = True if k_yetki == "YONETICI" else bool(k_item.get("onay_verebilir"))
-                k_tum = True if k_yetki == "YONETICI" else bool(k_item.get("tum_siparisleri_gorebilir"))
-                k_rapor = True if k_yetki == "YONETICI" else bool(k_item.get("rapor_gorebilir"))
-                k_ktip = str(k_item.get("kapsam_tipi") or "TUMU").upper()
-                k_kdeger = str(k_item.get("kapsam_deger") or "").strip()
-
-                durum_ikon = "🟢" if k_bilgi["online"] else ("⚪" if k_aktif else "🔴")
-                with st.expander(f"⚙️ {durum_ikon} Düzenle: {k_ad} ({k_bilgi['giris_ana']})", expanded=False):
                     d_yetki_sec = st.selectbox(
                         "Yetki Rolü",
                         ["Kullanıcı", "Yönetici"],
@@ -4862,19 +4826,19 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
                             default_tur_idx = 1 if k_ktip == "SIPARIS_VEREN" else 0
                             d_tur_etiket = st.radio(
                                 "Kapsam Türü",
-                                ["Firma (Tedarikçi)", "Sipariş Veren (Satıcı / Personel)"],
+                                ["Müşteri", "Sipariş Veren (Satıcı / Personel)"],
                                 index=default_tur_idx,
                                 horizontal=True,
                                 key=f"duz_tur_{k_id}"
                             )
-                            d_ktip = "FIRMA" if d_tur_etiket.startswith("Firma") else "SIPARIS_VEREN"
-                            havuz = tum_firmalar_secenek if d_ktip == "FIRMA" else tum_verenler_secenek
+                            d_ktip = "MUSTERI" if d_tur_etiket == "Müşteri" else "SIPARIS_VEREN"
+                            havuz = tum_musteriler_secenek if d_ktip == "MUSTERI" else tum_verenler_secenek
                             secenekler_list = ["[Manuel Yaz]"] + havuz
                             def_idx = secenekler_list.index(k_kdeger) if k_kdeger in secenekler_list else 0
 
                             dk1, dk2 = st.columns([3, 2])
                             with dk1:
-                                d_sec = st.selectbox("Firma / Sipariş Veren", secenekler_list, index=def_idx, key=f"duz_ksec_{k_id}")
+                                d_sec = st.selectbox("Müşteri / Sipariş Veren", secenekler_list, index=def_idx, key=f"duz_ksec_{k_id}")
                             with dk2:
                                 d_man = st.text_input("Manuel İsim", value="" if def_idx > 0 else k_kdeger, key=f"duz_kman_{k_id}")
                             d_kdeger = d_man.strip() if d_sec == "[Manuel Yaz]" else d_sec
@@ -4908,6 +4872,7 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
                                     rapor_gorebilir=d_rapor,
                                     aktif=d_aktif
                                 )
+                                st.session_state.duzenlenen_kul_id = None
                                 st.session_state.flash_mesaj = f"'{d_ad.strip()}' güncellendi."
                                 st.rerun()
                             except Exception as err:
@@ -4919,10 +4884,91 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
                             else:
                                 try:
                                     kullanici_sil(k_id)
+                                    st.session_state.duzenlenen_kul_id = None
                                     st.session_state.flash_mesaj = f"'{k_ad}' silindi."
                                     st.rerun()
                                 except Exception as err:
                                     st.error(f"Silme hatası: {err}")
+
+            # 4) Sade & Profesyonel Kullanıcı Tablosu (Yetki bilgileri yok, sağda Düzenle butonu var)
+            st.markdown(
+                f'<div class="feed-header-bar" style="margin-bottom:5px;">'
+                f'<span class="feed-count-pill"><strong>{html.escape(liste_baslik)}</strong></span>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+            if not gosterilecek_liste:
+                st.info("Bu filtreye uygun kullanıcı bulunmuyor.")
+            else:
+                tablo_satirlar_html = []
+                for k_item, k_bilgi in gosterilecek_liste:
+                    k_id = int(k_item["id"])
+                    k_ad = str(k_item.get("kullanici_adi") or "-")
+                    k_yetki = str(k_item.get("yetki") or "KULLANICI").upper()
+                    k_aktif = bool(k_item.get("aktif", True))
+
+                    harfler = "".join([p[0] for p in k_ad.split()[:2]]).upper() or "K"
+                    av_cls = " is-inactive" if not k_aktif else ("" if k_yetki == "YONETICI" else " is-user")
+                    online_dot_html = '<span class="avatar-online-dot"></span>' if k_bilgi["online"] else ""
+
+                    row_cls = ""
+                    if not k_aktif:
+                        row_cls = "is-row-inactive"
+                    elif k_bilgi["online"]:
+                        row_cls = "is-row-online"
+
+                    role_cls = "admin" if k_yetki == "YONETICI" else "user"
+                    role_txt = "YÖNETİCİ" if k_yetki == "YONETICI" else "KULLANICI"
+
+                    if not k_aktif:
+                        durum_rozet = '<span class="status-badge-passive">● PASİF</span>'
+                    elif k_bilgi["online"]:
+                        durum_rozet = '<span class="status-badge-online"><span class="live-dot-core"></span>ONLINE</span>'
+                    else:
+                        durum_rozet = '<span class="status-badge-offline">○ Çevrimdışı</span>'
+
+                    is_editing_now = (duzenlenen_id is not None and int(duzenlenen_id) == k_id)
+                    edit_cls = " is-editing" if is_editing_now else ""
+                    edit_href = f"?duzenle_kul={0 if is_editing_now else k_id}{token_param}"
+
+                    tablo_satirlar_html.append(
+                        f'<tr class="{row_cls}">'
+                        f'<td>'
+                        f'<div class="tbl-user-cell">'
+                        f'<div class="user-avatar-circle{av_cls}">{html.escape(harfler)}{online_dot_html}</div>'
+                        f'<div class="tbl-user-meta">'
+                        f'<span class="tbl-user-title">{html.escape(k_ad)}</span>'
+                        f'<span class="tbl-user-sub"><span class="user-role-pill {role_cls}" style="padding:1px 5px; font-size:8.2px;">{role_txt}</span></span>'
+                        f'</div>'
+                        f'</div>'
+                        f'</td>'
+                        f'<td>'
+                        f'<div class="login-ts-box">'
+                        f'{durum_rozet}'
+                        f'<span class="login-ts-main">{html.escape(k_bilgi["giris_ana"])}</span>'
+                        f'<span class="login-ts-rel">{html.escape(k_bilgi["giris_goreli"])}</span>'
+                        f'</div>'
+                        f'</td>'
+                        f'<td style="text-align:right; width:1%;">'
+                        f'<a data-spa="1" href="{edit_href}" target="_self" class="tbl-edit-btn{edit_cls}">✏️ Düzenle</a>'
+                        f'</td>'
+                        f'</tr>'
+                    )
+
+                st.markdown(
+                    f'<div class="pro-user-table-wrap">'
+                    f'<table class="pro-user-table">'
+                    f'<thead><tr>'
+                    f'<th>Kullanıcı</th>'
+                    f'<th>Durum & Son Giriş</th>'
+                    f'<th style="text-align:right;">İşlem</th>'
+                    f'</tr></thead>'
+                    f'<tbody>{"".join(tablo_satirlar_html)}</tbody>'
+                    f'</table>'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
 
     st.stop()
 
