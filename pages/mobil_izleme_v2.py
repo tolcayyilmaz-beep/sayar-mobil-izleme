@@ -136,6 +136,25 @@ components.html(
             }}, true);
         }}
 
+        const LS_TOKEN_KEY = 'sy_auth_token_v1';
+        try {{
+            const urlObj = new URL(win.location.href);
+            const isLogout = urlObj.searchParams.get('action') === 'logout';
+            const urlTok = urlObj.searchParams.get('token');
+            if (isLogout) {{
+                win.localStorage.removeItem(LS_TOKEN_KEY);
+            }} else if (urlTok) {{
+                win.localStorage.setItem(LS_TOKEN_KEY, urlTok);
+            }} else {{
+                const savedTok = win.localStorage.getItem(LS_TOKEN_KEY);
+                if (savedTok) {{
+                    urlObj.searchParams.set('token', savedTok);
+                    win.location.replace(urlObj.toString());
+                    return;
+                }}
+            }}
+        }} catch (_) {{}}
+
         if (!win.__spaLinkHooked) {{
             win.__spaLinkHooked = true;
             doc.addEventListener('click', function(e) {{
@@ -2566,10 +2585,13 @@ def onay_ntfy_gonder(siparis_no: int, firma: str, musteri: str, karar: str, acik
         pass
 
 
-# Şifrelemesiz Oturum Jetonu (Beni Hatırla) Oluşturma ve Doğrulama
+# Kalıcı Oturum Jetonu (Beni Hatırla - localStorage + URL Senkronize) Oluşturma ve Doğrulama
 def token_olustur(yetki_tipi, yetki_deger, gun=90):
     exp = int(time.time()) + (gun * 86400)
-    payload_json = json.dumps({"tip": yetki_tipi, "deger": yetki_deger, "exp": exp}, separators=(",", ":")).encode("utf-8")
+    payload_json = json.dumps(
+        {"v": 1, "tip": yetki_tipi, "deger": yetki_deger, "exp": exp},
+        separators=(",", ":")
+    ).encode("utf-8")
     payload_b64 = base64.urlsafe_b64encode(payload_json).decode("utf-8").rstrip("=")
     sig = hmac.new(_imza_anahtari(), payload_b64.encode("utf-8"), hashlib.sha256).hexdigest()
     return f"{payload_b64}.{sig}"
@@ -2577,7 +2599,9 @@ def token_olustur(yetki_tipi, yetki_deger, gun=90):
 
 def token_dogrula(token_str):
     try:
-        payload_b64, sig = token_str.split(".", 1)
+        if not token_str or "." not in token_str:
+            return None, None
+        payload_b64, sig = token_str.strip().split(".", 1)
         expected_sig = hmac.new(_imza_anahtari(), payload_b64.encode("utf-8"), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, expected_sig):
             return None, None
@@ -2613,20 +2637,39 @@ def check_password():
         st.session_state.rapor_acik = False
         st.session_state.logout_notice = True
         st.query_params.clear()
+        components.html(
+            "<script>try{window.parent.localStorage.removeItem('sy_auth_token_v1');}catch(_){}</script>",
+            height=0,
+            width=0
+        )
         st.rerun()
 
+    url_token = str(st.query_params.get("token", "") or "").strip()
+
     if not st.session_state.authenticated:
-        url_token = st.query_params.get("token", "")
-        if url_token:
-            t_tip, t_deger = token_dogrula(url_token)
+        aday_token = url_token or st.session_state.get("active_token", "")
+        if aday_token:
+            t_tip, t_deger = token_dogrula(aday_token)
             if t_tip:
                 st.session_state.authenticated = True
                 st.session_state.yetki_tipi = t_tip
                 st.session_state.yetki_deger = t_deger
-                st.session_state.active_token = url_token
+                st.session_state.active_token = aday_token
                 st.session_state.logout_notice = False
+                if not url_token:
+                    st.query_params["token"] = aday_token
             else:
-                st.query_params.pop("token", None)
+                st.session_state.active_token = ""
+                if "token" in st.query_params:
+                    st.query_params.pop("token", None)
+                components.html(
+                    "<script>try{window.parent.localStorage.removeItem('sy_auth_token_v1');}catch(_){}</script>",
+                    height=0,
+                    width=0
+                )
+    elif st.session_state.get("active_token") and not url_token:
+        # Herhangi bir rerun/parametre temizliği sonrası URL'den token düştüyse geri yükle
+        st.query_params["token"] = st.session_state.active_token
 
     url_musteri = st.query_params.get("musteri", "").strip()
     url_veren = st.query_params.get("veren", "").strip()
@@ -2712,6 +2755,12 @@ def check_password():
                     st.query_params["token"] = yeni_token
                 else:
                     st.session_state.active_token = ""
+                    st.query_params.pop("token", None)
+                    components.html(
+                        "<script>try{window.parent.localStorage.removeItem('sy_auth_token_v1');}catch(_){}</script>",
+                        height=0,
+                        width=0
+                    )
                 st.rerun()
             else:
                 st.session_state.login_fail_count += 1
