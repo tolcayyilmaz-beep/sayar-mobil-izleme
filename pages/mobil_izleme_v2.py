@@ -190,13 +190,19 @@ components.html(
 
         try {{
             const urlObj = new URL(win.location.href);
-            const isLogout = urlObj.searchParams.get('action') === 'logout';
+            const isLogout = urlObj.searchParams.get('action') === 'logout' || urlObj.searchParams.get('logged_out') === '1';
             const urlTok = urlObj.searchParams.get('token');
             if (isLogout) {{
                 clearTokenStore();
+                win.__syLoggedOut = true;
+                if (urlObj.searchParams.has('logged_out')) {{
+                    urlObj.searchParams.delete('logged_out');
+                    win.history.replaceState({{}}, '', urlObj.toString());
+                }}
             }} else if (urlTok) {{
+                win.__syLoggedOut = false;
                 writeTokenStore(urlTok);
-            }} else {{
+            }} else if (!win.__syLoggedOut) {{
                 const savedTok = readTokenStore();
                 if (savedTok) {{
                     urlObj.searchParams.set('token', savedTok);
@@ -216,6 +222,10 @@ components.html(
                 e.preventDefault();
                 const href = a.getAttribute('href');
                 if (!href) return;
+                if (href.indexOf('action=logout') !== -1) {{
+                    clearTokenStore();
+                    win.__syLoggedOut = true;
+                }}
                 win.history.pushState({{}}, '', href);
                 win.dispatchEvent(new PopStateEvent('popstate'));
             }}, true);
@@ -3633,6 +3643,7 @@ def _browser_token_yaz_js(token_degeri: str):
             const tok = {json.dumps(token_degeri)};
             const win = window.parent;
             const doc = win.document;
+            win.__syLoggedOut = false;
             if (win.__syWriteToken) {{
                 win.__syWriteToken(tok);
             }} else {{
@@ -3659,12 +3670,16 @@ def _browser_token_sil_js():
         (function() {
             const win = window.parent;
             const doc = win.document;
+            win.__syLoggedOut = true;
             if (win.__syClearToken) {
                 win.__syClearToken();
-            } else {
-                try { win.localStorage.removeItem('sy_auth_token_v1'); } catch (e) {}
-                try { doc.cookie = 'sy_auth_token_v1=; Path=/; Max-Age=0; SameSite=Lax'; } catch (e) {}
             }
+            try { win.localStorage.removeItem('sy_auth_token_v1'); } catch (e) {}
+            try {
+                const secureFlag = win.location.protocol === 'https:' ? '; Secure' : '';
+                doc.cookie = 'sy_auth_token_v1=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax' + secureFlag;
+                doc.cookie = 'sy_auth_token_v1=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+            } catch (e) {}
         })();
         </script>
         """,
@@ -3694,9 +3709,20 @@ def check_password():
     if "logout_notice" not in st.session_state:
         st.session_state.logout_notice = False
 
+    if "logged_out_block_cookie" not in st.session_state:
+        st.session_state.logged_out_block_cookie = ""
+
     if st.query_params.get("action") == "logout":
         if st.session_state.get("authenticated"):
             kullanici_cikis_kaydet(st.session_state.get("kullanici_id"), st.session_state.get("kullanici_adi", ""))
+        eski_tok = st.session_state.get("active_token", "") or str(st.query_params.get("token", "") or "").strip()
+        if not eski_tok:
+            try:
+                if hasattr(st, "context") and hasattr(st.context, "cookies"):
+                    eski_tok = str(st.context.cookies.get("sy_auth_token_v1", "") or "").strip()
+            except Exception:
+                pass
+        st.session_state.logged_out_block_cookie = eski_tok
         st.session_state.authenticated = False
         st.session_state.kullanici_id = None
         st.session_state.kullanici_adi = ""
@@ -3713,8 +3739,12 @@ def check_password():
         st.session_state.kullanicilar_acik = False
         st.session_state.logout_notice = True
         st.query_params.clear()
-        _browser_token_sil_js()
+        st.query_params["logged_out"] = "1"
         st.rerun()
+
+    if st.query_params.get("logged_out") == "1":
+        _browser_token_sil_js()
+        st.query_params.pop("logged_out", None)
 
     url_token = str(st.query_params.get("token", "") or "").strip()
 
@@ -3725,6 +3755,11 @@ def check_password():
             cookie_token = str(st.context.cookies.get("sy_auth_token_v1", "") or "").strip()
     except Exception:
         cookie_token = ""
+
+    # Çıkış yapılmış token çerezde henüz silinmemişse yoksay
+    if cookie_token and cookie_token == st.session_state.get("logged_out_block_cookie", ""):
+        cookie_token = ""
+        _browser_token_sil_js()
 
     if not st.session_state.authenticated:
         aday_token = url_token or cookie_token or st.session_state.get("active_token", "")
@@ -3842,6 +3877,7 @@ def check_password():
                             }
 
             if eslesen_kullanici:
+                st.session_state.logged_out_block_cookie = ""
                 oturum_yetkilerini_yukle(eslesen_kullanici)
                 kullanici_aktivite_guncelle(eslesen_kullanici.get("id"), eslesen_kullanici.get("kullanici_adi", ""), giris_yapildi=True)
                 st.session_state.login_fail_count = 0
@@ -4270,7 +4306,7 @@ def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
         f'<a data-spa="1" href="{refresh_href}" target="_self" class="sy-drawer-item">'
         f'<span>↻ Canlı Veriyi Yenile</span>'
         f'</a>'
-        f'<a data-spa="1" href="?action=logout" target="_self" class="sy-drawer-item is-danger">'
+        f'<a data-spa="1" href="?action=logout" data-logout="1" target="_self" class="sy-drawer-item is-danger">'
         f'<span>⏻ Güvenli Çıkış</span>'
         f'</a>'
         f'</nav>'
@@ -4732,7 +4768,7 @@ st.markdown(
     f'</div>'
     f'<div class="header-actions">'
     f'<a data-spa="1" href="{refresh_href}" target="_self" class="cmd-icon-btn cmd-refresh-btn" title="Verileri Yenile">↻</a>'
-    f'<a data-spa="1" href="?action=logout" target="_self" class="cmd-icon-btn" title="Güvenli Çıkış">⏻</a>'
+    f'<a data-spa="1" href="?action=logout" data-logout="1" target="_self" class="cmd-icon-btn" title="Güvenli Çıkış">⏻</a>'
     f'</div>'
     f'</div>',
     unsafe_allow_html=True
