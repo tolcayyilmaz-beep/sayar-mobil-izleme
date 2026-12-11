@@ -2447,6 +2447,94 @@ div[data-testid="stForm"] button[kind="primaryFormSubmit"]:active {
     flex-shrink: 0;
 }
 
+/* ==========================================================================
+   KULLANICI & YETKİ YÖNETİMİ KONSOLU
+   ========================================================================== */
+.user-mgmt-card {
+    background: linear-gradient(180deg, rgba(246, 248, 252, 0.94) 0%, rgba(239, 243, 249, 0.90) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+    box-shadow: var(--emboss-card);
+}
+
+.user-mgmt-card.is-inactive {
+    opacity: 0.65;
+    border-left: 3.5px solid #94a3b8;
+}
+
+.user-mgmt-card.is-admin {
+    border-left: 3.5px solid #1d4ed8;
+}
+
+.user-mgmt-card.is-user {
+    border-left: 3.5px solid #10b981;
+}
+
+.user-mgmt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.user-mgmt-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-primary);
+}
+
+.user-role-pill {
+    font-size: 9.2px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+}
+
+.user-role-pill.admin {
+    background: rgba(29, 78, 216, 0.12);
+    color: #1d4ed8;
+    border: 1px solid rgba(29, 78, 216, 0.25);
+}
+
+.user-role-pill.user {
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.user-perm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.user-perm-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #eef2f7;
+    color: var(--ink-secondary);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.user-perm-tag.on {
+    background: rgba(29, 78, 216, 0.08);
+    color: #1d4ed8;
+    border-color: rgba(29, 78, 216, 0.20);
+}
+
+.user-perm-tag.scope {
+    background: rgba(249, 115, 22, 0.10);
+    color: #c2410c;
+    border-color: rgba(249, 115, 22, 0.24);
+}
+
 @media (max-width: 380px) {
     .block-container {
         padding-left: 0.4rem !important;
@@ -2585,11 +2673,311 @@ def onay_ntfy_gonder(siparis_no: int, firma: str, musteri: str, karar: str, acik
         pass
 
 
+# ==============================================================================
+# VERİTABANI TABANLI KULLANICI & YETKİ YÖNETİMİ + KALICI OTURUM JETONU
+# ==============================================================================
+def sifre_hashle(duz_sifre: str, salt_hex: str = None) -> str:
+    """PBKDF2-HMAC-SHA256 ile güvenli tuzlanmış şifre özeti üretir."""
+    if not salt_hex:
+        salt_hex = os.urandom(16).hex()
+    dk = hashlib.pbkdf2_hmac(
+        "sha256",
+        str(duz_sifre).encode("utf-8"),
+        bytes.fromhex(salt_hex),
+        120_000
+    )
+    return f"pbkdf2_sha256${salt_hex}${dk.hex()}"
+
+
+def sifre_dogrula(duz_sifre: str, kayitli_hash: str) -> bool:
+    try:
+        if not kayitli_hash or "$" not in kayitli_hash:
+            return hmac.compare_digest(str(duz_sifre), str(kayitli_hash or ""))
+        parcalar = kayitli_hash.split("$")
+        if len(parcalar) != 3 or parcalar[0] != "pbkdf2_sha256":
+            return False
+        _, salt_hex, beklenen_hex = parcalar
+        hesaplanan = sifre_hashle(duz_sifre, salt_hex).split("$")[2]
+        return hmac.compare_digest(hesaplanan, beklenen_hex)
+    except Exception:
+        return False
+
+
+def kullanici_tablosunu_hazirla():
+    """kullanicilar tablosunu oluşturur, eksik sütunları tamamlar ve boşsa secrets'tan ilk aktarımı yapar."""
+    conn = get_pg_connection()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS kullanicilar (
+                    id SERIAL PRIMARY KEY,
+                    kullanici_adi VARCHAR(120) UNIQUE NOT NULL,
+                    sifre_hash TEXT NOT NULL,
+                    yetki VARCHAR(20) NOT NULL DEFAULT 'KULLANICI',
+                    onay_verebilir BOOLEAN NOT NULL DEFAULT FALSE,
+                    tum_siparisleri_gorebilir BOOLEAN NOT NULL DEFAULT FALSE,
+                    kapsam_tipi VARCHAR(30) NOT NULL DEFAULT 'TUMU',
+                    kapsam_deger VARCHAR(150),
+                    rapor_gorebilir BOOLEAN NOT NULL DEFAULT FALSE,
+                    aktif BOOLEAN NOT NULL DEFAULT TRUE,
+                    olusturulma_tarihi TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+            # Mevcut eski tablo varsa eksik sütunları güvenle ekle
+            ek_sutunlar = [
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS yetki VARCHAR(20) NOT NULL DEFAULT 'KULLANICI'",
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS onay_verebilir BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS tum_siparisleri_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS kapsam_tipi VARCHAR(30) NOT NULL DEFAULT 'TUMU'",
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS kapsam_deger VARCHAR(150)",
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS rapor_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS aktif BOOLEAN NOT NULL DEFAULT TRUE"
+            ]
+            for ddl in ek_sutunlar:
+                cur.execute(ddl)
+
+            cur.execute("SELECT COUNT(*) AS sayi FROM kullanicilar")
+            sayi = int(cur.fetchone()["sayi"])
+            if sayi == 0:
+                # İlk kurulum: st.secrets içindeki mevcut hesapları otomatik aktar
+                app_pw = str(st.secrets.get("APP_PASSWORD") or "").strip()
+                if app_pw:
+                    cur.execute("""
+                        INSERT INTO kullanicilar
+                        (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
+                        VALUES (%s, %s, 'YONETICI', TRUE, TRUE, 'TUMU', NULL, TRUE, TRUE)
+                        ON CONFLICT (kullanici_adi) DO NOTHING
+                    """, ("Yönetici", sifre_hashle(app_pw)))
+
+                for m_adi, m_pw in (st.secrets.get("MUSTERI_SIFRELERI") or {}).items():
+                    m_pw_str = str(m_pw or "").strip()
+                    if m_pw_str:
+                        cur.execute("""
+                            INSERT INTO kullanicilar
+                            (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
+                            VALUES (%s, %s, 'KULLANICI', FALSE, FALSE, 'MUSTERI', %s, FALSE, TRUE)
+                            ON CONFLICT (kullanici_adi) DO NOTHING
+                        """, (str(m_adi).strip(), sifre_hashle(m_pw_str), str(m_adi).strip()))
+
+                for v_adi, v_pw in (st.secrets.get("SIPARIS_VEREN_SIFRELERI") or {}).items():
+                    v_pw_str = str(v_pw or "").strip()
+                    if v_pw_str:
+                        cur.execute("""
+                            INSERT INTO kullanicilar
+                            (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
+                            VALUES (%s, %s, 'KULLANICI', FALSE, FALSE, 'SIPARIS_VEREN', %s, FALSE, TRUE)
+                            ON CONFLICT (kullanici_adi) DO NOTHING
+                        """, (str(v_adi).strip(), sifre_hashle(v_pw_str), str(v_adi).strip()))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+    finally:
+        conn.close()
+
+
+@st.cache_data(ttl=20, show_spinner=False)
+def kullanicilari_getir():
+    """Veritabanındaki tüm kullanıcı kayıtlarını döner."""
+    kullanici_tablosunu_hazirla()
+    conn = get_pg_connection()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT id, kullanici_adi, sifre_hash, yetki,
+                       onay_verebilir, tum_siparisleri_gorebilir,
+                       kapsam_tipi, kapsam_deger, rapor_gorebilir,
+                       aktif, olusturulma_tarihi
+                FROM kullanicilar
+                ORDER BY (CASE WHEN yetki = 'YONETICI' THEN 0 ELSE 1 END), kullanici_adi ASC
+            """)
+            return [dict(r) for r in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def kullanici_ekle(
+    kullanici_adi: str,
+    sifre: str,
+    yetki: str,
+    onay_verebilir: bool,
+    tum_siparisleri_gorebilir: bool,
+    kapsam_tipi: str,
+    kapsam_deger: str,
+    rapor_gorebilir: bool
+):
+    ad = str(kullanici_adi or "").strip()
+    pw = str(sifre or "").strip()
+    if not ad or not pw:
+        raise ValueError("Kullanıcı adı ve şifre boş bırakılamaz.")
+
+    if yetki == "YONETICI":
+        onay_verebilir = True
+        tum_siparisleri_gorebilir = True
+        kapsam_tipi = "TUMU"
+        kapsam_deger = None
+        rapor_gorebilir = True
+    else:
+        if tum_siparisleri_gorebilir:
+            kapsam_tipi = "TUMU"
+            kapsam_deger = None
+        else:
+            kapsam_deger = str(kapsam_deger or "").strip() or None
+            if kapsam_tipi not in ("FIRMA", "SIPARIS_VEREN", "MUSTERI") or not kapsam_deger:
+                raise ValueError("Tüm siparişleri göremeyen kullanıcı için Firma, Sipariş Veren veya Müşteri seçilmelidir.")
+
+    conn = get_pg_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO kullanicilar
+                (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+            """, (
+                ad,
+                sifre_hashle(pw),
+                yetki,
+                bool(onay_verebilir),
+                bool(tum_siparisleri_gorebilir),
+                kapsam_tipi,
+                kapsam_deger,
+                bool(rapor_gorebilir)
+            ))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    kullanicilari_getir.clear()
+
+
+def kullanici_guncelle(
+    kullanici_id: int,
+    kullanici_adi: str,
+    yeni_sifre: str,
+    yetki: str,
+    onay_verebilir: bool,
+    tum_siparisleri_gorebilir: bool,
+    kapsam_tipi: str,
+    kapsam_deger: str,
+    rapor_gorebilir: bool,
+    aktif: bool
+):
+    ad = str(kullanici_adi or "").strip()
+    if not ad:
+        raise ValueError("Kullanıcı adı boş bırakılamaz.")
+
+    if yetki == "YONETICI":
+        onay_verebilir = True
+        tum_siparisleri_gorebilir = True
+        kapsam_tipi = "TUMU"
+        kapsam_deger = None
+        rapor_gorebilir = True
+    else:
+        if tum_siparisleri_gorebilir:
+            kapsam_tipi = "TUMU"
+            kapsam_deger = None
+        else:
+            kapsam_deger = str(kapsam_deger or "").strip() or None
+            if kapsam_tipi not in ("FIRMA", "SIPARIS_VEREN", "MUSTERI") or not kapsam_deger:
+                raise ValueError("Tüm siparişleri göremeyen kullanıcı için Firma, Sipariş Veren veya Müşteri seçilmelidir.")
+
+    conn = get_pg_connection()
+    try:
+        with conn.cursor() as cur:
+            if yeni_sifre and str(yeni_sifre).strip():
+                cur.execute("""
+                    UPDATE kullanicilar
+                    SET kullanici_adi = %s,
+                        sifre_hash = %s,
+                        yetki = %s,
+                        onay_verebilir = %s,
+                        tum_siparisleri_gorebilir = %s,
+                        kapsam_tipi = %s,
+                        kapsam_deger = %s,
+                        rapor_gorebilir = %s,
+                        aktif = %s
+                    WHERE id = %s
+                """, (
+                    ad,
+                    sifre_hashle(str(yeni_sifre).strip()),
+                    yetki,
+                    bool(onay_verebilir),
+                    bool(tum_siparisleri_gorebilir),
+                    kapsam_tipi,
+                    kapsam_deger,
+                    bool(rapor_gorebilir),
+                    bool(aktif),
+                    int(kullanici_id)
+                ))
+            else:
+                cur.execute("""
+                    UPDATE kullanicilar
+                    SET kullanici_adi = %s,
+                        yetki = %s,
+                        onay_verebilir = %s,
+                        tum_siparisleri_gorebilir = %s,
+                        kapsam_tipi = %s,
+                        kapsam_deger = %s,
+                        rapor_gorebilir = %s,
+                        aktif = %s
+                    WHERE id = %s
+                """, (
+                    ad,
+                    yetki,
+                    bool(onay_verebilir),
+                    bool(tum_siparisleri_gorebilir),
+                    kapsam_tipi,
+                    kapsam_deger,
+                    bool(rapor_gorebilir),
+                    bool(aktif),
+                    int(kullanici_id)
+                ))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    kullanicilari_getir.clear()
+
+
+def kullanici_sil(kullanici_id: int):
+    conn = get_pg_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM kullanicilar WHERE id = %s", (int(kullanici_id),))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    kullanicilari_getir.clear()
+
+
+def oturum_yetkilerini_yukle(k_row: dict):
+    """Kullanıcı kaydından oturum yetki bayraklarını doldurur."""
+    yetki = str(k_row.get("yetki") or "KULLANICI").upper()
+    yonetici_mi = (yetki == "YONETICI")
+    st.session_state.authenticated = True
+    st.session_state.kullanici_id = k_row.get("id")
+    st.session_state.kullanici_adi = str(k_row.get("kullanici_adi") or "Kullanıcı")
+    st.session_state.yetki_tipi = "YONETICI" if yonetici_mi else "KULLANICI"
+    st.session_state.onay_verebilir = True if yonetici_mi else bool(k_row.get("onay_verebilir"))
+    st.session_state.tum_siparisleri_gorebilir = True if yonetici_mi else bool(k_row.get("tum_siparisleri_gorebilir"))
+    st.session_state.kapsam_tipi = "TUMU" if (yonetici_mi or st.session_state.tum_siparisleri_gorebilir) else str(k_row.get("kapsam_tipi") or "TUMU").upper()
+    st.session_state.kapsam_deger = None if st.session_state.kapsam_tipi == "TUMU" else str(k_row.get("kapsam_deger") or "").strip()
+    st.session_state.rapor_gorebilir = True if yonetici_mi else bool(k_row.get("rapor_gorebilir"))
+    # Geriye dönük uyumluluk alanları
+    st.session_state.yetki_deger = st.session_state.kapsam_deger
+
+
 # Kalıcı Oturum Jetonu (Beni Hatırla - localStorage + URL Senkronize) Oluşturma ve Doğrulama
-def token_olustur(yetki_tipi, yetki_deger, gun=90):
+def token_olustur(kullanici_id, kullanici_adi, gun=90):
     exp = int(time.time()) + (gun * 86400)
     payload_json = json.dumps(
-        {"v": 1, "tip": yetki_tipi, "deger": yetki_deger, "exp": exp},
+        {"v": 2, "uid": kullanici_id, "uname": kullanici_adi, "exp": exp},
         separators=(",", ":")
     ).encode("utf-8")
     payload_b64 = base64.urlsafe_b64encode(payload_json).decode("utf-8").rstrip("=")
@@ -2600,26 +2988,82 @@ def token_olustur(yetki_tipi, yetki_deger, gun=90):
 def token_dogrula(token_str):
     try:
         if not token_str or "." not in token_str:
-            return None, None
+            return None
         payload_b64, sig = token_str.strip().split(".", 1)
         expected_sig = hmac.new(_imza_anahtari(), payload_b64.encode("utf-8"), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, expected_sig):
-            return None, None
+            return None
         padded = payload_b64 + "=" * (-len(payload_b64) % 4)
         data = json.loads(base64.urlsafe_b64decode(padded.encode("utf-8")).decode("utf-8"))
-        if int(data.get("exp", 0)) > int(time.time()):
-            return data.get("tip"), data.get("deger")
+        if int(data.get("exp", 0)) <= int(time.time()):
+            return None
+
+        # v2 veritabanı kullanıcısı doğrulaması (pasife alınan kullanıcı otomatik düşer)
+        if data.get("v") == 2:
+            uid = data.get("uid")
+            uname = str(data.get("uname") or "").strip()
+            if uid == 0:
+                return {
+                    "id": 0,
+                    "kullanici_adi": uname or "Yönetici",
+                    "yetki": "YONETICI",
+                    "onay_verebilir": True,
+                    "tum_siparisleri_gorebilir": True,
+                    "kapsam_tipi": "TUMU",
+                    "kapsam_deger": None,
+                    "rapor_gorebilir": True,
+                    "aktif": True
+                }
+            for k in kullanicilari_getir():
+                if k.get("aktif") and (k.get("id") == uid or str(k.get("kullanici_adi") or "").strip().lower() == uname.lower()):
+                    return k
+            return None
+
+        # Eski v1 token desteği
+        tip = data.get("tip")
+        deger = data.get("deger")
+        if tip == "YONETICI":
+            return {
+                "id": 0,
+                "kullanici_adi": "Yönetici",
+                "yetki": "YONETICI",
+                "onay_verebilir": True,
+                "tum_siparisleri_gorebilir": True,
+                "kapsam_tipi": "TUMU",
+                "kapsam_deger": None,
+                "rapor_gorebilir": True,
+                "aktif": True
+            }
+        elif tip in ("MUSTERI", "SIPARIS_VEREN"):
+            return {
+                "id": 0,
+                "kullanici_adi": str(deger or "Kullanıcı"),
+                "yetki": "KULLANICI",
+                "onay_verebilir": False,
+                "tum_siparisleri_gorebilir": False,
+                "kapsam_tipi": tip,
+                "kapsam_deger": deger,
+                "rapor_gorebilir": False,
+                "aktif": True
+            }
     except Exception:
         pass
-    return None, None
+    return None
 
 
-# 1. Rol, Müşteri ve Sipariş Veren Bazlı Şifre + Beni Hatırla Kontrolü
+# 1. Veritabanı Tabanlı Kullanıcı Adı & Şifre + Beni Hatırla Kontrolü
 def check_password():
     if "authenticated" not in st.session_state:
         st.session_state.authenticated = False
+        st.session_state.kullanici_id = None
+        st.session_state.kullanici_adi = ""
         st.session_state.yetki_tipi = None
         st.session_state.yetki_deger = None
+        st.session_state.onay_verebilir = False
+        st.session_state.tum_siparisleri_gorebilir = False
+        st.session_state.kapsam_tipi = "TUMU"
+        st.session_state.kapsam_deger = None
+        st.session_state.rapor_gorebilir = False
         st.session_state.active_token = ""
     if "login_fail_count" not in st.session_state:
         st.session_state.login_fail_count = 0
@@ -2630,11 +3074,19 @@ def check_password():
 
     if st.query_params.get("action") == "logout":
         st.session_state.authenticated = False
+        st.session_state.kullanici_id = None
+        st.session_state.kullanici_adi = ""
         st.session_state.yetki_tipi = None
         st.session_state.yetki_deger = None
+        st.session_state.onay_verebilir = False
+        st.session_state.tum_siparisleri_gorebilir = False
+        st.session_state.kapsam_tipi = "TUMU"
+        st.session_state.kapsam_deger = None
+        st.session_state.rapor_gorebilir = False
         st.session_state.active_token = ""
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.rapor_acik = False
+        st.session_state.kullanicilar_acik = False
         st.session_state.logout_notice = True
         st.query_params.clear()
         components.html(
@@ -2649,11 +3101,9 @@ def check_password():
     if not st.session_state.authenticated:
         aday_token = url_token or st.session_state.get("active_token", "")
         if aday_token:
-            t_tip, t_deger = token_dogrula(aday_token)
-            if t_tip:
-                st.session_state.authenticated = True
-                st.session_state.yetki_tipi = t_tip
-                st.session_state.yetki_deger = t_deger
+            k_kayit = token_dogrula(aday_token)
+            if k_kayit:
+                oturum_yetkilerini_yukle(k_kayit)
                 st.session_state.active_token = aday_token
                 st.session_state.logout_notice = False
                 if not url_token:
@@ -2668,11 +3118,7 @@ def check_password():
                     width=0
                 )
     elif st.session_state.get("active_token") and not url_token:
-        # Herhangi bir rerun/parametre temizliği sonrası URL'den token düştüyse geri yükle
         st.query_params["token"] = st.session_state.active_token
-
-    url_musteri = st.query_params.get("musteri", "").strip()
-    url_veren = st.query_params.get("veren", "").strip()
 
     if not st.session_state.authenticated:
         logout_html = ""
@@ -2702,10 +3148,15 @@ def check_password():
             st.warning(f"Çok fazla hatalı deneme yapıldı. Güvenlik nedeniyle {kalan_kilit} saniye bekleyiniz.")
 
         with st.form("login_form", clear_on_submit=False):
+            k_adi_input = st.text_input(
+                "Kullanıcı Adı",
+                placeholder="Kullanıcı adınızı giriniz (veya boş bırakıp şifre ile girin)...",
+                disabled=(kalan_kilit > 0)
+            )
             pin = st.text_input(
-                "Erişim Şifresi / PIN",
+                "Şifre",
                 type="password",
-                placeholder="Rol şifrenizi giriniz...",
+                placeholder="Şifrenizi giriniz...",
                 disabled=(kalan_kilit > 0)
             )
             beni_hatirla = st.checkbox("Bu cihazda oturumu açık tut", value=True)
@@ -2717,40 +3168,53 @@ def check_password():
             )
 
         if giris_yapildi and kalan_kilit <= 0:
-            basarili_tip = None
-            basarili_deger = None
+            girilen_ad = (k_adi_input or "").strip()
             girilen_pin = (pin or "").strip()
+            eslesen_kullanici = None
 
-            if girilen_pin == str(st.secrets["APP_PASSWORD"]).strip():
-                basarili_tip = "YONETICI"
-                basarili_deger = None
+            if girilen_pin:
+                try:
+                    tum_kullanicilar = kullanicilari_getir()
+                except Exception:
+                    tum_kullanicilar = []
 
-            if not basarili_tip and not url_veren:
-                musteri_map = st.secrets.get("MUSTERI_SIFRELERI", {})
-                for m_adi, m_sifre in musteri_map.items():
-                    if girilen_pin == str(m_sifre).strip():
-                        if not url_musteri or url_musteri.upper() == m_adi.strip().upper():
-                            basarili_tip = "MUSTERI"
-                            basarili_deger = m_adi
+                aktif_kullanicilar = [k for k in tum_kullanicilar if k.get("aktif")]
+
+                if girilen_ad:
+                    for k in aktif_kullanicilar:
+                        if str(k.get("kullanici_adi") or "").strip().lower() == girilen_ad.lower():
+                            if sifre_dogrula(girilen_pin, k.get("sifre_hash", "")):
+                                eslesen_kullanici = k
                             break
+                else:
+                    # Geriye dönük uyumluluk: sadece şifre girilirse benzersiz eşleşen kullanıcıyı bul
+                    uyusanlar = [k for k in aktif_kullanicilar if sifre_dogrula(girilen_pin, k.get("sifre_hash", ""))]
+                    if len(uyusanlar) == 1:
+                        eslesen_kullanici = uyusanlar[0]
 
-            if not basarili_tip and not url_musteri:
-                veren_map = st.secrets.get("SIPARIS_VEREN_SIFRELERI", {})
-                for v_adi, v_sifre in veren_map.items():
-                    if girilen_pin == str(v_sifre).strip():
-                        if not url_veren or url_veren.upper() == v_adi.strip().upper():
-                            basarili_tip = "SIPARIS_VEREN"
-                            basarili_deger = v_adi
-                            break
+                # Acil durum / ilk geçiş koruması: st.secrets["APP_PASSWORD"] her zaman yedek yönetici olarak çalışır
+                if not eslesen_kullanici:
+                    master_pw = str(st.secrets.get("APP_PASSWORD") or "").strip()
+                    if master_pw and hmac.compare_digest(girilen_pin, master_pw):
+                        if not girilen_ad or girilen_ad.lower() in ("yönetici", "yonetici", "admin"):
+                            eslesen_kullanici = {
+                                "id": 0,
+                                "kullanici_adi": girilen_ad or "Yönetici",
+                                "yetki": "YONETICI",
+                                "onay_verebilir": True,
+                                "tum_siparisleri_gorebilir": True,
+                                "kapsam_tipi": "TUMU",
+                                "kapsam_deger": None,
+                                "rapor_gorebilir": True,
+                                "aktif": True
+                            }
 
-            if basarili_tip:
-                st.session_state.authenticated = True
-                st.session_state.yetki_tipi = basarili_tip
-                st.session_state.yetki_deger = basarili_deger
+            if eslesen_kullanici:
+                oturum_yetkilerini_yukle(eslesen_kullanici)
                 st.session_state.login_fail_count = 0
                 st.session_state.login_lock_until = 0.0
                 if beni_hatirla:
-                    yeni_token = token_olustur(basarili_tip, basarili_deger)
+                    yeni_token = token_olustur(eslesen_kullanici.get("id", 0), eslesen_kullanici.get("kullanici_adi", "Kullanıcı"))
                     st.session_state.active_token = yeni_token
                     st.query_params["token"] = yeni_token
                 else:
@@ -2767,10 +3231,10 @@ def check_password():
                 if st.session_state.login_fail_count >= 5:
                     st.session_state.login_lock_until = time.time() + 15
                     st.session_state.login_fail_count = 0
-                    st.error("5 kez hatalı şifre girildi. Sistem 15 saniye kilitlendi.")
+                    st.error("5 kez hatalı giriş denemesi yapıldı. Sistem 15 saniye kilitlendi.")
                 else:
                     kalan_hak = 5 - st.session_state.login_fail_count
-                    st.error(f"Hatalı erişim şifresi! (Kalan deneme hakkı: {kalan_hak})")
+                    st.error(f"Kullanıcı adı veya şifre hatalı! (Kalan deneme hakkı: {kalan_hak})")
         st.stop()
 
 
@@ -2793,6 +3257,8 @@ if "flash_mesaj" not in st.session_state:
     st.session_state.flash_mesaj = None
 if "rapor_acik" not in st.session_state:
     st.session_state.rapor_acik = False
+if "kullanicilar_acik" not in st.session_state:
+    st.session_state.kullanicilar_acik = False
 
 
 def filtreleri_sifirla():
@@ -2821,22 +3287,40 @@ if st.query_params.get("action") == "reset":
     filtreleri_sifirla()
     st.session_state.onay_inceleme_sip_no = None
     st.session_state.rapor_acik = False
+    st.session_state.kullanicilar_acik = False
     st.query_params.pop("action", None)
+    st.rerun()
+
+if "kullanicilar" in st.query_params:
+    kul_val = st.query_params.get("kullanicilar", "").strip()
+    if st.session_state.get("yetki_tipi") == "YONETICI":
+        st.session_state.kullanicilar_acik = (kul_val == "1")
+        if st.session_state.kullanicilar_acik:
+            st.session_state.rapor_acik = False
+            st.session_state.onay_inceleme_sip_no = None
+    else:
+        st.session_state.kullanicilar_acik = False
+    st.query_params.pop("kullanicilar", None)
     st.rerun()
 
 if "rapor" in st.query_params:
     rapor_val = st.query_params.get("rapor", "").strip()
-    st.session_state.rapor_acik = (rapor_val == "1")
-    if st.session_state.rapor_acik:
-        st.session_state.onay_inceleme_sip_no = None
+    if st.session_state.get("rapor_gorebilir") or st.session_state.get("yetki_tipi") == "YONETICI":
+        st.session_state.rapor_acik = (rapor_val == "1")
+        if st.session_state.rapor_acik:
+            st.session_state.onay_inceleme_sip_no = None
+            st.session_state.kullanicilar_acik = False
+    else:
+        st.session_state.rapor_acik = False
     st.query_params.pop("rapor", None)
     st.rerun()
 
 if "incele" in st.query_params:
     incele_val = st.query_params.get("incele", "").strip()
-    if incele_val.isdigit():
+    if incele_val.isdigit() and (st.session_state.get("yetki_tipi") == "YONETICI" or st.session_state.get("onay_verebilir")):
         st.session_state.onay_inceleme_sip_no = int(incele_val)
         st.session_state.rapor_acik = False
+        st.session_state.kullanicilar_acik = False
     st.query_params.pop("incele", None)
 
 if "incele_kapat" in st.query_params:
@@ -2870,13 +3354,20 @@ if "kpi" in st.query_params:
         st.session_state.sayfa_limiti = 50
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.rapor_acik = False
+        st.session_state.kullanicilar_acik = False
     st.query_params.pop("kpi", None)
     st.rerun()
 
 yetki_tipi = st.session_state.yetki_tipi
-yetki_deger = st.session_state.yetki_deger
+kullanici_adi_oturum = st.session_state.get("kullanici_adi") or "Kullanıcı"
+onay_yetkisi_var = (yetki_tipi == "YONETICI" or bool(st.session_state.get("onay_verebilir")))
+tum_siparis_yetkisi_var = (yetki_tipi == "YONETICI" or bool(st.session_state.get("tum_siparisleri_gorebilir")))
+kapsam_tipi = "TUMU" if tum_siparis_yetkisi_var else str(st.session_state.get("kapsam_tipi") or "TUMU").upper()
+kapsam_deger = None if kapsam_tipi == "TUMU" else str(st.session_state.get("kapsam_deger") or "").strip()
+rapor_yetkisi_var = (yetki_tipi == "YONETICI" or bool(st.session_state.get("rapor_gorebilir")))
+yetki_deger = kapsam_deger
 aktif_token = st.session_state.get("active_token") or st.query_params.get("token", "")
-inceleme_aktif_mi = (yetki_tipi == "YONETICI" and st.session_state.get("onay_inceleme_sip_no") is not None)
+inceleme_aktif_mi = (onay_yetkisi_var and st.session_state.get("onay_inceleme_sip_no") is not None)
 
 
 @st.cache_resource(show_spinner=False)
@@ -2978,11 +3469,22 @@ if st.session_state.yerel_kararlar and not df_sip.empty:
             else:
                 st.session_state.yerel_kararlar.pop(s_no, None)
 
-# Yetki Tipine Göre Veriyi Kısıtlama
-if yetki_tipi == "MUSTERI":
-    df_sip = df_sip[df_sip["musteri"].fillna("").str.strip().str.upper() == yetki_deger.strip().upper()]
-elif yetki_tipi == "SIPARIS_VEREN":
-    df_sip = df_sip[df_sip["siparis_veren"].fillna("").str.strip().str.upper() == yetki_deger.strip().upper()]
+# Yönetim ekranındaki açılır listeler için tüm benzersiz firma/personel/müşteri değerlerini sakla
+tum_firmalar_secenek = sorted([x for x in df_sip["firma"].dropna().astype(str).str.strip().unique().tolist() if x and x != "-"]) if not df_sip.empty and "firma" in df_sip.columns else []
+tum_verenler_secenek = sorted([x for x in df_sip["siparis_veren"].dropna().astype(str).str.strip().unique().tolist() if x and x != "-"]) if not df_sip.empty and "siparis_veren" in df_sip.columns else []
+tum_musteriler_secenek = sorted([x for x in df_sip["musteri"].dropna().astype(str).str.strip().unique().tolist() if x and x != "-"]) if not df_sip.empty and "musteri" in df_sip.columns else []
+
+# Yetki ve Kapsam Tipine Göre Veriyi Kısıtlama
+if not tum_siparis_yetkisi_var:
+    hedef_deger = str(kapsam_deger or "").strip().upper()
+    if not hedef_deger:
+        df_sip = df_sip.iloc[0:0]
+    elif kapsam_tipi == "FIRMA":
+        df_sip = df_sip[df_sip["firma"].fillna("").str.strip().str.upper() == hedef_deger]
+    elif kapsam_tipi == "SIPARIS_VEREN":
+        df_sip = df_sip[df_sip["siparis_veren"].fillna("").str.strip().str.upper() == hedef_deger]
+    elif kapsam_tipi == "MUSTERI":
+        df_sip = df_sip[df_sip["musteri"].fillna("").str.strip().str.upper() == hedef_deger]
 
 OP_STYLE = {
     "İŞLENDİ": {"color": "#1d4ed8", "bg": "#eff6ff", "border": "rgba(0,82,255,0.22)", "short": "İŞLENDİ", "pulse": True},
@@ -3042,22 +3544,41 @@ kalem_gruplari = dict(tuple(df_kalem.groupby("siparis_no"))) if not df_kalem.emp
 
 def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
     """En üstteki logoya tıklandığında açılan sol çekmece menüsünün HTML'ini üretir."""
-    if yetki_tipi == "MUSTERI":
-        rol_baslik = "Müşteri Hesabı"
-        rol_deger = html.escape(str(yetki_deger or "-"))
-    elif yetki_tipi == "SIPARIS_VEREN":
-        rol_baslik = "Sipariş Veren Personel"
-        rol_deger = html.escape(str(yetki_deger or "-"))
+    if yetki_tipi == "YONETICI":
+        rol_baslik = "Yönetici (Tam Yetki)"
+        rol_deger = html.escape(kullanici_adi_oturum)
     else:
-        rol_baslik = "Yetki Seviyesi"
-        rol_deger = "Yönetici (Tam Erişim)"
+        rol_baslik = "Kullanıcı Hesabı"
+        kapsam_ozet = f" · {kapsam_deger}" if (not tum_siparis_yetkisi_var and kapsam_deger) else " · Tüm Kayıtlar"
+        rol_deger = html.escape(f"{kullanici_adi_oturum}{kapsam_ozet}")
 
     rapor_aktif = bool(st.session_state.get("rapor_acik"))
+    kullanicilar_aktif = bool(st.session_state.get("kullanicilar_acik"))
     kpi_mod = st.session_state.get("kpi_mod", "SEVK")
 
-    cls_sevk = " is-active" if (not rapor_aktif and kpi_mod == "SEVK") else ""
-    cls_onay = " is-active" if (not rapor_aktif and kpi_mod == "ONAY") else ""
-    cls_tamam = " is-active" if (not rapor_aktif and kpi_mod == "TAMAMLANDI") else ""
+    cls_sevk = " is-active" if (not rapor_aktif and not kullanicilar_aktif and kpi_mod == "SEVK") else ""
+    cls_onay = " is-active" if (not rapor_aktif and not kullanicilar_aktif and kpi_mod == "ONAY") else ""
+    cls_tamam = " is-active" if (not rapor_aktif and not kullanicilar_aktif and kpi_mod == "TAMAMLANDI") else ""
+    cls_kul = " is-active" if kullanicilar_aktif else ""
+
+    rapor_bolumu_html = ""
+    if rapor_yetkisi_var:
+        rapor_bolumu_html = (
+            f'<div class="sy-drawer-sec-lbl">Rapor & Analiz</div>'
+            f'<a data-spa="1" href="?rapor=1{token_param}" target="_self" class="sy-drawer-item is-report">'
+            f'<span>📊 Özet Veri Raporu</span><span class="sy-drawer-badge">CANLI</span>'
+            f'</a>'
+        )
+
+    kullanicilar_bolumu_html = ""
+    if yetki_tipi == "YONETICI":
+        toplam_kul_say = len(kullanicilari_getir())
+        kullanicilar_bolumu_html = (
+            f'<div class="sy-drawer-sec-lbl">Yönetim</div>'
+            f'<a data-spa="1" href="?kullanicilar=1{token_param}" target="_self" class="sy-drawer-item{cls_kul}">'
+            f'<span>👥 Kullanıcılar</span><span class="sy-drawer-badge">{toplam_kul_say}</span>'
+            f'</a>'
+        )
 
     return (
         f'<div id="sy-drawer-backdrop" class="sy-drawer-backdrop"></div>'
@@ -3070,10 +3591,8 @@ def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
         f'<div class="sy-drawer-role-lbl">{rol_baslik}</div>'
         f'<div class="sy-drawer-role-val">{rol_deger}</div>'
         f'</div>'
-        f'<div class="sy-drawer-sec-lbl">Rapor & Analiz</div>'
-        f'<a data-spa="1" href="?rapor=1{token_param}" target="_self" class="sy-drawer-item is-report">'
-        f'<span>📊 Özet Veri Raporu</span><span class="sy-drawer-badge">CANLI</span>'
-        f'</a>'
+        f'{rapor_bolumu_html}'
+        f'{kullanicilar_bolumu_html}'
         f'<div class="sy-drawer-sec-lbl">Hızlı Görünümler</div>'
         f'<a data-spa="1" href="?kpi=SEVK{token_param}" target="_self" class="sy-drawer-item{cls_sevk}">'
         f'<span>🚛 Aktif Sevkiyat Akışı</span><span class="sy-drawer-badge">{sevk_say}</span>'
@@ -3373,7 +3892,7 @@ def siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False, footer_html=""):
     haric_sutunlar = {
         "id", "siparis_no", "operasyon", "durum",
         "nakliye_fatura", "firma_yetkili", "siparis_gecen",
-        "musteri" if yetki_tipi == "MUSTERI" else ""
+        "musteri" if (not tum_siparis_yetkisi_var and kapsam_tipi == "MUSTERI") else ""
     }
     if vurgulu_onay:
         haric_sutunlar.update({"yetkili", "telefon", "plaka"})
@@ -3525,12 +4044,13 @@ sevk_bekleyen = len(
     ]
 )
 
-if yetki_tipi == "MUSTERI":
-    baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
-    alt_satir_html = '<div class="brand-sub-row"><span>Müşteri İzleme</span></div>'
-elif yetki_tipi == "SIPARIS_VEREN":
-    baslik_metni = f"SAYAR YAPI · {html.escape(str(yetki_deger))}"
-    alt_satir_html = '<div class="brand-sub-row"><span>Personel Takip</span></div>'
+if yetki_tipi != "YONETICI":
+    baslik_metni = f"SAYAR YAPI · {html.escape(kullanici_adi_oturum)}"
+    if not tum_siparis_yetkisi_var and kapsam_deger:
+        alt_etiket = "Firma Filtreli" if kapsam_tipi == "FIRMA" else ("Satıcı / Personel Filtreli" if kapsam_tipi == "SIPARIS_VEREN" else "Müşteri Filtreli")
+        alt_satir_html = f'<div class="brand-sub-row"><span>{alt_etiket}: {html.escape(kapsam_deger)}</span></div>'
+    else:
+        alt_satir_html = '<div class="brand-sub-row"><span>Kullanıcı İzleme</span></div>'
 else:
     baslik_metni = "SAYAR YAPI"
     alt_satir_html = ""
@@ -3558,9 +4078,260 @@ st.markdown(
 )
 
 # ==============================================================================
+# KULLANICILAR & YETKİ YÖNETİMİ PENCERESİ (HAMBURGER MENÜDEN AÇILIR)
+# ==============================================================================
+if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
+    st.markdown(
+        f'<div class="report-console">'
+        f'<div class="report-console-head">'
+        f'<div class="report-console-title"><span>👥 KULLANICILAR & YETKİLER</span><span class="report-period-badge">YÖNETİCİ</span></div>'
+        f'<a data-spa="1" href="?kullanicilar=0{token_param}" target="_self" class="close-review-link" title="Akışa Dön">✕</a>'
+        f'</div>'
+        f'</div>',
+        unsafe_allow_html=True
+    )
+
+    if st.session_state.get("flash_mesaj"):
+        st.success(st.session_state.flash_mesaj)
+        st.session_state.flash_mesaj = None
+
+    tab_liste, tab_yeni = st.tabs(["📋 Kayıtlı Kullanıcılar", "➕ Yeni Kullanıcı Ekle"])
+
+    with tab_yeni:
+        y_yetki_secim = st.selectbox(
+            "Yetki Rolü",
+            ["Kullanıcı", "Yönetici"],
+            key="yeni_kul_yetki_secim"
+        )
+        y_yetki_kod = "YONETICI" if y_yetki_secim == "Yönetici" else "KULLANICI"
+
+        if y_yetki_kod == "YONETICI":
+            st.info("Yönetici rolü otomatik olarak tüm siparişleri görme, onay verme, raporları görüntüleme ve kullanıcı yönetme tam yetkisine sahiptir.")
+            y_onay = True
+            y_tum_sip = True
+            y_kapsam_tip = "TUMU"
+            y_kapsam_val = ""
+            y_rapor = True
+        else:
+            c_y1, c_y2, c_y3 = st.columns(3)
+            with c_y1:
+                y_onay = st.checkbox("Onay verebilir", value=False, key="yeni_kul_onay")
+            with c_y2:
+                y_tum_sip = st.checkbox("Tüm siparişleri görebilir", value=False, key="yeni_kul_tum_sip")
+            with c_y3:
+                y_rapor = st.checkbox("Raporları görebilir", value=False, key="yeni_kul_rapor")
+
+            if y_tum_sip:
+                y_kapsam_tip = "TUMU"
+                y_kapsam_val = ""
+                st.caption("Tüm siparişler açık olduğu için Firma / Satıcı kısıtlaması uygulanmayacak.")
+            else:
+                kapsam_tur_etiket = st.radio(
+                    "Kayıt Görünürlük Kapsamı (Firma / Satıcı)",
+                    ["Firma (Tedarikçi)", "Sipariş Veren (Satıcı / Personel)"],
+                    horizontal=True,
+                    key="yeni_kul_kapsam_tur"
+                )
+                if kapsam_tur_etiket.startswith("Firma"):
+                    y_kapsam_tip = "FIRMA"
+                    secenek_havuzu = tum_firmalar_secenek
+                    alan_baslik = "Firma İsmi Seçin veya Manuel Yazın"
+                else:
+                    y_kapsam_tip = "SIPARIS_VEREN"
+                    secenek_havuzu = tum_verenler_secenek
+                    alan_baslik = "Sipariş Veren İsmi Seçin veya Manuel Yazın"
+
+                col_ks1, col_ks2 = st.columns([3, 2])
+                with col_ks1:
+                    secilen_kapsam = st.selectbox(
+                        alan_baslik,
+                        ["[Manuel Yaz]"] + secenek_havuzu,
+                        key="yeni_kul_kapsam_sec"
+                    )
+                with col_ks2:
+                    manuel_kapsam = st.text_input(
+                        "Manuel İsim",
+                        placeholder="Listede yoksa yazın...",
+                        key="yeni_kul_kapsam_manuel"
+                    )
+                y_kapsam_val = manuel_kapsam.strip() if secilen_kapsam == "[Manuel Yaz]" else secilen_kapsam
+
+        with st.form("yeni_kullanici_form", clear_on_submit=True):
+            col_u1, col_u2 = st.columns(2)
+            with col_u1:
+                y_ad = st.text_input("Kullanıcı Adı", placeholder="Örn: Ahmet Yılmaz")
+            with col_u2:
+                y_sifre = st.text_input("Şifre", type="password", placeholder="Giriş şifresi belirleyin")
+
+            kaydet_btn = st.form_submit_button("✅ Kullanıcıyı Kaydet", type="primary", use_container_width=True)
+            if kaydet_btn:
+                try:
+                    kullanici_ekle(
+                        kullanici_adi=y_ad,
+                        sifre=y_sifre,
+                        yetki=y_yetki_kod,
+                        onay_verebilir=y_onay,
+                        tum_siparisleri_gorebilir=y_tum_sip,
+                        kapsam_tipi=y_kapsam_tip,
+                        kapsam_deger=y_kapsam_val,
+                        rapor_gorebilir=y_rapor
+                    )
+                    st.session_state.flash_mesaj = f"'{y_ad.strip()}' kullanıcısı oluşturuldu."
+                    st.rerun()
+                except Exception as err:
+                    st.error(f"Kullanıcı kaydedilemedi: {err}")
+
+    with tab_liste:
+        kayitli_kullanicilar = kullanicilari_getir()
+        if not kayitli_kullanicilar:
+            st.info("Henüz veritabanında kayıtlı kullanıcı bulunmuyor.")
+        else:
+            for k_item in kayitli_kullanicilar:
+                k_id = int(k_item["id"])
+                k_ad = str(k_item.get("kullanici_adi") or "-")
+                k_yetki = str(k_item.get("yetki") or "KULLANICI").upper()
+                k_aktif = bool(k_item.get("aktif", True))
+                k_onay = True if k_yetki == "YONETICI" else bool(k_item.get("onay_verebilir"))
+                k_tum = True if k_yetki == "YONETICI" else bool(k_item.get("tum_siparisleri_gorebilir"))
+                k_rapor = True if k_yetki == "YONETICI" else bool(k_item.get("rapor_gorebilir"))
+                k_ktip = str(k_item.get("kapsam_tipi") or "TUMU").upper()
+                k_kdeger = str(k_item.get("kapsam_deger") or "").strip()
+
+                card_cls = "is-admin" if k_yetki == "YONETICI" else "is-user"
+                if not k_aktif:
+                    card_cls += " is-inactive"
+                role_cls = "admin" if k_yetki == "YONETICI" else "user"
+                role_txt = "YÖNETİCİ (TAM YETKİ)" if k_yetki == "YONETICI" else "KULLANICI"
+                durum_txt = "" if k_aktif else " · PASİF"
+
+                if k_yetki == "YONETICI":
+                    etiketler_html = (
+                        '<span class="user-perm-tag on">✓ Tam Yetki</span>'
+                        '<span class="user-perm-tag on">✓ Onay Verebilir</span>'
+                        '<span class="user-perm-tag on">✓ Tüm Siparişler</span>'
+                        '<span class="user-perm-tag on">✓ Raporlar</span>'
+                    )
+                else:
+                    etiketler_html = ""
+                    etiketler_html += f'<span class="user-perm-tag {"on" if k_onay else ""}">{"✓" if k_onay else "✕"} Onay</span>'
+                    if k_tum:
+                        etiketler_html += '<span class="user-perm-tag on">✓ Tüm Siparişler</span>'
+                    else:
+                        tur_ad = "Firma" if k_ktip == "FIRMA" else ("Satıcı/Veren" if k_ktip == "SIPARIS_VEREN" else "Müşteri")
+                        etiketler_html += f'<span class="user-perm-tag scope">🎯 {html.escape(tur_ad)}: {html.escape(k_kdeger or "-")}</span>'
+                    etiketler_html += f'<span class="user-perm-tag {"on" if k_rapor else ""}">{"✓" if k_rapor else "✕"} Raporlar</span>'
+
+                st.markdown(
+                    f'<div class="user-mgmt-card {card_cls}">'
+                    f'<div class="user-mgmt-top">'
+                    f'<span class="user-mgmt-name">👤 {html.escape(k_ad)}{durum_txt}</span>'
+                    f'<span class="user-role-pill {role_cls}">{role_txt}</span>'
+                    f'</div>'
+                    f'<div class="user-perm-tags">{etiketler_html}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+
+                with st.expander(f"⚙️ Düzenle: {k_ad}", expanded=False):
+                    d_yetki_sec = st.selectbox(
+                        "Yetki Rolü",
+                        ["Kullanıcı", "Yönetici"],
+                        index=1 if k_yetki == "YONETICI" else 0,
+                        key=f"duz_yetki_{k_id}"
+                    )
+                    d_yetki_kod = "YONETICI" if d_yetki_sec == "Yönetici" else "KULLANICI"
+
+                    if d_yetki_kod == "YONETICI":
+                        d_onay = True
+                        d_tum = True
+                        d_ktip = "TUMU"
+                        d_kdeger = ""
+                        d_rapor = True
+                    else:
+                        dc1, dc2, dc3 = st.columns(3)
+                        with dc1:
+                            d_onay = st.checkbox("Onay verebilir", value=k_onay, key=f"duz_onay_{k_id}")
+                        with dc2:
+                            d_tum = st.checkbox("Tüm siparişleri görebilir", value=k_tum, key=f"duz_tum_{k_id}")
+                        with dc3:
+                            d_rapor = st.checkbox("Raporları görebilir", value=k_rapor, key=f"duz_rapor_{k_id}")
+
+                        if d_tum:
+                            d_ktip = "TUMU"
+                            d_kdeger = ""
+                        else:
+                            default_tur_idx = 1 if k_ktip == "SIPARIS_VEREN" else 0
+                            d_tur_etiket = st.radio(
+                                "Kapsam Türü",
+                                ["Firma (Tedarikçi)", "Sipariş Veren (Satıcı / Personel)"],
+                                index=default_tur_idx,
+                                horizontal=True,
+                                key=f"duz_tur_{k_id}"
+                            )
+                            d_ktip = "FIRMA" if d_tur_etiket.startswith("Firma") else "SIPARIS_VEREN"
+                            havuz = tum_firmalar_secenek if d_ktip == "FIRMA" else tum_verenler_secenek
+                            secenekler_list = ["[Manuel Yaz]"] + havuz
+                            def_idx = secenekler_list.index(k_kdeger) if k_kdeger in secenekler_list else 0
+
+                            dk1, dk2 = st.columns([3, 2])
+                            with dk1:
+                                d_sec = st.selectbox("Firma / Sipariş Veren", secenekler_list, index=def_idx, key=f"duz_ksec_{k_id}")
+                            with dk2:
+                                d_man = st.text_input("Manuel İsim", value="" if def_idx > 0 else k_kdeger, key=f"duz_kman_{k_id}")
+                            d_kdeger = d_man.strip() if d_sec == "[Manuel Yaz]" else d_sec
+
+                    with st.form(f"form_duz_kul_{k_id}"):
+                        df1, df2, df3 = st.columns([2, 2, 1])
+                        with df1:
+                            d_ad = st.text_input("Kullanıcı Adı", value=k_ad)
+                        with df2:
+                            d_pw = st.text_input("Yeni Şifre (Değişmeyecekse boş bırakın)", type="password")
+                        with df3:
+                            d_aktif = st.checkbox("Aktif", value=k_aktif)
+
+                        b1, b2 = st.columns([3, 1])
+                        with b1:
+                            guncelle_ok = st.form_submit_button("💾 Değişiklikleri Kaydet", type="primary", use_container_width=True)
+                        with b2:
+                            sil_ok = st.form_submit_button("🗑️ Sil", use_container_width=True)
+
+                        if guncelle_ok:
+                            try:
+                                kullanici_guncelle(
+                                    kullanici_id=k_id,
+                                    kullanici_adi=d_ad,
+                                    yeni_sifre=d_pw,
+                                    yetki=d_yetki_kod,
+                                    onay_verebilir=d_onay,
+                                    tum_siparisleri_gorebilir=d_tum,
+                                    kapsam_tipi=d_ktip,
+                                    kapsam_deger=d_kdeger,
+                                    rapor_gorebilir=d_rapor,
+                                    aktif=d_aktif
+                                )
+                                st.session_state.flash_mesaj = f"'{d_ad.strip()}' güncellendi."
+                                st.rerun()
+                            except Exception as err:
+                                st.error(f"Güncelleme hatası: {err}")
+
+                        if sil_ok:
+                            if k_id == st.session_state.get("kullanici_id"):
+                                st.error("Aktif giriş yaptığınız kendi hesabınızı silemezsiniz.")
+                            else:
+                                try:
+                                    kullanici_sil(k_id)
+                                    st.session_state.flash_mesaj = f"'{k_ad}' silindi."
+                                    st.rerun()
+                                except Exception as err:
+                                    st.error(f"Silme hatası: {err}")
+
+    st.stop()
+
+
+# ==============================================================================
 # ÖZET VERİ RAPORU PENCERESİ (HAMBURGER MENÜDEN AÇILIR)
 # ==============================================================================
-if st.session_state.get("rapor_acik"):
+if st.session_state.get("rapor_acik") and rapor_yetkisi_var:
     df_rapor_kaynak = df_sip.copy()
     if not df_rapor_kaynak.empty and "tarih" in df_rapor_kaynak.columns:
         df_rapor_kaynak["_donem_tuple"] = df_rapor_kaynak["tarih"].apply(donem_etiketi_cikar)
@@ -3835,7 +4606,7 @@ with col_filtre:
         secili_op = st.selectbox("Operasyon Durumu", op_listesi, key="f_op")
         secili_firma = st.selectbox("Tedarikçi Firma", firma_listesi, key="f_firma")
 
-        if yetki_tipi != "MUSTERI":
+        if tum_siparis_yetkisi_var or kapsam_tipi != "MUSTERI":
             secili_musteri = st.selectbox("Müşteri", musteri_listesi, key="f_musteri")
         else:
             secili_musteri = "[TÜMÜ]"
@@ -3957,7 +4728,7 @@ else:
         v_md = md_temizle(veren_str)
 
         kalem_sayisi = len(kalem_gruplari.get(sip_no)) if kalem_gruplari.get(sip_no) is not None else 0
-        if yetki_tipi == "YONETICI" and op_upper == "ONAY BEKLİYOR":
+        if onay_yetkisi_var and op_upper == "ONAY BEKLİYOR":
             footer_cta = f'<a data-spa="1" href="?incele={sip_no}{token_param}" target="_self" class="card-footer-cta">✓ Onay Ekranını Aç</a>'
         else:
             footer_cta = f'<span>{kalem_sayisi} Kalem</span>'
@@ -3971,7 +4742,7 @@ else:
 
         rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(row, sip_no, footer_html=card_footer_html)
 
-        if yetki_tipi == "MUSTERI":
+        if not tum_siparis_yetkisi_var and kapsam_tipi == "MUSTERI":
             rota_html = f'{html.escape(f_md)}'
         else:
             rota_html = f'{html.escape(f_md)} <span class="route-arrow">➔</span> {html.escape(m_md)}'
@@ -3985,7 +4756,7 @@ else:
         )
 
         onay_buton_html = ""
-        if yetki_tipi == "YONETICI" and op_upper == "ONAY BEKLİYOR":
+        if onay_yetkisi_var and op_upper == "ONAY BEKLİYOR":
             onay_buton_html = (
                 f'<a data-spa="1" href="?incele={sip_no}{token_param}" target="_self" class="quick-inspect-btn" title="Siparişi İncele">'
                 f'<span class="qi-icon">✓</span>'
