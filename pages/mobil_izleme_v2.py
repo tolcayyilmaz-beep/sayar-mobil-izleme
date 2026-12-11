@@ -2704,12 +2704,12 @@ def sifre_dogrula(duz_sifre: str, kayitli_hash: str) -> bool:
 
 
 def kullanici_tablosunu_hazirla():
-    """kullanicilar tablosunu oluşturur, eksik sütunları tamamlar ve boşsa secrets'tan ilk aktarımı yapar."""
+    """online_kullanicilar tablosunu oluşturur, eksik sütunları tamamlar ve boşsa secrets'tan ilk aktarımı yapar."""
     conn = get_pg_connection()
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
-                CREATE TABLE IF NOT EXISTS kullanicilar (
+                CREATE TABLE IF NOT EXISTS online_kullanicilar (
                     id SERIAL PRIMARY KEY,
                     kullanici_adi VARCHAR(120) UNIQUE NOT NULL,
                     sifre_hash TEXT NOT NULL,
@@ -2725,25 +2725,25 @@ def kullanici_tablosunu_hazirla():
             """)
             # Mevcut eski tablo varsa eksik sütunları güvenle ekle
             ek_sutunlar = [
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS yetki VARCHAR(20) NOT NULL DEFAULT 'KULLANICI'",
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS onay_verebilir BOOLEAN NOT NULL DEFAULT FALSE",
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS tum_siparisleri_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS kapsam_tipi VARCHAR(30) NOT NULL DEFAULT 'TUMU'",
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS kapsam_deger VARCHAR(150)",
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS rapor_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
-                "ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS aktif BOOLEAN NOT NULL DEFAULT TRUE"
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS yetki VARCHAR(20) NOT NULL DEFAULT 'KULLANICI'",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS onay_verebilir BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS tum_siparisleri_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS kapsam_tipi VARCHAR(30) NOT NULL DEFAULT 'TUMU'",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS kapsam_deger VARCHAR(150)",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS rapor_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS aktif BOOLEAN NOT NULL DEFAULT TRUE"
             ]
             for ddl in ek_sutunlar:
                 cur.execute(ddl)
 
-            cur.execute("SELECT COUNT(*) AS sayi FROM kullanicilar")
+            cur.execute("SELECT COUNT(*) AS sayi FROM online_kullanicilar")
             sayi = int(cur.fetchone()["sayi"])
             if sayi == 0:
                 # İlk kurulum: st.secrets içindeki mevcut hesapları otomatik aktar
                 app_pw = str(st.secrets.get("APP_PASSWORD") or "").strip()
                 if app_pw:
                     cur.execute("""
-                        INSERT INTO kullanicilar
+                        INSERT INTO online_kullanicilar
                         (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
                         VALUES (%s, %s, 'YONETICI', TRUE, TRUE, 'TUMU', NULL, TRUE, TRUE)
                         ON CONFLICT (kullanici_adi) DO NOTHING
@@ -2753,7 +2753,7 @@ def kullanici_tablosunu_hazirla():
                     m_pw_str = str(m_pw or "").strip()
                     if m_pw_str:
                         cur.execute("""
-                            INSERT INTO kullanicilar
+                            INSERT INTO online_kullanicilar
                             (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
                             VALUES (%s, %s, 'KULLANICI', FALSE, FALSE, 'MUSTERI', %s, FALSE, TRUE)
                             ON CONFLICT (kullanici_adi) DO NOTHING
@@ -2763,7 +2763,7 @@ def kullanici_tablosunu_hazirla():
                     v_pw_str = str(v_pw or "").strip()
                     if v_pw_str:
                         cur.execute("""
-                            INSERT INTO kullanicilar
+                            INSERT INTO online_kullanicilar
                             (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
                             VALUES (%s, %s, 'KULLANICI', FALSE, FALSE, 'SIPARIS_VEREN', %s, FALSE, TRUE)
                             ON CONFLICT (kullanici_adi) DO NOTHING
@@ -2787,7 +2787,7 @@ def kullanicilari_getir():
                        onay_verebilir, tum_siparisleri_gorebilir,
                        kapsam_tipi, kapsam_deger, rapor_gorebilir,
                        aktif, olusturulma_tarihi
-                FROM kullanicilar
+                FROM online_kullanicilar
                 ORDER BY (CASE WHEN yetki = 'YONETICI' THEN 0 ELSE 1 END), kullanici_adi ASC
             """)
             return [dict(r) for r in cur.fetchall()]
@@ -2829,7 +2829,7 @@ def kullanici_ekle(
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                INSERT INTO kullanicilar
+                INSERT INTO online_kullanicilar
                 (kullanici_adi, sifre_hash, yetki, onay_verebilir, tum_siparisleri_gorebilir, kapsam_tipi, kapsam_deger, rapor_gorebilir, aktif)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE)
             """, (
@@ -2887,7 +2887,7 @@ def kullanici_guncelle(
         with conn.cursor() as cur:
             if yeni_sifre and str(yeni_sifre).strip():
                 cur.execute("""
-                    UPDATE kullanicilar
+                    UPDATE online_kullanicilar
                     SET kullanici_adi = %s,
                         sifre_hash = %s,
                         yetki = %s,
@@ -2912,7 +2912,7 @@ def kullanici_guncelle(
                 ))
             else:
                 cur.execute("""
-                    UPDATE kullanicilar
+                    UPDATE online_kullanicilar
                     SET kullanici_adi = %s,
                         yetki = %s,
                         onay_verebilir = %s,
@@ -2946,7 +2946,7 @@ def kullanici_sil(kullanici_id: int):
     conn = get_pg_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM kullanicilar WHERE id = %s", (int(kullanici_id),))
+            cur.execute("DELETE FROM online_kullanicilar WHERE id = %s", (int(kullanici_id),))
         conn.commit()
     except Exception:
         conn.rollback()
