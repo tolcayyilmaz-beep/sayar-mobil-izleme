@@ -3062,8 +3062,7 @@ def onay_kararini_veritabanina_yaz(siparis_no: int, karar: str, aciklama: str = 
             if not_ek:
                 mevcut_not = str(row.get("notlar") or "").strip()
                 etiket = f"[Mobil {karar} - {zaman}]: {not_ek}"
-                yeni_not = f"{mevcut_not}"
-{etiket}".strip() if mevcut_not else etiket
+                yeni_not = f"{mevcut_not}"{etiket}".strip() if mevcut_not else etiket
                 cur.execute(
                     "UPDATE siparisler SET operasyon = %s, notlar = %s WHERE siparis_no = %s",
                     (karar, yeni_not, int(siparis_no))
