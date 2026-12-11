@@ -2535,6 +2535,337 @@ div[data-testid="stForm"] button[kind="primaryFormSubmit"]:active {
     border-color: rgba(249, 115, 22, 0.24);
 }
 
+/* Profesyonel Kullanıcı Yönetimi Özet & Online Radar & Tablo Görünümü */
+.user-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 9px;
+}
+
+.user-kpi-box {
+    background: linear-gradient(180deg, #ffffff 0%, #eff4fa 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    outline: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 10px;
+    padding: 7px 8px;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.user-kpi-lbl {
+    font-size: 8.8px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.user-kpi-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    margin-top: 2px;
+    line-height: 1.1;
+}
+
+.online-radar-card {
+    background: linear-gradient(180deg, rgba(236, 253, 245, 0.88) 0%, rgba(241, 247, 253, 0.90) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    outline: 1px solid rgba(16, 185, 129, 0.28);
+    border-left: 3.5px solid #10b981;
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 9px;
+    box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.online-radar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 7px;
+    border-bottom: 1px dashed rgba(16, 185, 129, 0.25);
+}
+
+.online-radar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #065f46;
+}
+
+.online-radar-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: #047857;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.30);
+    padding: 1.5px 7px;
+    border-radius: 999px;
+}
+
+.online-user-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.online-user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(16, 185, 129, 0.18);
+    border-radius: 9px;
+    padding: 6px 8px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+}
+
+.online-user-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.user-avatar-circle {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22);
+}
+
+.user-avatar-circle.is-user {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.22);
+}
+
+.user-avatar-circle.is-inactive {
+    background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%);
+    box-shadow: none;
+}
+
+.avatar-online-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.online-user-info {
+    min-width: 0;
+}
+
+.online-user-name {
+    font-size: 11.8px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.online-user-role {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.online-user-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.online-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8.8px;
+    font-weight: 800;
+    color: #047857;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    padding: 1px 6px;
+    border-radius: 999px;
+}
+
+.online-time-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.3px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+}
+
+.pro-user-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    outline: 1px solid rgba(15, 23, 42, 0.09);
+    background: rgba(248, 250, 253, 0.94);
+    box-shadow: var(--emboss-card);
+    margin-bottom: 8px;
+}
+
+.pro-user-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.pro-user-table th {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
+    text-align: left;
+    padding: 7px 8px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pro-user-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    vertical-align: middle;
+}
+
+.pro-user-table tr:last-child td {
+    border-bottom: none;
+}
+
+.pro-user-table tr:nth-child(even) td {
+    background: rgba(238, 243, 250, 0.55);
+}
+
+.pro-user-table tr.is-row-online td {
+    background: rgba(236, 253, 245, 0.45);
+}
+
+.pro-user-table tr.is-row-inactive td {
+    opacity: 0.62;
+}
+
+.tbl-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 110px;
+}
+
+.tbl-user-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tbl-user-title {
+    font-size: 11.6px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tbl-user-sub {
+    font-size: 9.2px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.status-badge-online {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    color: #047857;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 2px 6.5px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.status-badge-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #475569;
+    background: rgba(100, 116, 139, 0.11);
+    border: 1px solid rgba(100, 116, 139, 0.22);
+    padding: 2px 6.5px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.status-badge-passive {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.11);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    padding: 2px 6.5px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.login-ts-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    white-space: nowrap;
+}
+
+.login-ts-main {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--ink-primary);
+}
+
+.login-ts-rel {
+    font-size: 8.8px;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
 @media (max-width: 380px) {
     .block-container {
         padding-left: 0.4rem !important;
@@ -2731,7 +3062,9 @@ def kullanici_tablosunu_hazirla():
                 "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS kapsam_tipi VARCHAR(30) NOT NULL DEFAULT 'TUMU'",
                 "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS kapsam_deger VARCHAR(150)",
                 "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS rapor_gorebilir BOOLEAN NOT NULL DEFAULT FALSE",
-                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS aktif BOOLEAN NOT NULL DEFAULT TRUE"
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS aktif BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS son_giris_tarihi TIMESTAMP",
+                "ALTER TABLE online_kullanicilar ADD COLUMN IF NOT EXISTS son_gorulme_tarihi TIMESTAMP"
             ]
             for ddl in ek_sutunlar:
                 cur.execute(ddl)
@@ -2786,13 +3119,131 @@ def kullanicilari_getir():
                 SELECT id, kullanici_adi, sifre_hash, yetki,
                        onay_verebilir, tum_siparisleri_gorebilir,
                        kapsam_tipi, kapsam_deger, rapor_gorebilir,
-                       aktif, olusturulma_tarihi
+                       aktif, olusturulma_tarihi,
+                       son_giris_tarihi, son_gorulme_tarihi
                 FROM online_kullanicilar
-                ORDER BY (CASE WHEN yetki = 'YONETICI' THEN 0 ELSE 1 END), kullanici_adi ASC
+                ORDER BY
+                    (CASE WHEN son_gorulme_tarihi IS NOT NULL AND son_gorulme_tarihi >= (CURRENT_TIMESTAMP - INTERVAL '3 minutes') THEN 0 ELSE 1 END),
+                    (CASE WHEN yetki = 'YONETICI' THEN 0 ELSE 1 END),
+                    kullanici_adi ASC
             """)
             return [dict(r) for r in cur.fetchall()]
     finally:
         conn.close()
+
+
+def kullanici_aktivite_guncelle(kullanici_id, kullanici_adi: str, giris_yapildi: bool = False):
+    """Kullanıcının son giriş saatini ve canlı çevrimiçi kalp atışını (son_gorulme_tarihi) günceller."""
+    try:
+        kullanici_tablosunu_hazirla()
+        now_ist_naive = datetime.now(ZoneInfo("Europe/Istanbul")).replace(tzinfo=None)
+        conn = get_pg_connection()
+        try:
+            with conn.cursor() as cur:
+                if giris_yapildi:
+                    if kullanici_id and int(kullanici_id) > 0:
+                        cur.execute(
+                            "UPDATE online_kullanicilar SET son_giris_tarihi = %s, son_gorulme_tarihi = %s WHERE id = %s",
+                            (now_ist_naive, now_ist_naive, int(kullanici_id))
+                        )
+                    elif kullanici_adi:
+                        cur.execute(
+                            "UPDATE online_kullanicilar SET son_giris_tarihi = %s, son_gorulme_tarihi = %s WHERE LOWER(kullanici_adi) = LOWER(%s)",
+                            (now_ist_naive, now_ist_naive, str(kullanici_adi).strip())
+                        )
+                else:
+                    if kullanici_id and int(kullanici_id) > 0:
+                        cur.execute(
+                            "UPDATE online_kullanicilar SET son_gorulme_tarihi = %s WHERE id = %s",
+                            (now_ist_naive, int(kullanici_id))
+                        )
+                    elif kullanici_adi:
+                        cur.execute(
+                            "UPDATE online_kullanicilar SET son_gorulme_tarihi = %s WHERE LOWER(kullanici_adi) = LOWER(%s)",
+                            (now_ist_naive, str(kullanici_adi).strip())
+                        )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+        finally:
+            conn.close()
+        if giris_yapildi:
+            kullanicilari_getir.clear()
+    except Exception:
+        pass
+
+
+def kullanici_cikis_kaydet(kullanici_id, kullanici_adi: str):
+    """Güvenli çıkış yapıldığında kullanıcıyı anında çevrimdışı durumuna çeker."""
+    try:
+        conn = get_pg_connection()
+        try:
+            with conn.cursor() as cur:
+                if kullanici_id and int(kullanici_id) > 0:
+                    cur.execute("UPDATE online_kullanicilar SET son_gorulme_tarihi = NULL WHERE id = %s", (int(kullanici_id),))
+                elif kullanici_adi:
+                    cur.execute("UPDATE online_kullanicilar SET son_gorulme_tarihi = NULL WHERE LOWER(kullanici_adi) = LOWER(%s)", (str(kullanici_adi).strip(),))
+            conn.commit()
+        except Exception:
+            conn.rollback()
+        finally:
+            conn.close()
+        kullanicilari_getir.clear()
+    except Exception:
+        pass
+
+
+def kullanici_online_bilgisi(k_item: dict, simdi_ist: datetime) -> dict:
+    """Kullanıcının çevrimiçi (son 3 dk aktif) olup olmadığını ve son giriş saati etiketlerini hesaplar."""
+    son_giris_raw = k_item.get("son_giris_tarihi")
+    son_gorulme_raw = k_item.get("son_gorulme_tarihi")
+
+    def to_naive_dt(val):
+        if val is None or pd.isna(val):
+            return None
+        if isinstance(val, datetime):
+            return val.replace(tzinfo=None)
+        parsed = pd.to_datetime(val, errors="coerce")
+        if pd.isna(parsed):
+            return None
+        return parsed.to_pydatetime().replace(tzinfo=None)
+
+    dt_giris = to_naive_dt(son_giris_raw)
+    dt_gorulme = to_naive_dt(son_gorulme_raw)
+
+    online_mi = False
+    if k_item.get("aktif", True) and dt_gorulme is not None:
+        fark_sn = (simdi_ist - dt_gorulme).total_seconds()
+        if -30 <= fark_sn <= 180:
+            online_mi = True
+
+    if dt_giris is not None:
+        saat_str = dt_giris.strftime("%H:%M")
+        tarih_str = dt_giris.strftime("%d.%m.%Y")
+        if dt_giris.date() == simdi_ist.date():
+            giris_ana = f"Bugün {saat_str}"
+        else:
+            giris_ana = f"{dt_giris.strftime('%d.%m')} {saat_str}"
+
+        gecen_sn = max(0, int((simdi_ist - dt_giris).total_seconds()))
+        if gecen_sn < 60:
+            giris_goreli = "Az önce giriş yaptı"
+        elif gecen_sn < 3600:
+            giris_goreli = f"{gecen_sn // 60} dk önce"
+        elif gecen_sn < 86400:
+            giris_goreli = f"{gecen_sn // 3600} sa önce"
+        else:
+            giris_goreli = f"{gecen_sn // 86400} gün önce ({tarih_str})"
+    else:
+        giris_ana = "Henüz giriş yok"
+        giris_goreli = "-"
+
+    return {
+        "online": online_mi,
+        "giris_ana": giris_ana,
+        "giris_goreli": giris_goreli,
+        "dt_gorulme": dt_gorulme
+    }
 
 
 def kullanici_ekle(
@@ -3073,6 +3524,8 @@ def check_password():
         st.session_state.logout_notice = False
 
     if st.query_params.get("action") == "logout":
+        if st.session_state.get("authenticated"):
+            kullanici_cikis_kaydet(st.session_state.get("kullanici_id"), st.session_state.get("kullanici_adi", ""))
         st.session_state.authenticated = False
         st.session_state.kullanici_id = None
         st.session_state.kullanici_adi = ""
@@ -3104,6 +3557,7 @@ def check_password():
             k_kayit = token_dogrula(aday_token)
             if k_kayit:
                 oturum_yetkilerini_yukle(k_kayit)
+                kullanici_aktivite_guncelle(k_kayit.get("id"), k_kayit.get("kullanici_adi", ""), giris_yapildi=True)
                 st.session_state.active_token = aday_token
                 st.session_state.logout_notice = False
                 if not url_token:
@@ -3211,6 +3665,7 @@ def check_password():
 
             if eslesen_kullanici:
                 oturum_yetkilerini_yukle(eslesen_kullanici)
+                kullanici_aktivite_guncelle(eslesen_kullanici.get("id"), eslesen_kullanici.get("kullanici_adi", ""), giris_yapildi=True)
                 st.session_state.login_fail_count = 0
                 st.session_state.login_lock_until = 0.0
                 if beni_hatirla:
@@ -3432,7 +3887,20 @@ def verileri_getir():
 
 @st.fragment(run_every=2)
 def canli_pg_sinyal_bekcisi():
-    """Arka planda her 2 saniyede bir PostgreSQL LISTEN/NOTIFY kanalını kontrol eder; değişiklik varsa ekranı otomatik yeniler."""
+    """Arka planda her 2 saniyede bir PostgreSQL LISTEN/NOTIFY kanalını kontrol eder ve çevrimiçi kalp atışını günceller."""
+    now_ts = time.time()
+    son_hb = float(st.session_state.get("_son_hb_ts") or 0.0)
+    if (now_ts - son_hb) >= 30.0 and st.session_state.get("authenticated"):
+        st.session_state["_son_hb_ts"] = now_ts
+        kullanici_aktivite_guncelle(
+            st.session_state.get("kullanici_id"),
+            st.session_state.get("kullanici_adi", ""),
+            giris_yapildi=False
+        )
+        if st.session_state.get("kullanicilar_acik"):
+            kullanicilari_getir.clear()
+            st.rerun()
+
     if st.session_state.get("bekleyen_revize_sip_no") is not None:
         return
     if pg_degisiklik_kontrol_et():
@@ -4183,10 +4651,175 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
 
     with tab_liste:
         kayitli_kullanicilar = kullanicilari_getir()
+        simdi_ist_naive = datetime.now(ZoneInfo("Europe/Istanbul")).replace(tzinfo=None)
+
         if not kayitli_kullanicilar:
             st.info("Henüz veritabanında kayıtlı kullanıcı bulunmuyor.")
         else:
+            zengin_kullanicilar = []
             for k_item in kayitli_kullanicilar:
+                bilgi = kullanici_online_bilgisi(k_item, simdi_ist_naive)
+                zengin_kullanicilar.append((k_item, bilgi))
+
+            toplam_kul_sayisi = len(zengin_kullanicilar)
+            online_listesi = [(k, b) for k, b in zengin_kullanicilar if b["online"]]
+            online_sayisi = len(online_listesi)
+            aktif_hesap_sayisi = sum(1 for k, _ in zengin_kullanicilar if k.get("aktif", True))
+
+            # 1) Üst Özet Metrik Şeridi
+            st.markdown(
+                f'<div class="user-kpi-strip">'
+                f'<div class="user-kpi-box"><div class="user-kpi-lbl">Toplam Hesap</div><div class="user-kpi-val">{toplam_kul_sayisi}</div></div>'
+                f'<div class="user-kpi-box" style="outline-color:rgba(16,185,129,0.32);"><div class="user-kpi-lbl" style="color:#047857;">Şu An Online</div><div class="user-kpi-val" style="color:#059669;">{online_sayisi}</div></div>'
+                f'<div class="user-kpi-box"><div class="user-kpi-lbl">Aktif Yetkili</div><div class="user-kpi-val" style="color:#1d4ed8;">{aktif_hesap_sayisi}</div></div>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+            # 2) Yönetici Canlı Online Kullanıcılar Listesi (Son Giriş Saati Dahil)
+            if online_listesi:
+                online_satirlar_html = []
+                for ok_item, ok_bilgi in online_listesi:
+                    o_ad = str(ok_item.get("kullanici_adi") or "-")
+                    o_yetki = str(ok_item.get("yetki") or "KULLANICI").upper()
+                    o_tum = True if o_yetki == "YONETICI" else bool(ok_item.get("tum_siparisleri_gorebilir"))
+                    o_ktip = str(ok_item.get("kapsam_tipi") or "TUMU").upper()
+                    o_kdeger = str(ok_item.get("kapsam_deger") or "").strip()
+
+                    harfler = "".join([p[0] for p in o_ad.split()[:2]]).upper() or "K"
+                    av_cls = "" if o_yetki == "YONETICI" else " is-user"
+
+                    if o_yetki == "YONETICI":
+                        alt_rol = "Yönetici · Tam Yetki"
+                    elif o_tum:
+                        alt_rol = "Kullanıcı · Tüm Siparişler"
+                    else:
+                        tur_etiket = "Firma" if o_ktip == "FIRMA" else ("Satıcı/Veren" if o_ktip == "SIPARIS_VEREN" else "Müşteri")
+                        alt_rol = f"{tur_etiket}: {o_kdeger or '-'}"
+
+                    online_satirlar_html.append(
+                        f'<div class="online-user-row">'
+                        f'<div class="online-user-left">'
+                        f'<div class="user-avatar-circle{av_cls}">{html.escape(harfler)}<span class="avatar-online-dot"></span></div>'
+                        f'<div class="online-user-info">'
+                        f'<div class="online-user-name">{html.escape(o_ad)}</div>'
+                        f'<div class="online-user-role">{html.escape(alt_rol)}</div>'
+                        f'</div>'
+                        f'</div>'
+                        f'<div class="online-user-right">'
+                        f'<span class="online-live-badge"><span class="live-dot-core"></span>ONLINE</span>'
+                        f'<span class="online-time-chip">Giriş: {html.escape(ok_bilgi["giris_ana"])}</span>'
+                        f'</div>'
+                        f'</div>'
+                    )
+
+                online_govde_html = f'<div class="online-user-list">{"".join(online_satirlar_html)}</div>'
+            else:
+                online_govde_html = (
+                    '<div style="font-size:11px; color:#475569; padding:4px 2px; font-weight:600;">'
+                    'Şu anda aktif oturumu açık kullanıcı bulunmuyor.'
+                    '</div>'
+                )
+
+            st.markdown(
+                f'<div class="online-radar-card">'
+                f'<div class="online-radar-head">'
+                f'<span class="online-radar-title"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>ONLINE KULLANICILAR</span>'
+                f'<span class="online-radar-sub">{online_sayisi} Çevrimiçi</span>'
+                f'</div>'
+                f'{online_govde_html}'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+            # 3) Profesyonel Kurumsal Kullanıcılar Tablosu
+            tablo_satirlar_html = []
+            for k_item, k_bilgi in zengin_kullanicilar:
+                k_ad = str(k_item.get("kullanici_adi") or "-")
+                k_yetki = str(k_item.get("yetki") or "KULLANICI").upper()
+                k_aktif = bool(k_item.get("aktif", True))
+                k_onay = True if k_yetki == "YONETICI" else bool(k_item.get("onay_verebilir"))
+                k_tum = True if k_yetki == "YONETICI" else bool(k_item.get("tum_siparisleri_gorebilir"))
+                k_rapor = True if k_yetki == "YONETICI" else bool(k_item.get("rapor_gorebilir"))
+                k_ktip = str(k_item.get("kapsam_tipi") or "TUMU").upper()
+                k_kdeger = str(k_item.get("kapsam_deger") or "").strip()
+
+                harfler = "".join([p[0] for p in k_ad.split()[:2]]).upper() or "K"
+                av_cls = " is-inactive" if not k_aktif else ("" if k_yetki == "YONETICI" else " is-user")
+                online_dot_html = '<span class="avatar-online-dot"></span>' if k_bilgi["online"] else ""
+
+                row_cls = ""
+                if not k_aktif:
+                    row_cls = "is-row-inactive"
+                elif k_bilgi["online"]:
+                    row_cls = "is-row-online"
+
+                role_cls = "admin" if k_yetki == "YONETICI" else "user"
+                role_txt = "YÖNETİCİ" if k_yetki == "YONETICI" else "KULLANICI"
+
+                if k_yetki == "YONETICI":
+                    yetki_rozetleri = (
+                        '<span class="user-perm-tag on">Tam Yetki</span>'
+                        '<span class="user-perm-tag on">Onay</span>'
+                        '<span class="user-perm-tag on">Rapor</span>'
+                    )
+                else:
+                    yetki_rozetleri = ""
+                    if k_tum:
+                        yetki_rozetleri += '<span class="user-perm-tag on">Tüm Siparişler</span>'
+                    else:
+                        tur_ad = "Firma" if k_ktip == "FIRMA" else ("Satıcı" if k_ktip == "SIPARIS_VEREN" else "Müşteri")
+                        yetki_rozetleri += f'<span class="user-perm-tag scope">{html.escape(tur_ad)}: {html.escape(k_kdeger or "-")}</span>'
+                    if k_onay:
+                        yetki_rozetleri += '<span class="user-perm-tag on">Onay</span>'
+                    if k_rapor:
+                        yetki_rozetleri += '<span class="user-perm-tag on">Rapor</span>'
+
+                if not k_aktif:
+                    durum_rozet = '<span class="status-badge-passive">● PASİF</span>'
+                elif k_bilgi["online"]:
+                    durum_rozet = '<span class="status-badge-online"><span class="live-dot-core"></span>ONLINE</span>'
+                else:
+                    durum_rozet = '<span class="status-badge-offline">○ Çevrimdışı</span>'
+
+                tablo_satirlar_html.append(
+                    f'<tr class="{row_cls}">'
+                    f'<td>'
+                    f'<div class="tbl-user-cell">'
+                    f'<div class="user-avatar-circle{av_cls}">{html.escape(harfler)}{online_dot_html}</div>'
+                    f'<div class="tbl-user-meta">'
+                    f'<span class="tbl-user-title">{html.escape(k_ad)}</span>'
+                    f'<span class="tbl-user-sub"><span class="user-role-pill {role_cls}" style="padding:1px 5px; font-size:8.2px;">{role_txt}</span></span>'
+                    f'</div>'
+                    f'</div>'
+                    f'</td>'
+                    f'<td><div class="user-perm-tags" style="margin-top:0;">{yetki_rozetleri}</div></td>'
+                    f'<td>'
+                    f'<div class="login-ts-box">'
+                    f'{durum_rozet}'
+                    f'<span class="login-ts-main">{html.escape(k_bilgi["giris_ana"])}</span>'
+                    f'<span class="login-ts-rel">{html.escape(k_bilgi["giris_goreli"])}</span>'
+                    f'</div>'
+                    f'</td>'
+                    f'</tr>'
+                )
+
+            st.markdown(
+                f'<div class="pro-user-table-wrap">'
+                f'<table class="pro-user-table">'
+                f'<thead><tr>'
+                f'<th>Kullanıcı & Rol</th>'
+                f'<th>Yetki & Kapsam</th>'
+                f'<th>Durum & Son Giriş</th>'
+                f'</tr></thead>'
+                f'<tbody>{"".join(tablo_satirlar_html)}</tbody>'
+                f'</table>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+            # 4) Her Kullanıcı İçin Düzenleme / Şifre / Silme İşlemleri
+            for k_item, k_bilgi in zengin_kullanicilar:
                 k_id = int(k_item["id"])
                 k_ad = str(k_item.get("kullanici_adi") or "-")
                 k_yetki = str(k_item.get("yetki") or "KULLANICI").upper()
@@ -4197,42 +4830,8 @@ if st.session_state.get("kullanicilar_acik") and yetki_tipi == "YONETICI":
                 k_ktip = str(k_item.get("kapsam_tipi") or "TUMU").upper()
                 k_kdeger = str(k_item.get("kapsam_deger") or "").strip()
 
-                card_cls = "is-admin" if k_yetki == "YONETICI" else "is-user"
-                if not k_aktif:
-                    card_cls += " is-inactive"
-                role_cls = "admin" if k_yetki == "YONETICI" else "user"
-                role_txt = "YÖNETİCİ (TAM YETKİ)" if k_yetki == "YONETICI" else "KULLANICI"
-                durum_txt = "" if k_aktif else " · PASİF"
-
-                if k_yetki == "YONETICI":
-                    etiketler_html = (
-                        '<span class="user-perm-tag on">✓ Tam Yetki</span>'
-                        '<span class="user-perm-tag on">✓ Onay Verebilir</span>'
-                        '<span class="user-perm-tag on">✓ Tüm Siparişler</span>'
-                        '<span class="user-perm-tag on">✓ Raporlar</span>'
-                    )
-                else:
-                    etiketler_html = ""
-                    etiketler_html += f'<span class="user-perm-tag {"on" if k_onay else ""}">{"✓" if k_onay else "✕"} Onay</span>'
-                    if k_tum:
-                        etiketler_html += '<span class="user-perm-tag on">✓ Tüm Siparişler</span>'
-                    else:
-                        tur_ad = "Firma" if k_ktip == "FIRMA" else ("Satıcı/Veren" if k_ktip == "SIPARIS_VEREN" else "Müşteri")
-                        etiketler_html += f'<span class="user-perm-tag scope">🎯 {html.escape(tur_ad)}: {html.escape(k_kdeger or "-")}</span>'
-                    etiketler_html += f'<span class="user-perm-tag {"on" if k_rapor else ""}">{"✓" if k_rapor else "✕"} Raporlar</span>'
-
-                st.markdown(
-                    f'<div class="user-mgmt-card {card_cls}">'
-                    f'<div class="user-mgmt-top">'
-                    f'<span class="user-mgmt-name">👤 {html.escape(k_ad)}{durum_txt}</span>'
-                    f'<span class="user-role-pill {role_cls}">{role_txt}</span>'
-                    f'</div>'
-                    f'<div class="user-perm-tags">{etiketler_html}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
-
-                with st.expander(f"⚙️ Düzenle: {k_ad}", expanded=False):
+                durum_ikon = "🟢" if k_bilgi["online"] else ("⚪" if k_aktif else "🔴")
+                with st.expander(f"⚙️ {durum_ikon} Düzenle: {k_ad} ({k_bilgi['giris_ana']})", expanded=False):
                     d_yetki_sec = st.selectbox(
                         "Yetki Rolü",
                         ["Kullanıcı", "Yönetici"],
