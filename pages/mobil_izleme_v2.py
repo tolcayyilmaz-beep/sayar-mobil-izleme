@@ -137,23 +137,76 @@ components.html(
         }}
 
         const LS_TOKEN_KEY = 'sy_auth_token_v1';
+        const CK_TOKEN_KEY = 'sy_auth_token_v1';
+
+        function readTokenStore() {{
+            let tok = '';
+            try {{
+                tok = win.localStorage.getItem(LS_TOKEN_KEY) || '';
+            }} catch (e) {{
+                console.warn('localStorage okuma hatası:', e);
+            }}
+            if (!tok) {{
+                try {{
+                    const m = doc.cookie.match(new RegExp('(?:^|; )' + CK_TOKEN_KEY + '=([^;]*)'));
+                    if (m) tok = decodeURIComponent(m[1]);
+                }} catch (e) {{
+                    console.warn('cookie okuma hatası:', e);
+                }}
+            }}
+            return tok;
+        }}
+
+        function writeTokenStore(tok) {{
+            try {{
+                win.localStorage.setItem(LS_TOKEN_KEY, tok);
+            }} catch (e) {{
+                console.warn('localStorage yazma hatası:', e);
+            }}
+            try {{
+                const maxAge = 90 * 86400;
+                const secureFlag = win.location.protocol === 'https:' ? '; Secure' : '';
+                doc.cookie = CK_TOKEN_KEY + '=' + encodeURIComponent(tok) + '; Path=/; Max-Age=' + maxAge + '; SameSite=Lax' + secureFlag;
+            }} catch (e) {{
+                console.warn('cookie yazma hatası:', e);
+            }}
+        }}
+
+        function clearTokenStore() {{
+            try {{
+                win.localStorage.removeItem(LS_TOKEN_KEY);
+            }} catch (e) {{
+                console.warn('localStorage silme hatası:', e);
+            }}
+            try {{
+                doc.cookie = CK_TOKEN_KEY + '=; Path=/; Max-Age=0; SameSite=Lax';
+            }} catch (e) {{
+                console.warn('cookie silme hatası:', e);
+            }}
+        }}
+
+        win.__syWriteToken = writeTokenStore;
+        win.__syClearToken = clearTokenStore;
+
         try {{
             const urlObj = new URL(win.location.href);
             const isLogout = urlObj.searchParams.get('action') === 'logout';
             const urlTok = urlObj.searchParams.get('token');
             if (isLogout) {{
-                win.localStorage.removeItem(LS_TOKEN_KEY);
+                clearTokenStore();
             }} else if (urlTok) {{
-                win.localStorage.setItem(LS_TOKEN_KEY, urlTok);
+                writeTokenStore(urlTok);
             }} else {{
-                const savedTok = win.localStorage.getItem(LS_TOKEN_KEY);
+                const savedTok = readTokenStore();
                 if (savedTok) {{
                     urlObj.searchParams.set('token', savedTok);
-                    win.location.replace(urlObj.toString());
-                    return;
+                    win.history.replaceState({{}}, '', urlObj.toString());
+                    win.dispatchEvent(new PopStateEvent('popstate'));
                 }}
             }}
-        }} catch (_) {{}}
+        }} catch (e) {{
+            console.warn('Token senkronizasyon hatası:', e);
+        }}
 
         if (!win.__spaLinkHooked) {{
             win.__spaLinkHooked = true;
@@ -3009,7 +3062,8 @@ def onay_kararini_veritabanina_yaz(siparis_no: int, karar: str, aciklama: str = 
             if not_ek:
                 mevcut_not = str(row.get("notlar") or "").strip()
                 etiket = f"[Mobil {karar} - {zaman}]: {not_ek}"
-                yeni_not = f"{mevcut_not}\n{etiket}".strip() if mevcut_not else etiket
+                yeni_not = f"{mevcut_not}
+{etiket}".strip() if mevcut_not else etiket
                 cur.execute(
                     "UPDATE siparisler SET operasyon = %s, notlar = %s WHERE siparis_no = %s",
                     (karar, yeni_not, int(siparis_no))
@@ -3040,7 +3094,8 @@ def onay_ntfy_gonder(siparis_no: int, firma: str, musteri: str, karar: str, acik
         if aciklama and aciklama.strip():
             mesaj_satirlar.append(f"Not: {aciklama.strip()}")
 
-        mesaj = "\n".join(mesaj_satirlar)
+        mesaj = "
+".join(mesaj_satirlar)
         headers = {
             "Title": baslik.encode("utf-8").decode("latin-1", errors="ignore"),
             "Priority": "high",
@@ -3476,7 +3531,7 @@ def oturum_yetkilerini_yukle(k_row: dict):
     st.session_state.yetki_deger = st.session_state.kapsam_deger
 
 
-# Kalıcı Oturum Jetonu (Beni Hatırla - localStorage + URL Senkronize) Oluşturma ve Doğrulama
+# Kalıcı Oturum Jetonu (Beni Hatırla - localStorage + Cookie + URL Senkronize) Oluşturma ve Doğrulama
 def token_olustur(kullanici_id, kullanici_adi, gun=90):
     exp = int(time.time()) + (gun * 86400)
     payload_json = json.dumps(
@@ -3554,6 +3609,55 @@ def token_dogrula(token_str):
     return None
 
 
+def _browser_token_yaz_js(token_degeri: str):
+    """Token değerini hem localStorage hem de 90 günlük kalıcı çereze doğrudan yazar."""
+    components.html(
+        f"""
+        <script>
+        (function() {{
+            const tok = {json.dumps(token_degeri)};
+            const win = window.parent;
+            const doc = win.document;
+            if (win.__syWriteToken) {{
+                win.__syWriteToken(tok);
+            }} else {{
+                try {{ win.localStorage.setItem('sy_auth_token_v1', tok); }} catch (e) {{}}
+                try {{
+                    const maxAge = 90 * 86400;
+                    const secureFlag = win.location.protocol === 'https:' ? '; Secure' : '';
+                    doc.cookie = 'sy_auth_token_v1=' + encodeURIComponent(tok) + '; Path=/; Max-Age=' + maxAge + '; SameSite=Lax' + secureFlag;
+                }} catch (e) {{}}
+            }}
+        }})();
+        </script>
+        """,
+        height=0,
+        width=0
+    )
+
+
+def _browser_token_sil_js():
+    """Token değerini hem localStorage hem de çerezden temizler."""
+    components.html(
+        """
+        <script>
+        (function() {
+            const win = window.parent;
+            const doc = win.document;
+            if (win.__syClearToken) {
+                win.__syClearToken();
+            } else {
+                try { win.localStorage.removeItem('sy_auth_token_v1'); } catch (e) {}
+                try { doc.cookie = 'sy_auth_token_v1=; Path=/; Max-Age=0; SameSite=Lax'; } catch (e) {}
+            }
+        })();
+        </script>
+        """,
+        height=0,
+        width=0
+    )
+
+
 # 1. Veritabanı Tabanlı Kullanıcı Adı & Şifre + Beni Hatırla Kontrolü
 def check_password():
     if "authenticated" not in st.session_state:
@@ -3594,17 +3698,21 @@ def check_password():
         st.session_state.kullanicilar_acik = False
         st.session_state.logout_notice = True
         st.query_params.clear()
-        components.html(
-            "<script>try{window.parent.localStorage.removeItem('sy_auth_token_v1');}catch(_){}</script>",
-            height=0,
-            width=0
-        )
+        _browser_token_sil_js()
         st.rerun()
 
     url_token = str(st.query_params.get("token", "") or "").strip()
 
+    # Streamlit st.context.cookies üzerinden sunucu tarafı çerez yedek okuması (Android PWA / WebView uyumu)
+    cookie_token = ""
+    try:
+        if hasattr(st, "context") and hasattr(st.context, "cookies"):
+            cookie_token = str(st.context.cookies.get("sy_auth_token_v1", "") or "").strip()
+    except Exception:
+        cookie_token = ""
+
     if not st.session_state.authenticated:
-        aday_token = url_token or st.session_state.get("active_token", "")
+        aday_token = url_token or cookie_token or st.session_state.get("active_token", "")
         if aday_token:
             k_kayit = token_dogrula(aday_token)
             if k_kayit:
@@ -3614,17 +3722,17 @@ def check_password():
                 st.session_state.logout_notice = False
                 if not url_token:
                     st.query_params["token"] = aday_token
+                _browser_token_yaz_js(aday_token)
             else:
                 st.session_state.active_token = ""
                 if "token" in st.query_params:
                     st.query_params.pop("token", None)
-                components.html(
-                    "<script>try{window.parent.localStorage.removeItem('sy_auth_token_v1');}catch(_){}</script>",
-                    height=0,
-                    width=0
-                )
-    elif st.session_state.get("active_token") and not url_token:
-        st.query_params["token"] = st.session_state.active_token
+                _browser_token_sil_js()
+    elif st.session_state.get("active_token"):
+        if not url_token:
+            st.query_params["token"] = st.session_state.active_token
+        if not cookie_token:
+            _browser_token_yaz_js(st.session_state.active_token)
 
     if not st.session_state.authenticated:
         logout_html = ""
@@ -3724,14 +3832,11 @@ def check_password():
                     yeni_token = token_olustur(eslesen_kullanici.get("id", 0), eslesen_kullanici.get("kullanici_adi", "Kullanıcı"))
                     st.session_state.active_token = yeni_token
                     st.query_params["token"] = yeni_token
+                    _browser_token_yaz_js(yeni_token)
                 else:
                     st.session_state.active_token = ""
                     st.query_params.pop("token", None)
-                    components.html(
-                        "<script>try{window.parent.localStorage.removeItem('sy_auth_token_v1');}catch(_){}</script>",
-                        height=0,
-                        width=0
-                    )
+                    _browser_token_sil_js()
                 st.rerun()
             else:
                 st.session_state.login_fail_count += 1
@@ -3987,7 +4092,8 @@ anlik_saat = datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%H:%M:%S")
 try:
     df_sip, df_kalem = verileri_getir()
 except Exception as e:
-    st.error(f"PostgreSQL veritabanı okunamadı. Bağlantıyı kontrol edin.\nDetay: {e}")
+    st.error(f"PostgreSQL veritabanı okunamadı. Bağlantıyı kontrol edin.
+Detay: {e}")
     st.stop()
 
 # Mobil oturumda verilen kararları güncel veri gelene kadar anlık yansıt
@@ -5131,324 +5237,314 @@ if inceleme_aktif_mi and aktif_inceleme_no is not None:
 
     inceleme_row = secili_df.iloc[0]
 
-    if bekleyen_karar_param == "ONAYLA":
-        karari_uygula(aktif_inceleme_no, inceleme_row, "ONAYLANDI", "")
-    elif bekleyen_karar_param == "REDDET":
-        karari_uygula(aktif_inceleme_no, inceleme_row, "REDDEDİLDİ", "")
-    elif bekleyen_karar_param == "REVIZE":
-        st.session_state.bekleyen_revize_sip_no = int(aktif_inceleme_no)
+    if bekleyen_karar_param == "ONAYLANDI":
+        karari_uygula(aktif_inceleme_no, inceleme_row, "ONAYLANDI")
+    elif bekleyen_karar_param == "REDDEDİLDİ":
+        karari_uygula(aktif_inceleme_no, inceleme_row, "REDDEDİLDİ")
+    elif bekleyen_karar_param == "REVİZE":
+        st.session_state.bekleyen_revize_sip_no = aktif_inceleme_no
 
-    rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(inceleme_row, aktif_inceleme_no, vurgulu_onay=True)
+    if st.session_state.get("bekleyen_revize_sip_no") == aktif_inceleme_no:
+        revize_not_penceresi(aktif_inceleme_no, inceleme_row)
 
-    base_incele_href = f"?incele={aktif_inceleme_no}{token_param}"
-    onayla_href = f"{base_incele_href}&karar=ONAYLA"
-    revize_href = f"{base_incele_href}&karar=REVIZE"
-    reddet_href = f"{base_incele_href}&karar=REDDET"
+    rozet_h, grid_h, tablo_h = siparis_detay_html_olustur(inceleme_row, aktif_inceleme_no, vurgulu_onay=True)
+
+    onay_href = f"?incele={aktif_inceleme_no}&karar=ONAYLANDI{token_param}"
+    revize_href = f"?incele={aktif_inceleme_no}&karar=REVİZE{token_param}"
+    red_href = f"?incele={aktif_inceleme_no}&karar=REDDEDİLDİ{token_param}"
+    kapat_href = f"?incele_kapat=1{token_param}"
+
+    butonlar_h = (
+        f'<div class="onay-aksiyon-bar">'
+        f'<a data-spa="1" href="{onay_href}" target="_self" class="aksiyon-btn aksiyon-onayla">✓ ONAYLA</a>'
+        f'<a data-spa="1" href="{revize_href}" target="_self" class="aksiyon-btn aksiyon-revize">✎ REVİZE</a>'
+        f'<a data-spa="1" href="{red_href}" target="_self" class="aksiyon-btn aksiyon-reddet">✕ REDDET</a>'
+        f'</div>'
+    )
 
     st.markdown(
         f'<div class="review-console">'
         f'<div class="review-console-head">'
-        f'<div class="review-console-title"><span class="review-id-pill">#{html.escape(str(aktif_inceleme_no))}</span><span>Yönetici Onay İnceleme</span></div>'
-        f'<a data-spa="1" href="?incele_kapat=1{token_param}" target="_self" class="close-review-link" title="Listeye Dön">✕</a>'
+        f'<div class="review-console-title"><span>📋 SİPARİŞ İNCELEME</span><span class="review-id-pill">#{aktif_inceleme_no}</span></div>'
+        f'<a data-spa="1" href="{kapat_href}" target="_self" class="close-review-link" title="Kapat">✕</a>'
         f'</div>'
-        f'{rozet_html}'
-        f'{grid_html}'
-        f'{tablo_html}'
-        f'<div class="onay-aksiyon-bar">'
-        f'<a data-spa="1" href="{onayla_href}" target="_self" class="aksiyon-btn aksiyon-onayla">✓ ONAYLA</a>'
-        f'<a data-spa="1" href="{revize_href}" target="_self" class="aksiyon-btn aksiyon-revize">↻ REVİZE</a>'
-        f'<a data-spa="1" href="{reddet_href}" target="_self" class="aksiyon-btn aksiyon-reddet">✕ REDDET</a>'
-        f'</div>'
+        f'{rozet_h}{grid_h}{tablo_h}{butonlar_h}'
         f'</div>',
         unsafe_allow_html=True
     )
-
-    if st.session_state.get("bekleyen_revize_sip_no") == int(aktif_inceleme_no):
-        revize_not_penceresi(aktif_inceleme_no, inceleme_row)
-
     st.stop()
 
 # ==============================================================================
-# ÜST BÖLGE: 3'LÜ KPI KARTLARI
+# ANA LİSTE GÖRÜNÜMÜ (3'LÜ EMBOSSED KPI KARTLARI + ARAMA + LİSTE)
 # ==============================================================================
-kpi_toplam = max(tamamlandi_siparis + onay_bekleyen + sevk_bekleyen, 1)
-pct_tamam = int(round((tamamlandi_siparis / kpi_toplam) * 100))
-pct_onay = int(round((onay_bekleyen / kpi_toplam) * 100))
-pct_sevk = int(round((sevk_bekleyen / kpi_toplam) * 100))
+toplam_havuz = max(tamamlandi_siparis + onay_bekleyen + sevk_bekleyen, 1)
 
-kpi_mod = st.session_state.kpi_mod
-cls_tamamlandi = "kpi-selected" if kpi_mod == "TAMAMLANDI" else ""
-cls_onay = "kpi-selected" if kpi_mod == "ONAY" else ""
-cls_sevk = "kpi-selected" if kpi_mod == "SEVK" else ""
+pct_sevk = int(round((sevk_bekleyen / toplam_havuz) * 100))
+pct_onay = int(round((onay_bekleyen / toplam_havuz) * 100))
+pct_tamam = int(round((tamamlandi_siparis / toplam_havuz) * 100))
+
+cls_tamam = " kpi-selected" if st.session_state.kpi_mod == "TAMAMLANDI" else ""
+cls_onay = " kpi-selected" if st.session_state.kpi_mod == "ONAY" else ""
+cls_sevk = " kpi-selected" if st.session_state.kpi_mod == "SEVK" else ""
 
 st.markdown(
     f'<div class="kpi-deck">'
-    f'<a data-spa="1" href="?kpi=TAMAMLANDI{token_param}" target="_self" class="kpi-tile kpi-t-blue {cls_tamamlandi}" title="Tamamlanan siparişleri filtrele">'
-    f'<div class="kpi-tile-top"><span class="kpi-tag">Tamamlanan</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
-    f'<div class="kpi-tile-mid"><span class="kpi-num">{tamamlandi_siparis}</span><span class="kpi-pct">%{pct_tamam}</span></div>'
-    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{max(pct_tamam, 6)}%;"></div></div>'
-    f'</a>'
-    f'<a data-spa="1" href="?kpi=ONAY{token_param}" target="_self" class="kpi-tile kpi-t-amber {cls_onay}" title="Onay bekleyenleri filtrele">'
-    f'<div class="kpi-tile-top"><span class="kpi-tag">Onay Bekleyen</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
-    f'<div class="kpi-tile-mid"><span class="kpi-num">{onay_bekleyen}</span><span class="kpi-pct">%{pct_onay}</span></div>'
-    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{max(pct_onay, 6)}%;"></div></div>'
-    f'</a>'
-    f'<a data-spa="1" href="?kpi=SEVK{token_param}" target="_self" class="kpi-tile kpi-t-emerald {cls_sevk}" title="Sevk bekleyen aktif siparişleri filtrele">'
+    f'<a data-spa="1" href="?kpi=SEVK{token_param}" target="_self" class="kpi-tile kpi-t-blue{cls_sevk}">'
     f'<div class="kpi-tile-top"><span class="kpi-tag">Sevk Bekleyen</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
     f'<div class="kpi-tile-mid"><span class="kpi-num">{sevk_bekleyen}</span><span class="kpi-pct">%{pct_sevk}</span></div>'
-    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{max(pct_sevk, 6)}%;"></div></div>'
+    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{max(pct_sevk, 4)}%;"></div></div>'
+    f'</a>'
+    f'<a data-spa="1" href="?kpi=ONAY{token_param}" target="_self" class="kpi-tile kpi-t-amber{cls_onay}">'
+    f'<div class="kpi-tile-top"><span class="kpi-tag">Onay Bekleyen</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
+    f'<div class="kpi-tile-mid"><span class="kpi-num">{onay_bekleyen}</span><span class="kpi-pct">%{pct_onay}</span></div>'
+    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{max(pct_onay, 4)}%;"></div></div>'
+    f'</a>'
+    f'<a data-spa="1" href="?kpi=TAMAMLANDI{token_param}" target="_self" class="kpi-tile kpi-t-emerald{cls_tamam}">'
+    f'<div class="kpi-tile-top"><span class="kpi-tag">Tamamlanan</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
+    f'<div class="kpi-tile-mid"><span class="kpi-num">{tamamlandi_siparis}</span><span class="kpi-pct">%{pct_tamam}</span></div>'
+    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{max(pct_tamam, 4)}%;"></div></div>'
     f'</a>'
     f'</div>',
     unsafe_allow_html=True
 )
 
-# ==============================================================================
-# ÜST BÖLGE: 2) ARAMA & FİLTRE ÇUBUĞU
-# ==============================================================================
-op_listesi = ["[TÜMÜ]"] + sorted(df_sip["operasyon"].dropna().unique().tolist())
-firma_listesi = ["[TÜMÜ]"] + sorted(df_sip["firma"].dropna().unique().tolist())
-musteri_listesi = ["[TÜMÜ]"] + sorted(df_sip["musteri"].dropna().unique().tolist())
-
-if "f_op" not in st.session_state:
-    if kpi_mod == "ONAY":
-        st.session_state.f_op = "ONAY BEKLİYOR"
-    elif kpi_mod == "TAMAMLANDI":
-        st.session_state.f_op = "TAMAMLANDI"
-    else:
-        st.session_state.f_op = "[TÜMÜ]"
-if st.session_state.f_op not in op_listesi:
-    st.session_state.f_op = "[TÜMÜ]"
-if "f_firma" not in st.session_state or st.session_state.f_firma not in firma_listesi:
-    st.session_state.f_firma = "[TÜMÜ]"
-if "f_musteri" not in st.session_state or st.session_state.f_musteri not in musteri_listesi:
-    st.session_state.f_musteri = "[TÜMÜ]"
-if "f_gizle_muh" not in st.session_state:
-    st.session_state.f_gizle_muh = (kpi_mod == "SEVK")
-if "f_gizle_ipt" not in st.session_state:
-    st.session_state.f_gizle_ipt = (kpi_mod == "SEVK")
-
-ek_filtre_aktif = (
-    st.session_state.f_op != "[TÜMÜ]" or
-    st.session_state.f_firma != "[TÜMÜ]" or
-    st.session_state.f_musteri != "[TÜMÜ]" or
-    st.session_state.f_gizle_muh or
-    st.session_state.f_gizle_ipt
-)
-popover_etiket = "🎛️ •" if ek_filtre_aktif else "🎛️"
-
-col_arama, col_filtre = st.columns([5, 1])
-with col_arama:
-    arama = st.text_input(
-        "Arama",
-        key="arama_metni",
-        placeholder="🔎 Sipariş No, Firma, Müşteri, Şantiye...",
-        label_visibility="collapsed"
-    )
-
-with col_filtre:
-    with st.popover(popover_etiket, use_container_width=True):
-        st.markdown("**Akıllı Filtre Merkezi**")
-        secili_op = st.selectbox("Operasyon Durumu", op_listesi, key="f_op")
-        secili_firma = st.selectbox("Tedarikçi Firma", firma_listesi, key="f_firma")
-
-        if tum_siparis_yetkisi_var or kapsam_tipi != "MUSTERI":
-            secili_musteri = st.selectbox("Müşteri", musteri_listesi, key="f_musteri")
-        else:
-            secili_musteri = "[TÜMÜ]"
-
-        gizle_tamamlanan = st.checkbox("Tamamlananları Gizle", key="f_gizle_muh")
-        gizle_iptal = st.checkbox("İptal Edilenleri Gizle", key="f_gizle_ipt")
-
-        if ek_filtre_aktif or arama.strip():
-            st.button("Filtreleri Sıfırla", on_click=filtreleri_sifirla, use_container_width=True)
-
-# Flash Bildirim Bandı
-flash_msg = st.session_state.flash_mesaj
-if flash_msg:
-    toast_id = f"toast_{int(time.time() * 1000)}"
+if st.session_state.flash_mesaj:
+    flash_txt = html.escape(st.session_state.flash_mesaj)
+    st.session_state.flash_mesaj = None
     st.markdown(
-        f'<div id="{toast_id}" class="auto-toast-banner">✅ {html.escape(str(flash_msg))}</div>',
+        f'<div id="sy-flash-toast" class="auto-toast-banner">'
+        f'<span>✓</span><span>{flash_txt}</span>'
+        f'</div>',
         unsafe_allow_html=True
     )
     components.html(
-        f"""
+        """
         <script>
-        (function() {{
+        (function() {
             const doc = window.parent.document;
-            const el = doc.getElementById({json.dumps(toast_id)});
-            if (!el) return;
-            setTimeout(function() {{
-                el.style.opacity = '0';
-                setTimeout(function() {{
-                    if (el && el.parentNode) el.parentNode.removeChild(el);
-                }}, 350);
-            }}, 2500);
-        }})();
+            setTimeout(function() {
+                const el = doc.getElementById('sy-flash-toast');
+                if (el) {
+                    el.style.opacity = '0';
+                    setTimeout(function() {
+                        const container = el.closest('div[data-testid="stElementContainer"]');
+                        if (container) container.style.display = 'none';
+                        else el.style.display = 'none';
+                    }, 360);
+                }
+            }, 3000);
+        })();
         </script>
         """,
         height=0,
         width=0
     )
-    st.session_state.flash_mesaj = None
 
-# ==============================================================================
-# FİLTRELEME + SABİT AKIŞ ŞERİDİ + ALTINDA KAYDIRMALI LİSTE
-# ==============================================================================
-filtered = df_sip
+# Kompakt Arama + Popover Filtre Çekmecesi
+col_search, col_filter = st.columns([10, 2], gap="small")
 
-if gizle_tamamlanan:
-    filtered = filtered[~filtered["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])]
+with col_search:
+    arama = st.text_input(
+        "Hızlı Arama",
+        key="arama_metni",
+        placeholder="🔎 Sipariş no, firma, müşteri, şantiye, ürün...",
+        label_visibility="collapsed"
+    )
+
+with col_filter:
+    with st.popover("🎛️", use_container_width=True):
+        st.markdown("##### Gelişmiş Filtreler")
+        op_secenekler = ["[TÜMÜ]"] + sorted(df_sip["operasyon"].dropna().unique().tolist())
+        if "f_op" in st.session_state and st.session_state.f_op not in op_secenekler:
+            st.session_state.f_op = "[TÜMÜ]"
+        secili_op = st.selectbox("Operasyon Aşaması", op_secenekler, key="f_op")
+
+        firma_secenekler = ["[TÜMÜ]"] + sorted(df_sip["firma"].dropna().unique().tolist())
+        if "f_firma" in st.session_state and st.session_state.f_firma not in firma_secenekler:
+            st.session_state.f_firma = "[TÜMÜ]"
+        secili_firma = st.selectbox("Tedarikçi Firma", firma_secenekler, key="f_firma")
+
+        if tum_siparis_yetkisi_var or kapsam_tipi != "MUSTERI":
+            musteri_secenekler = ["[TÜMÜ]"] + sorted(df_sip["musteri"].dropna().unique().tolist())
+            if "f_musteri" in st.session_state and st.session_state.f_musteri not in musteri_secenekler:
+                st.session_state.f_musteri = "[TÜMÜ]"
+            secili_musteri = st.selectbox("Müşteri / Cari", musteri_secenekler, key="f_musteri")
+        else:
+            secili_musteri = "[TÜMÜ]"
+
+        gizle_muhasebe = st.checkbox("Tamamlanan & Muhasebeyi Gizle", value=True, key="f_gizle_muh")
+        gizle_iptal = st.checkbox("İptal Edilenleri Gizle", value=True, key="f_gizle_ipt")
+
+        st.button("Filtreleri Sıfırla", on_click=filtreleri_sifirla, use_container_width=True)
+
+# 4. Filtreleme Mantığı
+df_filtre = df_sip.copy()
+
+if gizle_muhasebe:
+    df_filtre = df_filtre[~df_filtre["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])]
+
 if gizle_iptal:
-    filtered = filtered[
-        (filtered["operasyon"] != "İPTAL EDİLDİ") &
-        (filtered["durum"].fillna("").str.replace("i", "İ").str.upper() != "İPTAL")
+    df_filtre = df_filtre[
+        (df_filtre["operasyon"] != "İPTAL EDİLDİ") &
+        (df_filtre["durum"].fillna("").str.replace("i", "İ").str.upper() != "İPTAL")
     ]
+
 if secili_op != "[TÜMÜ]":
-    if secili_op == "TAMAMLANDI":
-        filtered = filtered[filtered["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])]
-    else:
-        filtered = filtered[filtered["operasyon"] == secili_op]
+    df_filtre = df_filtre[df_filtre["operasyon"] == secili_op]
+
 if secili_firma != "[TÜMÜ]":
-    filtered = filtered[filtered["firma"] == secili_firma]
+    df_filtre = df_filtre[df_filtre["firma"] == secili_firma]
+
 if secili_musteri != "[TÜMÜ]":
-    filtered = filtered[filtered["musteri"] == secili_musteri]
+    df_filtre = df_filtre[df_filtre["musteri"] == secili_musteri]
+
 if arama.strip():
     q = arama.strip().lower()
-    mask = (
-        filtered["siparis_no"].astype(str).str.contains(q, na=False) |
-        filtered["firma"].fillna("").str.lower().str.contains(q) |
-        filtered["musteri"].fillna("").str.lower().str.contains(q) |
-        filtered["santiye"].fillna("").str.lower().str.contains(q)
+    eslesen_sip_no_kalem = set()
+    if not df_kalem.empty:
+        kalem_mask = df_kalem.astype(str).apply(lambda col: col.str.lower().str.contains(q, na=False)).any(axis=1)
+        eslesen_sip_no_kalem = set(df_kalem.loc[kalem_mask, "siparis_no"].tolist())
+
+    ana_mask = (
+        df_filtre.astype(str).apply(lambda col: col.str.lower().str.contains(q, na=False)).any(axis=1) |
+        df_filtre["siparis_no"].isin(eslesen_sip_no_kalem)
     )
-    filtered = filtered[mask]
+    df_filtre = df_filtre[ana_mask]
 
-toplam_filtrelenen = len(filtered)
-gosterilen_limit = st.session_state.sayfa_limiti
-gosterilen_adet = min(toplam_filtrelenen, gosterilen_limit)
-
-MOD_ETIKET = {
-    "SEVK": "Aktif Sevkiyat Akışı",
-    "ONAY": "Onay Bekleyenler",
-    "TAMAMLANDI": "Tamamlanan Arşiv"
+# 5. Akış Durum Çubuğu + Kaydırılabilir Liste Konteyneri
+toplam_kayit = len(df_filtre)
+gosterilen_limit = min(st.session_state.sayfa_limiti, toplam_kayit)
+mod_etiket_map = {
+    "SEVK": "AKTİF SEVKİYAT AKIŞI",
+    "ONAY": "ONAY BEKLEYENLER",
+    "TAMAMLANDI": "TAMAMLANAN ARŞİV"
 }
+aktif_mod_etiket = mod_etiket_map.get(st.session_state.kpi_mod, "TÜM KAYITLAR")
 
-if toplam_filtrelenen == 0:
+st.markdown(
+    f'<div class="feed-header-bar">'
+    f'<span class="feed-count-pill">Listelenen: <strong>{gosterilen_limit}</strong> / {toplam_kayit}</span>'
+    f'<span class="feed-mode-badge">{aktif_mod_etiket}</span>'
+    f'</div>',
+    unsafe_allow_html=True
+)
+
+if df_filtre.empty:
     st.markdown(
         '<div class="empty-state-box">'
-        '<div class="empty-state-icon">📡</div>'
-        '<div class="empty-state-title">Kriterlere Uygun Kayıt Bulunamadı</div>'
-        '<div class="empty-state-desc">Arama terimini değiştirebilir veya aktif filtreleri tek dokunuşla sıfırlayabilirsiniz.</div>'
+        '<div class="empty-state-icon">📭</div>'
+        '<div class="empty-state-title">Eşleşen Sipariş Bulunamadı</div>'
+        '<div class="empty-state-desc">Filtre kriterlerini gevşetebilir veya arama metnini temizleyebilirsiniz.</div>'
         '</div>',
         unsafe_allow_html=True
     )
-    col_e1, col_e2, col_e3 = st.columns([1, 2, 1])
-    with col_e2:
-        st.button("↻ Tüm Filtreleri Temizle", on_click=filtreleri_sifirla, use_container_width=True, type="primary")
 else:
-    st.markdown(
-        f'<div class="feed-header-bar">'
-        f'<span class="feed-count-pill">Akış: <strong>{gosterilen_adet}</strong> / {toplam_filtrelenen}</span>'
-        f'<span class="feed-mode-badge">{MOD_ETIKET.get(kpi_mod, "Canlı Akış")}</span>'
-        f'</div>',
-        unsafe_allow_html=True
-    )
+    df_gosterilecek = df_filtre.iloc[:gosterilen_limit]
+    tum_kartlar_html = []
 
-    kart_parcalari = ['<div id="sy-scroll-stream" class="sy-scroll-stream"><div class="sip-stream">']
-    for _, row in filtered.head(gosterilen_limit).iterrows():
-        sip_no = row.get("siparis_no", "-")
+    for _, row in df_gosterilecek.iterrows():
+        sip_no = row["siparis_no"]
         op_val = str(row.get("operasyon") or "-")
         op_upper = op_val.upper()
         st_info = OP_STYLE.get(op_upper, DEFAULT_OP_STYLE)
 
-        firma_str = row.get("firma") or "-"
-        musteri_str = row.get("musteri") or "-"
-        santiye_str = row.get("santiye") or "-"
-        tarih_str = row.get("tarih") or "-"
-        veren_str = row.get("siparis_veren") or "-"
+        renk = st_info["color"]
+        bg_renk = st_info["bg"]
+        border_renk = st_info["border"]
+        kisa_op = html.escape(st_info["short"])
+        pulse_cls = " pulse" if st_info.get("pulse") else ""
 
-        f_md = md_temizle(firma_str)
-        m_md = md_temizle(musteri_str)
-        s_md = md_temizle(santiye_str)
-        t_md = md_temizle(tarih_str)
-        v_md = md_temizle(veren_str)
+        firma_clean = html.escape(md_temizle(row.get("firma")))
+        musteri_clean = html.escape(md_temizle(row.get("musteri")))
+        santiye_clean = html.escape(md_temizle(row.get("santiye")))
+        sehir_clean = html.escape(md_temizle(row.get("sehir")))
+        tarih_clean = html.escape(md_temizle(row.get("tarih")))
 
-        kalem_sayisi = len(kalem_gruplari.get(sip_no)) if kalem_gruplari.get(sip_no) is not None else 0
-        if onay_yetkisi_var and op_upper == "ONAY BEKLİYOR":
-            footer_cta = f'<a data-spa="1" href="?incele={sip_no}{token_param}" target="_self" class="card-footer-cta">✓ Onay Ekranını Aç</a>'
+        if tum_siparis_yetkisi_var or kapsam_tipi != "MUSTERI":
+            ana_baslik = f'{firma_clean} <span class="route-arrow">→</span> {musteri_clean}'
         else:
-            footer_cta = f'<span>{kalem_sayisi} Kalem</span>'
+            ana_baslik = f'{firma_clean} <span class="route-arrow">→</span> {santiye_clean}'
 
-        card_footer_html = (
+        konum_parcalari = [p for p in (santiye_clean, sehir_clean) if p and p != "-"]
+        konum_str = " · ".join(konum_parcalari) if konum_parcalari else "-"
+        tarih_badge = f'<span class="card-meta-date">· {tarih_clean}</span>' if tarih_clean and tarih_clean != "-" else ""
+
+        onay_bekliyor_mu = (onay_yetkisi_var and op_upper == "ONAY BEKLİYOR")
+        pending_cls = " is-pending-approval" if onay_bekliyor_mu else ""
+
+        footer_cta = ""
+        if onay_bekliyor_mu:
+            incele_href = f"?incele={sip_no}{token_param}"
+            footer_cta = f'<a data-spa="1" href="{incele_href}" target="_self" class="card-footer-cta">⚡ İncele & Onayla</a>'
+
+        kart_footer_html = (
             f'<div class="card-footer-strip">'
-            f'<span class="card-footer-meta">👤 {html.escape(v_md)} · #{html.escape(str(sip_no))}</span>'
+            f'<span class="card-footer-meta">📍 {konum_str}</span>'
             f'{footer_cta}'
             f'</div>'
         )
 
-        rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(row, sip_no, footer_html=card_footer_html)
+        rozet_html, grid_html, tablo_html = siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False, footer_html=kart_footer_html)
 
-        if not tum_siparis_yetkisi_var and kapsam_tipi == "MUSTERI":
-            rota_html = f'{html.escape(f_md)}'
-        else:
-            rota_html = f'{html.escape(f_md)} <span class="route-arrow">➔</span> {html.escape(m_md)}'
-
-        dot_pulse_cls = " pulse" if st_info["pulse"] else ""
-        pending_cls = " is-pending-approval" if op_upper == "ONAY BEKLİYOR" else ""
-        card_style = (
-            f'--accent-color:{st_info["color"]};'
-            f'--accent-bg:{st_info["bg"]};'
-            f'--accent-border:{st_info["border"]};'
-        )
-
-        onay_buton_html = ""
-        if onay_yetkisi_var and op_upper == "ONAY BEKLİYOR":
-            onay_buton_html = (
-                f'<a data-spa="1" href="?incele={sip_no}{token_param}" target="_self" class="quick-inspect-btn" title="Siparişi İncele">'
-                f'<span class="qi-icon">✓</span>'
-                f'<span class="qi-txt">ONAY</span>'
-                f'</a>'
-            )
-
-        kart_parcalari.append(
-            f'<div class="sip-row-wrap">'
-            f'<details class="neo-card{pending_cls}" style="{card_style}">'
+        kart_html = (
+            f'<details class="neo-card{pending_cls}" style="--accent-color:{renk}; --accent-bg:{bg_renk}; --accent-border:{border_renk};">'
             f'<summary>'
             f'<div class="card-left-rail">'
-            f'<span class="sip-no-chip"><span class="status-dot{dot_pulse_cls}"></span>#{html.escape(str(sip_no))}</span>'
+            f'<span class="sip-no-chip"><span class="status-dot{pulse_cls}"></span>#{sip_no}</span>'
             f'<div class="card-main-info">'
-            f'<div class="card-route-line">{rota_html}</div>'
-            f'<div class="card-meta-line"><span class="card-meta-site">📍 {html.escape(s_md)}</span><span>•</span><span class="card-meta-date">{html.escape(t_md)}</span></div>'
+            f'<div class="card-route-line">{ana_baslik}</div>'
+            f'<div class="card-meta-line"><span class="card-meta-site">📍 {konum_str}</span>{tarih_badge}</div>'
             f'</div>'
             f'</div>'
             f'<div class="card-right-rail">'
-            f'<span class="mini-op-pill">{html.escape(st_info["short"])}</span>'
-            f'<span class="neo-chevron">❯</span>'
+            f'<span class="mini-op-pill">{kisa_op}</span>'
+            f'<span class="neo-chevron">▸</span>'
             f'</div>'
             f'</summary>'
-            f'<div class="neo-card-body">{rozet_html}{grid_html}{tablo_html}</div>'
-            f'</details>'
-            f'{onay_buton_html}'
+            f'<div class="neo-card-body">'
+            f'{rozet_html}'
+            f'{grid_html}'
+            f'{tablo_html}'
             f'</div>'
+            f'</details>'
         )
 
-    kart_parcalari.append('</div>')
+        if onay_bekliyor_mu:
+            incele_href = f"?incele={sip_no}{token_param}"
+            satir_html = (
+                f'<div class="sip-row-wrap">'
+                f'{kart_html}'
+                f'<a data-spa="1" href="{incele_href}" target="_self" class="quick-inspect-btn" title="Sipariş #{sip_no} İncele">'
+                f'<span class="qi-icon">🔍</span>'
+                f'<span class="qi-txt">İNCELE</span>'
+                f'</a>'
+                f'</div>'
+            )
+        else:
+            satir_html = f'<div class="sip-row-wrap">{kart_html}</div>'
 
-    yuzde = int((gosterilen_adet / toplam_filtrelenen) * 100) if toplam_filtrelenen > 0 else 100
-    kart_parcalari.append(
-        f'<div class="pagination-box">'
-        f'<div class="pagination-text">{toplam_filtrelenen} siparişten {gosterilen_adet} tanesi canlı akışta (%{yuzde})</div>'
-        f'<div class="progress-track"><div class="progress-fill" style="width:{yuzde}%;"></div></div>'
-        f'</div>'
-    )
+        tum_kartlar_html.append(satir_html)
 
-    if gosterilen_adet < toplam_filtrelenen:
-        kalan = toplam_filtrelenen - gosterilen_adet
+    alt_sayfalama_html = ""
+    if gosterilen_limit < toplam_kayit:
+        kalan = toplam_kayit - gosterilen_limit
         eklenecek = min(50, kalan)
-        kart_parcalari.append(
-            f'<a data-spa="1" href="?action=more{token_param}" target="_self" class="load-more-link">'
-            f'Daha Fazla Sipariş Yükle (+{eklenecek})'
+        yuzde = int((gosterilen_limit / toplam_kayit) * 100)
+        more_href = f"?action=more{token_param}"
+        alt_sayfalama_html = (
+            f'<div class="pagination-box">'
+            f'<div class="pagination-text">Gösterilen: <strong>{gosterilen_limit}</strong> / {toplam_kayit} sipariş</div>'
+            f'<div class="progress-track"><div class="progress-fill" style="width:{yuzde}%;"></div></div>'
+            f'</div>'
+            f'<a data-spa="1" href="{more_href}" target="_self" class="load-more-link">'
+            f'▼ Daha Fazla Göster (+{eklenecek} kayıt)'
             f'</a>'
         )
 
-    kart_parcalari.append('</div>')
-    st.markdown("".join(kart_parcalari), unsafe_allow_html=True)
+    st.markdown(
+        f'<div id="sy-scroll-stream" class="sy-scroll-stream">'
+        f'<div class="sip-stream">{"".join(tum_kartlar_html)}</div>'
+        f'{alt_sayfalama_html}'
+        f'</div>',
+        unsafe_allow_html=True
+    )
