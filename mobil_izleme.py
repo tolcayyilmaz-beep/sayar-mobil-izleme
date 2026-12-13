@@ -86,6 +86,15 @@ components.html(
         const doc = window.parent.document;
         const win = window.parent;
         const head = doc.head || doc.getElementsByTagName('head')[0];
+        if (head) {{
+            let vp = doc.querySelector('meta[name="viewport"]');
+            if (!vp) {{
+                vp = doc.createElement('meta');
+                vp.name = 'viewport';
+                head.appendChild(vp);
+            }}
+            vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        }}
         const logoUrl = {json.dumps(logo_hedef_url)};
         if (head && logoUrl) {{
             doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
@@ -271,25 +280,57 @@ components.html(
             }}, 1000);
         }}
 
-        function updateStreamHeight() {{
-            const streamEl = doc.getElementById('sy-scroll-stream');
-            if (!streamEl) return;
-            const rect = streamEl.getBoundingClientRect();
-            const vh = win.innerHeight || doc.documentElement.clientHeight;
-            const avail = Math.max(220, Math.floor(vh - rect.top - 8));
-            streamEl.style.height = avail + 'px';
-            streamEl.style.maxHeight = avail + 'px';
+        let __streamHeightRaf = null;
+        let __lastStreamTop = -1;
+        let __lastStreamVh = -1;
+        function updateStreamHeight(force) {{
+            if (__streamHeightRaf) {{
+                win.cancelAnimationFrame(__streamHeightRaf);
+            }}
+            __streamHeightRaf = win.requestAnimationFrame(function() {{
+                const streamEl = doc.getElementById('sy-scroll-stream');
+                if (!streamEl) return;
+                const rect = streamEl.getBoundingClientRect();
+                const vh = (win.visualViewport && win.visualViewport.height) ? win.visualViewport.height : (win.innerHeight || doc.documentElement.clientHeight);
+                const topRounded = Math.round(rect.top);
+                if (!force && Math.abs(topRounded - __lastStreamTop) < 3 && Math.abs(vh - __lastStreamVh) < 3) {{
+                    return;
+                }}
+                __lastStreamTop = topRounded;
+                __lastStreamVh = vh;
+                const avail = Math.max(260, Math.floor(vh - rect.top - 2));
+                streamEl.style.height = avail + 'px';
+                streamEl.style.maxHeight = avail + 'px';
+            }});
         }}
 
-        updateStreamHeight();
-        setTimeout(updateStreamHeight, 100);
-        setTimeout(updateStreamHeight, 350);
-        setTimeout(updateStreamHeight, 800);
+        updateStreamHeight(true);
+        setTimeout(function() {{ updateStreamHeight(true); }}, 100);
+        setTimeout(function() {{ updateStreamHeight(true); }}, 350);
+        setTimeout(function() {{ updateStreamHeight(true); }}, 750);
         if (!win.__streamResizeHooked) {{
             win.__streamResizeHooked = true;
-            win.addEventListener('resize', updateStreamHeight);
-            win.addEventListener('orientationchange', updateStreamHeight);
-            const obs = new MutationObserver(updateStreamHeight);
+            win.addEventListener('resize', function() {{ updateStreamHeight(true); }});
+            win.addEventListener('orientationchange', function() {{ updateStreamHeight(true); }});
+            if (win.visualViewport) {{
+                win.visualViewport.addEventListener('resize', function() {{ updateStreamHeight(true); }});
+            }}
+            if (win.ResizeObserver) {{
+                const ro = new win.ResizeObserver(function() {{
+                    updateStreamHeight(false);
+                }});
+                ro.observe(doc.body);
+            }}
+            const obs = new MutationObserver(function(mutations) {{
+                for (let i = 0; i < mutations.length; i++) {{
+                    const t = mutations[i].target;
+                    if (t && t.closest && t.closest('#sy-scroll-stream')) {{
+                        continue;
+                    }}
+                    updateStreamHeight(false);
+                    break;
+                }}
+            }});
             obs.observe(doc.body, {{ childList: true, subtree: true }});
         }}
     }})();
@@ -354,8 +395,11 @@ a[href*="streamlit.io/cloud"] {
 
 /* Derinlikli Katmanlaşma: Telemetri Dot-Grid + Mesh Katmanlı Arka Plan */
 html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    width: 100% !important;
     max-width: 100vw !important;
     overflow-x: hidden !important;
+    touch-action: pan-x pan-y !important;
+    -webkit-text-size-adjust: 100% !important;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-variant-numeric: tabular-nums;
     background-color: var(--bg-canvas) !important;
@@ -377,7 +421,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 .block-container {
     max-width: 720px !important;
     margin: 0 auto !important;
-    padding: 8px 0.55rem 0.75rem 0.55rem !important;
+    padding: 8px 0.55rem 0px 0.55rem !important;
 }
 
 [data-testid="stVerticalBlock"] {
@@ -1052,7 +1096,7 @@ div[data-testid="stTextArea"] textarea {
     border-radius: 10px !important;
     color: var(--ink-primary) !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 12.5px !important;
+    font-size: 16px !important;
     font-weight: 500 !important;
     box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(248, 250, 252, 0.72) !important;
 }
@@ -1143,9 +1187,11 @@ div[data-testid="stPopover"] > button:active {
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    padding: 2px 1px 16px 1px;
-    height: calc(100dvh - 204px);
-    max-height: calc(100dvh - 204px);
+    padding: 2px 1px calc(24px + env(safe-area-inset-bottom, 12px)) 1px;
+    min-height: 260px;
+    height: calc(100dvh - 188px);
+    max-height: calc(100dvh - 188px);
+    contain: layout style;
 }
 
 .sy-scroll-stream::-webkit-scrollbar {
@@ -1179,24 +1225,22 @@ details.neo-card {
     position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    background: linear-gradient(180deg, rgba(243, 246, 249, 0.86) 0%, rgba(241, 244, 248, 0.82) 100%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(244, 246, 249, 0.88);
+    background: linear-gradient(180deg, #f5f7fa 0%, #eef2f7 100%);
+    border: 1px solid rgba(244, 246, 249, 0.95);
     outline: 1px solid rgba(15, 23, 42, 0.08);
     border-left: 3.5px solid var(--accent-color, #1d4ed8);
     border-radius: 11px;
     box-shadow: var(--emboss-card);
-    overflow: hidden;
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, outline-color 0.16s ease;
+    transition: box-shadow 0.16s ease, outline-color 0.16s ease, background-color 0.16s ease;
 }
 
 details.neo-card:active {
-    transform: scale(0.988);
+    background: linear-gradient(180deg, #eef2f7 0%, #e5ebf3 100%);
+    outline-color: rgba(29, 78, 216, 0.28);
 }
 
 details.neo-card.is-pending-approval {
-    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(255, 247, 237, 0.88) 100%);
+    background: linear-gradient(180deg, #f7f9fc 0%, #fff7ed 100%);
     outline: 1px solid rgba(249, 115, 22, 0.36);
     box-shadow:
         0 5px 14px -3px rgba(249, 115, 22, 0.18),
@@ -3910,7 +3954,7 @@ check_password()
 if "kpi_mod" not in st.session_state:
     st.session_state.kpi_mod = "SEVK"
 if "sayfa_limiti" not in st.session_state:
-    st.session_state.sayfa_limiti = 50
+    st.session_state.sayfa_limiti = 25
 if "arama_metni" not in st.session_state:
     st.session_state.arama_metni = ""
 if "onay_inceleme_sip_no" not in st.session_state:
@@ -3935,17 +3979,17 @@ def filtreleri_sifirla():
     st.session_state.f_musteri = "[TÜMÜ]"
     st.session_state.f_gizle_muh = True
     st.session_state.f_gizle_ipt = True
-    st.session_state.sayfa_limiti = 50
+    st.session_state.sayfa_limiti = 25
 
 
 if st.query_params.get("action") == "refresh":
     st.cache_data.clear()
-    st.session_state.sayfa_limiti = 50
+    st.session_state.sayfa_limiti = 25
     st.query_params.pop("action", None)
     st.rerun()
 
 if st.query_params.get("action") == "more":
-    st.session_state.sayfa_limiti += 50
+    st.session_state.sayfa_limiti += 25
     st.query_params.pop("action", None)
     st.rerun()
 
@@ -4034,7 +4078,7 @@ if "kpi" in st.query_params:
 
         st.session_state.f_gizle_muh = (st.session_state.kpi_mod == "SEVK")
         st.session_state.f_gizle_ipt = (st.session_state.kpi_mod == "SEVK")
-        st.session_state.sayfa_limiti = 50
+        st.session_state.sayfa_limiti = 25
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.rapor_acik = False
         st.session_state.kullanicilar_acik = False
@@ -4065,12 +4109,14 @@ def pg_degisiklik_kontrol_et() -> bool:
     try:
         conn = state.get("conn")
         if conn is None or conn.closed != 0:
+            ilk_acilis = (state.get("conn") is None and state.get("baslatildi") is None)
             conn = psycopg2.connect(get_postgres_url(), connect_timeout=5)
             conn.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
             with conn.cursor() as cur:
                 cur.execute("LISTEN siparis_degisti;")
             state["conn"] = conn
-            return True
+            state["baslatildi"] = True
+            return (not ilk_acilis)
 
         degisiklik_var = False
         while select.select([conn], [], [], 0.05)[0]:
@@ -5594,7 +5640,7 @@ else:
 
     if gosterilen_adet < toplam_bulunan:
         kalan = toplam_bulunan - gosterilen_adet
-        eklenecek = min(50, kalan)
+        eklenecek = min(25, kalan)
         pagination_html += (
             f"<a data-spa='1' href='?action=more{token_param}' target='_self' class='load-more-link'>"
             f"⬇️ Daha Fazla Yükle (+{eklenecek} Sipariş)"
