@@ -282,26 +282,36 @@ components.html(
                 const streamEl = doc.getElementById('sy-scroll-stream');
                 if (!streamEl) return;
                 const rect = streamEl.getBoundingClientRect();
-                const vh = win.innerHeight || doc.documentElement.clientHeight;
+                const vh = (win.visualViewport && win.visualViewport.height) ? win.visualViewport.height : (win.innerHeight || doc.documentElement.clientHeight);
                 const topRounded = Math.round(rect.top);
-                if (!force && Math.abs(topRounded - __lastStreamTop) < 4 && Math.abs(vh - __lastStreamVh) < 4) {{
+                if (!force && Math.abs(topRounded - __lastStreamTop) < 3 && Math.abs(vh - __lastStreamVh) < 3) {{
                     return;
                 }}
                 __lastStreamTop = topRounded;
                 __lastStreamVh = vh;
-                const avail = Math.max(260, Math.floor(vh - rect.top - 8));
+                const avail = Math.max(260, Math.floor(vh - rect.top - 2));
                 streamEl.style.height = avail + 'px';
                 streamEl.style.maxHeight = avail + 'px';
             }});
         }}
 
         updateStreamHeight(true);
-        setTimeout(function() {{ updateStreamHeight(true); }}, 120);
-        setTimeout(function() {{ updateStreamHeight(true); }}, 400);
+        setTimeout(function() {{ updateStreamHeight(true); }}, 100);
+        setTimeout(function() {{ updateStreamHeight(true); }}, 350);
+        setTimeout(function() {{ updateStreamHeight(true); }}, 750);
         if (!win.__streamResizeHooked) {{
             win.__streamResizeHooked = true;
             win.addEventListener('resize', function() {{ updateStreamHeight(true); }});
             win.addEventListener('orientationchange', function() {{ updateStreamHeight(true); }});
+            if (win.visualViewport) {{
+                win.visualViewport.addEventListener('resize', function() {{ updateStreamHeight(true); }});
+            }}
+            if (win.ResizeObserver) {{
+                const ro = new win.ResizeObserver(function() {{
+                    updateStreamHeight(false);
+                }});
+                ro.observe(doc.body);
+            }}
             const obs = new MutationObserver(function(mutations) {{
                 for (let i = 0; i < mutations.length; i++) {{
                     const t = mutations[i].target;
@@ -399,7 +409,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 .block-container {
     max-width: 720px !important;
     margin: 0 auto !important;
-    padding: 8px 0.55rem 0.75rem 0.55rem !important;
+    padding: 8px 0.55rem 0px 0.55rem !important;
 }
 
 [data-testid="stVerticalBlock"] {
@@ -1165,10 +1175,10 @@ div[data-testid="stPopover"] > button:active {
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    padding: 2px 1px 16px 1px;
+    padding: 2px 1px calc(24px + env(safe-area-inset-bottom, 12px)) 1px;
     min-height: 260px;
-    height: calc(100dvh - 204px);
-    max-height: calc(100dvh - 204px);
+    height: calc(100dvh - 188px);
+    max-height: calc(100dvh - 188px);
     contain: layout style;
 }
 
