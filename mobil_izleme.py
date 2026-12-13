@@ -660,6 +660,25 @@ a.sy-drawer-item.is-report .sy-drawer-badge {
     to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes cascadeSlideDown {
+    0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.sy-stream-cascade .sip-stream > .sip-row-wrap,
+.sy-stream-cascade .sip-stream > details.neo-card {
+    opacity: 0;
+    animation: cascadeSlideDown 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--stagger-i, 0) * 42ms);
+    will-change: transform, opacity;
+}
+
 .command-header {
     position: relative;
     display: flex;
@@ -3781,6 +3800,7 @@ def check_password():
         st.session_state.onay_inceleme_sip_no = None
         st.session_state.rapor_acik = False
         st.session_state.kullanicilar_acik = False
+        st.session_state.ilk_giris_animasyonu_yapildi = False
         st.session_state.logout_notice = True
         st.query_params.clear()
         st.query_params["logged_out"] = "1"
@@ -3969,6 +3989,8 @@ if "rapor_acik" not in st.session_state:
     st.session_state.rapor_acik = False
 if "kullanicilar_acik" not in st.session_state:
     st.session_state.kullanicilar_acik = False
+if "ilk_giris_animasyonu_yapildi" not in st.session_state:
+    st.session_state.ilk_giris_animasyonu_yapildi = False
 
 
 def filtreleri_sifirla():
@@ -5535,8 +5557,15 @@ else:
     gosterilen_adet = min(st.session_state.sayfa_limiti, toplam_bulunan)
     df_gosterim = df_filtered.head(gosterilen_adet)
 
+    animasyon_aktif_mi = not st.session_state.get("ilk_giris_animasyonu_yapildi", False)
+    if animasyon_aktif_mi:
+        st.session_state.ilk_giris_animasyonu_yapildi = True
+
     cards_html_parts = []
-    for _, row in df_gosterim.iterrows():
+    for kart_idx, (_, row) in enumerate(df_gosterim.iterrows()):
+        stagger_idx = min(kart_idx, 10)
+        stagger_style = f"--stagger-i:{stagger_idx}; " if animasyon_aktif_mi else ""
+
         sip_no = row.get("siparis_no", "-")
         firma_raw = md_temizle(row.get("firma"))
         musteri_raw = md_temizle(row.get("musteri"))
@@ -5598,8 +5627,11 @@ else:
 
         rozet_h, grid_h, tablo_h = siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False, footer_html=card_footer)
 
+        has_row_wrap = bool(onay_yetkisi_var and onay_bekliyor_mu)
+        card_stagger = "" if has_row_wrap else stagger_style
+
         card_html = (
-            f"<details class='neo-card{pending_cls}' style='--accent-color:{accent_color}; --accent-bg:{accent_bg}; --accent-border:{accent_border};'>"
+            f"<details class='neo-card{pending_cls}' style='{card_stagger}--accent-color:{accent_color}; --accent-bg:{accent_bg}; --accent-border:{accent_border};'>"
             f"<summary>"
             f"<div class='card-left-rail'>"
             f"<span class='sip-no-chip'><span class='status-dot{pulse_cls}'></span>#{sip_no}</span>"
@@ -5617,9 +5649,10 @@ else:
             f"</details>"
         )
 
-        if onay_yetkisi_var and onay_bekliyor_mu:
+        if has_row_wrap:
+            wrap_style = f" style='{stagger_style.strip()}'" if stagger_style else ""
             cards_html_parts.append(
-                f"<div class='sip-row-wrap'>"
+                f"<div class='sip-row-wrap'{wrap_style}>"
                 f"{card_html}"
                 f"<a data-spa='1' href='?incele={sip_no}{token_param}' target='_self' class='quick-inspect-btn' title='Siparişi İncele'>"
                 f"<span class='qi-icon'>⚡</span>"
@@ -5647,8 +5680,9 @@ else:
             f"</a>"
         )
 
+    stream_cascade_cls = " sy-stream-cascade" if animasyon_aktif_mi else ""
     st.markdown(
-        f"<div id='sy-scroll-stream' class='sy-scroll-stream'>"
+        f"<div id='sy-scroll-stream' class='sy-scroll-stream{stream_cascade_cls}'>"
         f"<div class='sip-stream'>{''.join(cards_html_parts)}</div>"
         f"{pagination_html}"
         f"</div>",
