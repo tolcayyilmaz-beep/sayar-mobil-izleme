@@ -86,15 +86,15 @@ components.html(
         const doc = window.parent.document;
         const win = window.parent;
         const head = doc.head || doc.getElementsByTagName('head')[0];
-        if (head) {
+        if (head) {{
             let vp = doc.querySelector('meta[name="viewport"]');
-            if (!vp) {
+            if (!vp) {{
                 vp = doc.createElement('meta');
                 vp.name = 'viewport';
                 head.appendChild(vp);
-            }
+            }}
             vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
-        }
+        }}
         const logoUrl = {json.dumps(logo_hedef_url)};
         if (head && logoUrl) {{
             doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
