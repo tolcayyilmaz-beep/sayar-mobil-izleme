@@ -86,6 +86,15 @@ components.html(
         const doc = window.parent.document;
         const win = window.parent;
         const head = doc.head || doc.getElementsByTagName('head')[0];
+        if (head) {
+            let vp = doc.querySelector('meta[name="viewport"]');
+            if (!vp) {
+                vp = doc.createElement('meta');
+                vp.name = 'viewport';
+                head.appendChild(vp);
+            }
+            vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        }
         const logoUrl = {json.dumps(logo_hedef_url)};
         if (head && logoUrl) {{
             doc.querySelectorAll('link[rel*="apple-touch-icon"]').forEach(el => el.remove());
@@ -386,8 +395,11 @@ a[href*="streamlit.io/cloud"] {
 
 /* Derinlikli Katmanlaşma: Telemetri Dot-Grid + Mesh Katmanlı Arka Plan */
 html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    width: 100% !important;
     max-width: 100vw !important;
     overflow-x: hidden !important;
+    touch-action: pan-x pan-y !important;
+    -webkit-text-size-adjust: 100% !important;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-variant-numeric: tabular-nums;
     background-color: var(--bg-canvas) !important;
@@ -1084,7 +1096,7 @@ div[data-testid="stTextArea"] textarea {
     border-radius: 10px !important;
     color: var(--ink-primary) !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 12.5px !important;
+    font-size: 16px !important;
     font-weight: 500 !important;
     box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(248, 250, 252, 0.72) !important;
 }
