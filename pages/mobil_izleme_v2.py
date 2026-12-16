@@ -112,9 +112,52 @@ components.html(
             if (backdrop) backdrop.classList.remove('is-open');
         }}
 
+                if (!win.__themeInitDone) {{
+            win.__themeInitDone = true;
+            function applyTheme(t) {{
+                if (t === 'dark') {{
+                    doc.documentElement.setAttribute('data-theme', 'dark');
+                    doc.body.setAttribute('data-theme', 'dark');
+                }} else {{
+                    doc.documentElement.removeAttribute('data-theme');
+                    doc.body.removeAttribute('data-theme');
+                }}
+                const btn = doc.getElementById('sy-theme-toggle');
+                if (btn) btn.textContent = (t === 'dark') ? '☀️' : '🌙';
+            }}
+            let savedTheme = 'light';
+            try {{ savedTheme = win.localStorage.getItem('sy_theme_v1') || 'light'; }} catch(e) {{}}
+            applyTheme(savedTheme);
+            win.__syToggleTheme = function() {{
+                const cur = doc.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                const nxt = cur === 'dark' ? 'light' : 'dark';
+                try {{ win.localStorage.setItem('sy_theme_v1', nxt); }} catch(e) {{}}
+                applyTheme(nxt);
+            }};
+        }}
+
+        if (!win.__spotlightHooked) {{
+            win.__spotlightHooked = true;
+            doc.addEventListener('pointermove', function(e) {{
+                const card = e.target.closest('details.neo-card, a.kpi-tile');
+                if (!card) return;
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            }}, {{ passive: true }});
+        }}
+
         if (!win.__logoMenuHooked) {{
             win.__logoMenuHooked = true;
             doc.addEventListener('click', function(e) {{
+                                const themeBtn = e.target.closest('#sy-theme-toggle');
+                if (themeBtn && win.__syToggleTheme) {{
+                    e.preventDefault();
+                    e.stopPropagation();
+                    win.__syToggleTheme();
+                    return;
+                }}
+
                 const logoEl = e.target.closest('.brand-logo, .brand-monogram');
                 const backdrop = doc.getElementById('sy-drawer-backdrop');
                 const drawer = doc.getElementById('sy-hamburger-drawer');
@@ -3044,6 +3087,287 @@ a.tbl-edit-btn.is-editing {
     color: var(--ink-muted);
 }
 
+
+/* ==========================================================================
+   ULTRAMODERN OBSIDIAN DARK MODE + MESH AURA + BENTO + BOTTOM DOCK + ISLAND
+   ========================================================================== */
+html[data-theme="dark"], body[data-theme="dark"] {
+    --bg-canvas: #070B14;
+    --bg-surface: rgba(15, 23, 42, 0.78);
+    --bg-surface-strong: rgba(15, 23, 42, 0.92);
+    --ink-primary: #f1f5f9;
+    --ink-secondary: #cbd5e1;
+    --ink-muted: #94a3b8;
+    --brand-cobalt: #38bdf8;
+    --brand-cyan: #22d3ee;
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-edge: rgba(255, 255, 255, 0.06);
+    --emboss-card:
+        0 10px 26px -8px rgba(0, 0, 0, 0.65),
+        0 2px 6px -1px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --emboss-tile:
+        0 10px 28px -8px rgba(2, 132, 199, 0.22),
+        0 2px 8px -1px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+html[data-theme="dark"] .stApp,
+html[data-theme="dark"] [data-testid="stAppViewContainer"],
+html[data-theme="dark"] [data-testid="stMain"] {
+    background-color: #070B14 !important;
+    background-image:
+        radial-gradient(circle at 14% 0%, rgba(29, 78, 216, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 88% 5%, rgba(14, 165, 233, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px) !important;
+}
+
+html[data-theme="dark"] .command-header,
+html[data-theme="dark"] a.kpi-tile,
+html[data-theme="dark"] .report-console,
+html[data-theme="dark"] .review-console,
+html[data-theme="dark"] .report-section-card,
+html[data-theme="dark"] .report-mini-kpi,
+html[data-theme="dark"] .report-compare-card,
+html[data-theme="dark"] .pagination-box,
+html[data-theme="dark"] .empty-state-box,
+html[data-theme="dark"] .login-shell,
+html[data-theme="dark"] a.user-kpi-box,
+html[data-theme="dark"] .pro-user-table-wrap {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.84) 0%, rgba(10, 16, 30, 0.88) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    outline-color: rgba(56, 189, 248, 0.14) !important;
+}
+
+html[data-theme="dark"] .sy-hamburger-drawer {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(7, 11, 20, 0.96) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+html[data-theme="dark"] a.sy-drawer-item {
+    background: rgba(30, 41, 59, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] details.neo-card {
+    background: linear-gradient(180deg, rgba(17, 25, 45, 0.92) 0%, rgba(12, 19, 35, 0.95) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    outline-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="dark"] details.neo-card.is-pending-approval {
+    background: linear-gradient(180deg, rgba(30, 22, 18, 0.94) 0%, rgba(22, 15, 12, 0.96) 100%) !important;
+    outline-color: rgba(249, 115, 22, 0.45) !important;
+    box-shadow: 0 0 22px -6px rgba(249, 115, 22, 0.32) !important;
+}
+
+html[data-theme="dark"] details.neo-card > summary:hover {
+    background-color: rgba(30, 41, 59, 0.65) !important;
+}
+
+html[data-theme="dark"] .neo-card-body {
+    background: rgba(9, 14, 26, 0.88) !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .matrix-cell,
+html[data-theme="dark"] .card-footer-strip,
+html[data-theme="dark"] .sip-no-chip,
+html[data-theme="dark"] .neo-chevron,
+html[data-theme="dark"] a.cmd-icon-btn,
+html[data-theme="dark"] button.cmd-icon-btn,
+html[data-theme="dark"] .feed-count-pill,
+html[data-theme="dark"] .sevk-status-chip {
+    background: rgba(30, 41, 59, 0.82) !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .urun-table {
+    background: #0f172a !important;
+}
+html[data-theme="dark"] .urun-table td {
+    border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+    color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .urun-table tr:nth-child(even) td {
+    background-color: rgba(30, 41, 59, 0.55) !important;
+}
+
+html[data-theme="dark"] div[data-testid="stTextInput"] input,
+html[data-theme="dark"] div[data-testid="stTextArea"] textarea,
+html[data-theme="dark"] div[data-testid="stPopover"] > button,
+html[data-theme="dark"] div[data-testid="stSelectbox"] > div > div {
+    background: rgba(15, 23, 42, 0.88) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .kpi-t-blue { box-shadow: 0 0 22px -8px rgba(56, 189, 248, 0.35), var(--emboss-tile) !important; }
+html[data-theme="dark"] .kpi-t-amber { box-shadow: 0 0 22px -8px rgba(249, 115, 22, 0.38), var(--emboss-tile) !important; }
+html[data-theme="dark"] .kpi-t-emerald { box-shadow: 0 0 22px -8px rgba(16, 185, 129, 0.35), var(--emboss-tile) !important; }
+
+/* Mesh Aura Ambient Glow on Header */
+.command-header.aura-alert {
+    box-shadow: 0 8px 28px -6px rgba(249, 115, 22, 0.28), var(--emboss-tile) !important;
+    border-color: rgba(249, 115, 22, 0.35) !important;
+}
+.command-header.aura-calm {
+    box-shadow: 0 8px 28px -6px rgba(16, 185, 129, 0.20), var(--emboss-tile) !important;
+}
+
+/* Theme Toggle Button */
+button.cmd-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(245, 247, 250, 0.90) 0%, rgba(238, 243, 250, 0.88) 100%);
+    border: 1px solid rgba(245, 247, 250, 0.90);
+    outline: 1px solid rgba(15, 23, 42, 0.09);
+    color: var(--ink-primary);
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(248, 250, 252, 0.72);
+    transition: transform 0.14s ease;
+}
+button.cmd-icon-btn:active { transform: scale(0.91); }
+
+/* Bento Sparkline SVG inside KPI Tile */
+.kpi-sparkline-svg {
+    width: 100%;
+    height: 16px;
+    margin-top: 3px;
+    display: block;
+    overflow: visible;
+}
+
+/* Dynamic Island Telemetry Pill */
+@keyframes islandExpand {
+    0% { transform: scale(0.92); opacity: 0.7; }
+    50% { transform: scale(1.03); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.sy-dynamic-island {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #0b1120;
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 4px 14px rgba(2, 6, 23, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.25px;
+    animation: islandExpand 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sy-dynamic-island.is-alert {
+    border-color: rgba(249, 115, 22, 0.65);
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.sy-island-clock {
+    font-family: 'JetBrains Mono', monospace;
+    color: #38bdf8;
+    font-size: 9.2px;
+}
+
+/* Spotlight Border Hover/Touch Effect */
+details.neo-card::after,
+a.kpi-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.16), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+details.neo-card:hover::after,
+a.kpi-tile:hover::after {
+    opacity: 1;
+}
+
+/* Skeleton Shimmer Loader */
+@keyframes skeletonPulse {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+.sy-skeleton-card {
+    height: 46px;
+    border-radius: 11px;
+    background: linear-gradient(90deg, rgba(226, 232, 240, 0.55) 25%, rgba(248, 250, 252, 0.85) 50%, rgba(226, 232, 240, 0.55) 75%);
+    background-size: 200% 100%;
+    animation: skeletonPulse 1.5s infinite linear;
+    margin-bottom: 6px;
+}
+html[data-theme="dark"] .sy-skeleton-card {
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.7) 25%, rgba(30, 41, 59, 0.9) 50%, rgba(15, 23, 42, 0.7) 75%);
+    background-size: 200% 100%;
+}
+
+/* Floating Native Bottom Navigation Dock */
+.sy-bottom-dock {
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.86);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+a.sy-dock-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    color: #cbd5e1 !important;
+    text-decoration: none !important;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+a.sy-dock-item:active { transform: scale(0.93); }
+a.sy-dock-item.is-active {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.38);
+}
+.sy-dock-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #f97316;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);
+}
+.sy-scroll-stream {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 16px)) !important;
+}
+
 @media (max-width: 380px) {
     .block-container {
         padding-left: 0.4rem !important;
@@ -4306,6 +4630,69 @@ oncelik = [
 kalem_gruplari = dict(tuple(df_kalem.groupby("siparis_no"))) if not df_kalem.empty else {}
 
 
+
+def bento_sparkline_svg(df_kaynak: pd.DataFrame, filtre_tipi: str, renk_hex: str) -> str:
+    """Son 7 günün sipariş trendini gösteren minimal SVG sparkline üretir."""
+    noktalar = [2, 3, 2, 4, 3, 5, 4]
+    if df_kaynak is not None and not df_kaynak.empty and "tarih" in df_kaynak.columns:
+        sub = df_kaynak
+        if filtre_tipi == "ONAY":
+            sub = sub[sub["operasyon"] == "ONAY BEKLİYOR"]
+        elif filtre_tipi == "TAMAMLANDI":
+            sub = sub[sub["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ"])]
+        else:
+            sub = sub[(~sub["operasyon"].isin(["TAMAMLANDI", "MUHASEBEYE İLETİLDİ", "İPTAL EDİLDİ"])) & (sub["durum"].fillna("").str.replace("i", "İ").str.upper() != "İPTAL")]
+        parsed = sub["tarih"].apply(tarih_parse_et).dropna()
+        if not parsed.empty:
+            son_gunler = parsed.dt.date.value_counts().sort_index().tail(7).tolist()
+            if len(son_gunler) >= 2:
+                noktalar = son_gunler
+    mn, mx = min(noktalar), max(noktalar)
+    span = max(mx - mn, 1)
+    n = len(noktalar)
+    coords = []
+    for i, val in enumerate(noktalar):
+        x = round((i / max(n - 1, 1)) * 100, 1)
+        y = round(14 - ((val - mn) / span) * 11, 1)
+        coords.append(f"{x},{y}")
+    pts_str = " ".join(coords)
+    grad_id = f"spk_{filtre_tipi.lower()}"
+    return (
+        f'<svg class="kpi-sparkline-svg" viewBox="0 0 100 16" preserveAspectRatio="none">'
+        f'<defs><linearGradient id="{grad_id}" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0%" stop-color="{renk_hex}" stop-opacity="0.32"/>'
+        f'<stop offset="100%" stop-color="{renk_hex}" stop-opacity="0.0"/>'
+        f'</linearGradient></defs>'
+        f'<polygon points="0,16 {pts_str} 100,16" fill="url(#{grad_id})"/>'
+        f'<polyline fill="none" stroke="{renk_hex}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="{pts_str}"/>'
+        f'</svg>'
+    )
+
+
+def floating_bottom_dock_html(sevk_say: int, onay_say: int) -> str:
+    """Mobil tek elle erişim için yüzen alt navigasyon çubuğu (Bottom Dock) üretir."""
+    rapor_aktif = bool(st.session_state.get("rapor_acik"))
+    kul_aktif = bool(st.session_state.get("kullanicilar_acik"))
+    kpi_mod = st.session_state.get("kpi_mod", "SEVK")
+
+    c_akis = " is-active" if (not rapor_aktif and not kul_aktif and kpi_mod == "SEVK") else ""
+    c_onay = " is-active" if (not rapor_aktif and not kul_aktif and kpi_mod == "ONAY") else ""
+    c_rapor = " is-active" if rapor_aktif else ""
+    c_kul = " is-active" if kul_aktif else ""
+
+    onay_badge = f'<span class="sy-dock-badge">{onay_say}</span>' if onay_say > 0 else ""
+    rapor_link = f'<a data-spa="1" href="?rapor=1{token_param}" target="_self" class="sy-dock-item{c_rapor}">📊 Rapor</a>' if rapor_yetkisi_var else ""
+    kul_link = f'<a data-spa="1" href="?kullanicilar=1{token_param}" target="_self" class="sy-dock-item{c_kul}">👥 Ekip</a>' if yetki_tipi == "YONETICI" else ""
+
+    return (
+        f'<nav class="sy-bottom-dock" aria-label="Hızlı Alt Menü">'
+        f'<a data-spa="1" href="?kpi=SEVK{token_param}" target="_self" class="sy-dock-item{c_akis}">🚛 Akış</a>'
+        f'<a data-spa="1" href="?kpi=ONAY{token_param}" target="_self" class="sy-dock-item{c_onay}">⚡ Onay {onay_badge}</a>'
+        f'{rapor_link}'
+        f'{kul_link}'
+        f'</nav>'
+    )
+
 def hamburger_menu_html_olustur(tamamlandi_say, onay_say, sevk_say):
     """En üstteki logoya tıklandığında açılan sol çekmece menüsünün HTML'ini üretir."""
     if yetki_tipi == "YONETICI":
@@ -4820,22 +5207,33 @@ else:
     baslik_metni = "SAYAR YAPI"
     alt_satir_html = ""
 
-# Üst Bar + Hamburger Çekmece Menüsü
+# Üst Bar + Mesh Aura + Dynamic Island + Tema Değiştirici + Hamburger Çekmece Menüsü
+aura_cls = " aura-alert" if onay_bekleyen > 0 else " aura-calm"
+island_alert_cls = " is-alert" if (st.session_state.get("flash_mesaj") or onay_bekleyen > 0) else ""
+if st.session_state.get("flash_mesaj"):
+    island_text = f"✓ {html.escape(str(st.session_state.flash_mesaj))}"
+elif onay_bekleyen > 0:
+    island_text = f"⚡ {onay_bekleyen} Onay Bekliyor"
+else:
+    island_text = "● Sistem Senkron"
+
 st.markdown(
     hamburger_menu_html_olustur(tamamlandi_siparis, onay_bekleyen, sevk_bekleyen) +
-    f'<div class="command-header">'
+    floating_bottom_dock_html(sevk_bekleyen, onay_bekleyen) +
+    f'<div class="command-header{aura_cls}">'
     f'<div class="brand-cluster">'
     f'<div class="logo-menu-wrap">{LOGO_HTML}<span class="logo-menu-badge">☰</span></div>'
     f'<div class="brand-text-wrap">'
     f'<div class="brand-title-row">'
     f'<span class="brand-name">{baslik_metni}</span>'
-    f'<span class="live-pill"><span class="live-dot-wrap"><span class="live-dot-ring"></span><span class="live-dot-core"></span></span>CANLI</span>'
+    f'<span class="sy-dynamic-island{island_alert_cls}"><span>{island_text}</span><span id="sy-live-clock" class="sy-island-clock">{anlik_saat}</span></span>'
     f'</div>'
     f'{alt_satir_html}'
     f'</div>'
     f'</div>'
     f'<div class="header-actions">'
-    f'<a data-spa="1" href="{refresh_href}" target="_self" class="cmd-icon-btn cmd-refresh-btn" title="Verileri Yenile">↻</a>'
+    f'<button id="sy-theme-toggle" type="button" class="cmd-icon-btn" title="Tema Değiştir (Açık / Karanlık)">🌙</button>'
+    f'<a data-spa="1" href="{refresh_href}" target="_self" class="cmd-icon-btn" title="Verileri Yenile">↻</a>'
     f'<a data-spa="1" href="?action=logout" data-logout="1" target="_self" class="cmd-icon-btn" title="Güvenli Çıkış">⏻</a>'
     f'</div>'
     f'</div>',
@@ -5403,22 +5801,26 @@ cls_sevk = " kpi-selected" if st.session_state.kpi_mod == "SEVK" else ""
 cls_onay = " kpi-selected" if st.session_state.kpi_mod == "ONAY" else ""
 cls_tamam = " kpi-selected" if st.session_state.kpi_mod == "TAMAMLANDI" else ""
 
+spk_sevk = bento_sparkline_svg(df_sip, "SEVK", "#1d4ed8")
+spk_onay = bento_sparkline_svg(df_sip, "ONAY", "#f97316")
+spk_tamam = bento_sparkline_svg(df_sip, "TAMAMLANDI", "#10b981")
+
 st.markdown(
     f'<div class="kpi-deck">'
     f'<a data-spa="1" href="?kpi=SEVK{token_param}" target="_self" class="kpi-tile kpi-t-blue{cls_sevk}">'
     f'<div class="kpi-tile-top"><span class="kpi-tag">Aktif Sevk</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
     f'<div class="kpi-tile-mid"><span class="kpi-num">{sevk_bekleyen}</span><span class="kpi-pct">%{pct_sevk}</span></div>'
-    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{min(pct_sevk, 100)}%;"></div></div>'
+    f'{spk_sevk}'
     f'</a>'
     f'<a data-spa="1" href="?kpi=ONAY{token_param}" target="_self" class="kpi-tile kpi-t-amber{cls_onay}">'
     f'<div class="kpi-tile-top"><span class="kpi-tag">Onay Bekleyen</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
     f'<div class="kpi-tile-mid"><span class="kpi-num">{onay_bekleyen}</span><span class="kpi-pct">%{pct_onay}</span></div>'
-    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{min(pct_onay, 100)}%;"></div></div>'
+    f'{spk_onay}'
     f'</a>'
     f'<a data-spa="1" href="?kpi=TAMAMLANDI{token_param}" target="_self" class="kpi-tile kpi-t-emerald{cls_tamam}">'
     f'<div class="kpi-tile-top"><span class="kpi-tag">Tamamlanan</span><span class="kpi-dot-wrap"><span class="kpi-dot-ring"></span><span class="kpi-badge-dot"></span></span></div>'
     f'<div class="kpi-tile-mid"><span class="kpi-num">{tamamlandi_siparis}</span><span class="kpi-pct">%{pct_tamam}</span></div>'
-    f'<div class="kpi-mini-bar"><div class="kpi-mini-fill" style="width:{min(pct_tamam, 100)}%;"></div></div>'
+    f'{spk_tamam}'
     f'</a>'
     f'</div>',
     unsafe_allow_html=True
