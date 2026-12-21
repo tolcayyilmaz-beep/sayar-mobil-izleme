@@ -3777,14 +3777,7 @@ def _browser_token_yaz_js(token_degeri: str):
             win.__syLoggedOut = false;
             if (win.__syWriteToken) {{
                 win.__syWriteToken(tok);
-            }}
-            try {{
-                const u = new URL(win.location.href);
-                if (u.searchParams.has('token')) {{
-                    u.searchParams.delete('token');
-                    win.history.replaceState({{}}, '', u.toString());
-                }}
-            }} catch (e) {{}} else {{
+            }} else {{
                 try {{ win.localStorage.setItem('sy_auth_token_v1', tok); }} catch (e) {{}}
                 try {{
                     const maxAge = 90 * 86400;
@@ -3792,6 +3785,13 @@ def _browser_token_yaz_js(token_degeri: str):
                     doc.cookie = 'sy_auth_token_v1=' + encodeURIComponent(tok) + '; Path=/; Max-Age=' + maxAge + '; SameSite=Lax' + secureFlag;
                 }} catch (e) {{}}
             }}
+            try {{
+                const u = new URL(win.location.href);
+                if (u.searchParams.has('token')) {{
+                    u.searchParams.delete('token');
+                    win.history.replaceState({{}}, '', u.toString());
+                }}
+            }} catch (e) {{}}
         }})();
         </script>
         """,
@@ -5706,30 +5706,8 @@ else:
             lokasyon = f"{santiye_esc} ({sehir_esc})" if sehir_raw != "-" else santiye_esc
             alt_bilgi_html = f"<span class='card-meta-site'>📍 {lokasyon}</span>"
 
-        # Kart altı eylem & telemetri şeridi
-        veren_raw = md_temizle(row.get("siparis_veren"))
-        arac_raw = md_temizle(row.get("arac"))
-        footer_meta_parts = []
-        if veren_raw != "-":
-            footer_meta_parts.append(f"👤 {html.escape(veren_raw)}")
-        if arac_raw != "-":
-            footer_meta_parts.append(f"🚛 {html.escape(arac_raw)}")
-        footer_meta_str = " · ".join(footer_meta_parts) if footer_meta_parts else f"Sipariş #{sip_no}"
-
-        if onay_yetkisi_var and onay_bekliyor_mu:
-            card_footer = (
-                f"<div class='card-footer-strip'>"
-                f"<span class='card-footer-meta'>{footer_meta_str}</span>"
-                f"<a data-spa='1' href='?incele={sip_no}{token_param}' target='_self' class='card-footer-cta'>⚡ Onay Konsolunu Aç</a>"
-                f"</div>"
-            )
-        else:
-            card_footer = (
-                f"<div class='card-footer-strip'>"
-                f"<span class='card-footer-meta'>{footer_meta_str}</span>"
-                f"<span style='font-family:\"JetBrains Mono\",monospace; font-size:9px; color:#64748b;'>#{sip_no}</span>"
-                f"</div>"
-            )
+        # Kart altı sipariş veren, araç bilgisi ve sipariş no şeridi tamamen kaldırıldı
+        card_footer = ""
 
         rozet_h, grid_h, tablo_h = siparis_detay_html_olustur(row, sip_no, vurgulu_onay=False, footer_html=card_footer)
 
