@@ -9,6 +9,7 @@ import base64
 import hashlib
 import requests
 import psycopg2
+from psycopg2 import pool as pg_pool
 from psycopg2.extras import RealDictCursor
 import pandas as pd
 import streamlit as st
@@ -3108,10 +3109,74 @@ def get_postgres_url() -> str:
     return RAILWAY_DEFAULT_DB_URL
 
 
+@st.cache_resource(show_spinner=False)
+def _pg_pool_getir():
+    """Tüm kullanıcılar arasında paylaşılan güvenli PostgreSQL bağlantı havuzu (ThreadedConnectionPool)."""
+    return pg_pool.ThreadedConnectionPool(
+        minconn=1,
+        maxconn=10,
+        dsn=get_postgres_url(),
+        connect_timeout=10
+    )
+
+
+class _PooledConnection:
+    """close() çağrıldığında bağlantıyı kapatmak yerine havuza geri bırakan sarmalayıcı."""
+    def __init__(self, pool_obj, raw_conn):
+        self._pool = pool_obj
+        self._conn = raw_conn
+        self._returned = False
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is not None:
+            try:
+                if self._conn and self._conn.closed == 0:
+                    self._conn.rollback()
+            except Exception:
+                pass
+        self.close()
+
+    def close(self):
+        if self._returned or self._conn is None:
+            return
+        self._returned = True
+        try:
+            bozuk = (self._conn.closed != 0)
+            if not bozuk:
+                try:
+                    self._conn.rollback()
+                except Exception:
+                    bozuk = True
+            self._pool.putconn(self._conn, close=bozuk)
+        except Exception:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+        finally:
+            self._conn = None
+
+
 def get_pg_connection():
-    conn = psycopg2.connect(get_postgres_url(), connect_timeout=10)
-    conn.autocommit = False
-    return conn
+    havuz = _pg_pool_getir()
+    try:
+        raw_conn = havuz.getconn()
+        if raw_conn.closed != 0:
+            havuz.putconn(raw_conn, close=True)
+            raw_conn = havuz.getconn()
+        raw_conn.autocommit = False
+        return _PooledConnection(havuz, raw_conn)
+    except Exception:
+        # Havuz doluysa veya geçici bir bağlantı hatası olursa tek seferlik yedek bağlantı aç
+        conn = psycopg2.connect(get_postgres_url(), connect_timeout=10)
+        conn.autocommit = False
+        return conn
 
 
 def _imza_anahtari():
