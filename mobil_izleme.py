@@ -213,6 +213,8 @@ components.html(
             }} else if (urlTok) {{
                 win.__syLoggedOut = false;
                 writeTokenStore(urlTok);
+                urlObj.searchParams.delete('token');
+                win.history.replaceState({{}}, '', urlObj.toString());
             }} else if (!win.__syLoggedOut) {{
                 const savedTok = readTokenStore();
                 if (savedTok) {{
@@ -3775,7 +3777,14 @@ def _browser_token_yaz_js(token_degeri: str):
             win.__syLoggedOut = false;
             if (win.__syWriteToken) {{
                 win.__syWriteToken(tok);
-            }} else {{
+            }}
+            try {{
+                const u = new URL(win.location.href);
+                if (u.searchParams.has('token')) {{
+                    u.searchParams.delete('token');
+                    win.history.replaceState({{}}, '', u.toString());
+                }}
+            }} catch (e) {{}} else {{
                 try {{ win.localStorage.setItem('sy_auth_token_v1', tok); }} catch (e) {{}}
                 try {{
                     const maxAge = 90 * 86400;
@@ -3900,8 +3909,8 @@ def check_password():
                 kullanici_aktivite_guncelle(k_kayit.get("id"), k_kayit.get("kullanici_adi", ""), giris_yapildi=True)
                 st.session_state.active_token = aday_token
                 st.session_state.logout_notice = False
-                if not url_token:
-                    st.query_params["token"] = aday_token
+                if "token" in st.query_params:
+                    st.query_params.pop("token", None)
                 _browser_token_yaz_js(aday_token)
             else:
                 st.session_state.active_token = ""
@@ -3909,8 +3918,8 @@ def check_password():
                     st.query_params.pop("token", None)
                 _browser_token_sil_js()
     elif st.session_state.get("active_token"):
-        if not url_token:
-            st.query_params["token"] = st.session_state.active_token
+        if "token" in st.query_params:
+            st.query_params.pop("token", None)
         if not cookie_token:
             _browser_token_yaz_js(st.session_state.active_token)
 
@@ -4015,7 +4024,7 @@ def check_password():
                 if beni_hatirla:
                     yeni_token = token_olustur(eslesen_kullanici.get("id", 0), eslesen_kullanici.get("kullanici_adi", "Kullanıcı"))
                     st.session_state.active_token = yeni_token
-                    st.query_params["token"] = yeni_token
+                    st.query_params.pop("token", None)
                     _browser_token_yaz_js(yeni_token)
                 else:
                     st.session_state.active_token = ""
@@ -4304,7 +4313,7 @@ def canli_pg_sinyal_bekcisi():
 canli_pg_sinyal_bekcisi()
 
 
-token_param = f"&token={aktif_token}" if aktif_token else ""
+token_param = ""  # Token artık cookie/localStorage içinde taşınır, URL temiz tutulur
 refresh_href = f"?action=refresh{token_param}"
 anlik_saat = datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%H:%M:%S")
 
