@@ -2,6 +2,7 @@ import os
 import json
 import time
 import select
+import threading
 import hmac
 import html
 import base64
@@ -4121,46 +4122,75 @@ inceleme_aktif_mi = (onay_yetkisi_var and st.session_state.get("onay_inceleme_si
 
 @st.cache_resource(show_spinner=False)
 def _pg_notify_dinleyici_getir():
-    """PostgreSQL 'siparis_degisti' kanalını dinleyen kalıcı LISTEN bağlantısı tutar."""
-    return {"conn": None, "son_olay": None}
+    """Tüm kullanıcılar için tek bir arka plan thread'i ile 'siparis_degisti' kanalını dinler."""
+    state = {
+        "version": 0,
+        "son_olay": None,
+        "lock": threading.Lock(),
+        "thread_started": False,
+    }
+
+    def _listen_worker():
+        conn = None
+        ilk_baglanti = True
+        while True:
+            try:
+                if conn is None or conn.closed != 0:
+                    conn = psycopg2.connect(get_postgres_url(), connect_timeout=10)
+                    conn.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
+                    with conn.cursor() as cur:
+                        cur.execute("LISTEN siparis_degisti;")
+                    if not ilk_baglanti:
+                        with state["lock"]:
+                            state["version"] += 1
+                    ilk_baglanti = False
+
+                if select.select([conn], [], [], 2.0)[0]:
+                    conn.poll()
+                    yeni_olay = False
+                    son_payload = None
+                    while conn.notifies:
+                        notify = conn.notifies.pop(0)
+                        son_payload = notify.payload
+                        yeni_olay = True
+                    if yeni_olay:
+                        with state["lock"]:
+                            state["version"] += 1
+                            state["son_olay"] = son_payload
+            except Exception:
+                try:
+                    if conn is not None:
+                        conn.close()
+                except Exception:
+                    pass
+                conn = None
+                time.sleep(3.0)
+
+    t = threading.Thread(target=_listen_worker, name="pg-listen-worker", daemon=True)
+    t.start()
+    state["thread_started"] = True
+    return state
 
 
 def pg_degisiklik_kontrol_et() -> bool:
-    """siparis_degisti kanalından yeni bildirim gelmişse True döner ve önbelleği tazeler."""
+    """Global LISTEN/NOTIFY sürüm sayacı kullanıcının gördüğünden büyükse True döner."""
     state = _pg_notify_dinleyici_getir()
-    try:
-        conn = state.get("conn")
-        if conn is None or conn.closed != 0:
-            ilk_acilis = (state.get("conn") is None and state.get("baslatildi") is None)
-            conn = psycopg2.connect(get_postgres_url(), connect_timeout=5)
-            conn.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
-            with conn.cursor() as cur:
-                cur.execute("LISTEN siparis_degisti;")
-            state["conn"] = conn
-            state["baslatildi"] = True
-            return (not ilk_acilis)
+    with state["lock"]:
+        guncel_surum = state["version"]
 
-        degisiklik_var = False
-        while select.select([conn], [], [], 0.05)[0]:
-            conn.poll()
-            while conn.notifies:
-                notify = conn.notifies.pop(0)
-                state["son_olay"] = notify.payload
-                degisiklik_var = True
-        return degisiklik_var
-    except Exception:
-        try:
-            if state.get("conn") is not None:
-                state["conn"].close()
-        except Exception:
-            pass
-        state["conn"] = None
+    if "_gorulen_pg_surum" not in st.session_state:
+        st.session_state["_gorulen_pg_surum"] = guncel_surum
         return False
 
+    if guncel_surum != st.session_state["_gorulen_pg_surum"]:
+        st.session_state["_gorulen_pg_surum"] = guncel_surum
+        return True
+    return False
 
-# 2. Railway PostgreSQL'den doğrudan veri okuma (LISTEN/NOTIFY destekli)
+
+# 2. Railway PostgreSQL'den doğrudan veri okuma (Ortak LISTEN/NOTIFY thread destekli)
 @st.cache_data(ttl=60, show_spinner=False)
-def _verileri_sorgula():
+def _verileri_sorgula(surum: int = 0):
     conn = get_pg_connection()
     try:
         df_siparisler = pd.read_sql_query(
@@ -4176,14 +4206,16 @@ def _verileri_sorgula():
 
 
 def verileri_getir():
-    if pg_degisiklik_kontrol_et():
-        _verileri_sorgula.clear()
-    return _verileri_sorgula()
+    state = _pg_notify_dinleyici_getir()
+    with state["lock"]:
+        guncel_surum = state["version"]
+    st.session_state["_gorulen_pg_surum"] = guncel_surum
+    return _verileri_sorgula(guncel_surum)
 
 
 @st.fragment(run_every=2)
 def canli_pg_sinyal_bekcisi():
-    """Arka planda her 2 saniyede bir PostgreSQL LISTEN/NOTIFY kanalını kontrol eder ve çevrimiçi kalp atışını günceller."""
+    """Arka planda her 2 saniyede bir global LISTEN/NOTIFY sürüm sayacını ve çevrimiçi kalp atışını kontrol eder."""
     now_ts = time.time()
     son_hb = float(st.session_state.get("_son_hb_ts") or 0.0)
     if (now_ts - son_hb) >= 30.0 and st.session_state.get("authenticated"):
